@@ -84,7 +84,7 @@ public static partial class ReportExtractor
     [GeneratedRegex(@"(\d[\d,]*(?:\.\d+)?)\s?(lakhs?|lacs?|thousand|hazaa?r|crores?|k\b|लाख|हजार|करोड|లక్షలు|లక్ష|వేలు|వేల|కోట్లు)?\s?(rupees?|rupaye|rupay|rs\b|रुपये|रुपए|रुपया|రూపాయలు|రూపాయిలు|రూపాయి)")]
     private static partial Regex AmountThenCurrencyRegex();
 
-    [GeneratedRegex(@"(\d[\d,]*(?:\.\d+)?)\s?(lakhs?|lacs?|thousand|hazaa?r|crores?|लाख|हजार|करोड|లక్షలు|లక్ష|వేలు|వేల|కోట్లు)")]
+    [GeneratedRegex(@"(\d[\d,]*(?:\.\d+)?)\s?(lakhs?|lacs?|lakshalu|laksha|thousand|hazaa?r|vela|velu|crores?|लाख|हजार|करोड|లక్షలు|లక్ష|వేలు|వేల|కోట్లు)")]
     private static partial Regex AmountMultiplierRegex();
 
     internal static string? FindAmount(string t, string? phone)
@@ -112,9 +112,9 @@ public static partial class ReportExtractor
         if (!decimal.TryParse(number.Replace(",", ""), NumberStyles.Number, CultureInfo.InvariantCulture, out var n)) return;
         n *= multiplier.Trim() switch
         {
-            "lakh" or "lakhs" or "lac" or "lacs" or "लाख" or "లక్ష" or "లక్షలు" => 100_000m,
+            "lakh" or "lakhs" or "lac" or "lacs" or "laksha" or "lakshalu" or "लाख" or "లక్ష" or "లక్షలు" => 100_000m,
             "crore" or "crores" or "करोड" or "కోట్లు" => 10_000_000m,
-            "thousand" or "hazar" or "hazaar" or "k" or "हजार" or "వేలు" or "వేల" => 1_000m,
+            "thousand" or "hazar" or "hazaar" or "vela" or "velu" or "k" or "हजार" or "వేలు" or "వేల" => 1_000m,
             _ => 1m,
         };
         if (n > 0) list.Add(n);
@@ -149,11 +149,11 @@ public static partial class ReportExtractor
     [
         (["morning", "subah", "udayam", "ఉదయం", "పొద్దున", "सुबह"], "morning"),
         (["afternoon", "dopahar", "madhyahnam", "మధ్యాహ్నం", "दोपहर"], "afternoon"),
-        (["evening", "shaam", "sayantram", "సాయంత్రం", "शाम"], "evening"),
+        (["evening", "shaam", "sayantram", "saayantram", "sayantram", "సాయంత్రం", "शाम"], "evening"),
         (["night", "raat", "ratri", "రాత్రి", "रात"], "night"),
     ];
 
-    [GeneratedRegex(@"(?<!\d)(\d{1,2})(?:[:.](\d{2}))?\s?(am|pm|a m|p m|baje|बजे|గంటలకు|గంటకు|o clock)")]
+    [GeneratedRegex(@"(?<!\d)(\d{1,2})(?:[:.](\d{2}))?\s?(am|pm|a m|p m|baje|bajey|gantalaki|gantalaku|gantaki|बजे|గంటలకు|గంటకు|o clock)")]
     private static partial Regex TimeRegex();
 
     [GeneratedRegex(@"(?<!\d)(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?(?!\d)")]

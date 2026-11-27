@@ -47,6 +47,11 @@ Expect("hi amount", d3.AmountLost, "₹15,000");
 Expect("hi how", d3.HowContacted, "Video call");
 Expect("hi when", d3.WhenText, "Today (28 Nov 2026), morning");
 
+var d4 = ReportExtractor.Extract("ninna saayantram 5 gantalaki 98765 43210 nundi WhatsApp call vachindi, OTP cheppanu, 25 vela rupaayalu poyayi", "CRED_REQUEST", today);
+Expect("roman te amount", d4.AmountLost, "₹25,000");
+Expect("roman te when", d4.WhenText, "Yesterday (27 Nov 2026), evening, about 5");
+Expect("roman te how", d4.HowContacted, "WhatsApp");
+
 Expect("yes te", YesNo.Parse("అవునండి").ToString(), "Yes");
 Expect("yes hi", YesNo.Parse("हाँ जी").ToString(), "Yes");
 Expect("no hi", YesNo.Parse("nahi").ToString(), "No");
