@@ -1,0 +1,24 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Rules engine accuracy (fails if any scam is marked LIKELY_SAFE)
+        run: dotnet run --project tests/AwaazKavach.Eval -c Release
+      - name: Docker build
+        run: docker compose build
+      - name: Docker start and main screen check (no .env)
+        run: |
+          docker compose up -d
+          for i in $(seq 1 30); do curl -fs http://localhost:8080/healthz && break; sleep 1; done
+          curl -fs http://localhost:8080/ | grep -q "Awaaz Kavach"
+          docker compose down

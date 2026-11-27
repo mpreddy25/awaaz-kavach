@@ -1,0 +1,10 @@
+# One command: docker compose up --build
+# Then open http://localhost:8080 in Chrome or Edge.
+# No .env file and no keys are needed. APP_PORT is optional (default 8080).
+services:
+  web:
+    build: .
+    image: awaaz-kavach:local
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    restart: unless-stopped
