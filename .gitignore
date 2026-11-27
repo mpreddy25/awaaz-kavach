@@ -1,0 +1,33 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+*.pfx
+*.key
+secrets.json
+appsettings.*.local.json
+
+# .NET build output
+bin/
+obj/
+publish/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+TestResults/
+*.log
+
+# Node / tooling
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local Claude settings
+.claude/settings.local.json
+
+# Private owner notes
+docs/CONTEXT.md
