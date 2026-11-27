@@ -47,7 +47,8 @@ public sealed class RulesEngine
         new("REMOTE_APP", RuleStrength.Hard, "APP"),
         new("PARCEL_FEE", RuleStrength.Hard, "PARCEL", "FEE_HELD"),
         new("PRIZE", RuleStrength.Hard, "PRIZE"),
-        new("ACCOUNT_THREAT", RuleStrength.Hard, "BLOCK", "URGENT|ASK|LINK|APP|CRED"),
+        new("QR_SCAN", RuleStrength.Hard, "QR", "MONEY"),
+        new("ACCOUNT_THREAT", RuleStrength.Hard, "BLOCK", "URGENT|ASK|LINK|APP|CRED|POLICE|DEADLINE"),
         new("URGENT_MONEY", RuleStrength.Hard, "MONEY", "URGENT"),
         new("EASY_MONEY", RuleStrength.Hard, "INVEST"),
 

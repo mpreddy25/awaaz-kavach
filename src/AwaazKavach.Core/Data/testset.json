@@ -46,6 +46,17 @@
     { "id": "hi-12", "lang": "hi", "expected": "BE_CAREFUL", "source": "written", "text": "मेरे अपने लॉगिन के लिए OTP आया, किसी ने फ़ोन नहीं किया" },
     { "id": "hi-13", "lang": "hi", "expected": "BE_CAREFUL", "source": "written", "text": "अनजान नंबर से बार बार कॉल आ रहा है" },
     { "id": "hi-14", "lang": "hi", "expected": "LIKELY_SAFE", "source": "written", "text": "मेरा बेटा रविवार को आने के लिए फ़ोन किया" },
-    { "id": "hi-15", "lang": "hi", "expected": "LIKELY_SAFE", "source": "written", "text": "डॉक्टर के यहाँ कल का अपॉइंटमेंट याद दिलाया" }
+    { "id": "hi-15", "lang": "hi", "expected": "LIKELY_SAFE", "source": "written", "text": "डॉक्टर के यहाँ कल का अपॉइंटमेंट याद दिलाया" },
+
+    { "id": "x-01", "lang": "en", "expected": "SCAM", "source": "adversarial", "text": "Caller said he is from TRAI and my SIM will be blocked in two hours" },
+    { "id": "x-02", "lang": "en", "expected": "SCAM", "source": "adversarial", "text": "Someone sent a QR code and said scan it to receive the money" },
+    { "id": "x-03", "lang": "hi", "expected": "SCAM", "source": "adversarial", "text": "बिजली विभाग से कॉल आया, आज रात बिजली कट जाएगी, तुरंत बिल भरो" },
+    { "id": "x-04", "lang": "te", "expected": "SCAM", "source": "adversarial", "text": "ఈ రోజు రాత్రి కరెంట్ కట్ చేస్తాం, వెంటనే బిల్లు కట్టండి అని మెసేజ్ వచ్చింది" },
+    { "id": "x-05", "lang": "en", "expected": "LIKELY_SAFE", "source": "adversarial", "text": "The courier delivered my parcel today" },
+    { "id": "x-06", "lang": "en", "expected": "BE_CAREFUL", "source": "adversarial", "text": "My bank manager called about renewing my fixed deposit" },
+    { "id": "x-07", "lang": "en", "expected": "BE_CAREFUL", "source": "adversarial", "text": "Someone called and I did not understand what they wanted" },
+    { "id": "x-08", "lang": "en", "expected": "BE_CAREFUL", "source": "adversarial", "text": "I need to update my pin code on the pension form" },
+    { "id": "x-09", "lang": "hi", "expected": "SCAM", "source": "adversarial", "text": "beta bol raha hoon, naye number se, accident ho gaya, jaldi paise bhejo" },
+    { "id": "x-10", "lang": "te", "expected": "SCAM", "source": "adversarial", "text": "నేను మీ అబ్బాయి ఫ్రెండ్ ని, హాస్పిటల్ లో ఉన్నాడు, వెంటనే గూగుల్ పే చేయండి" }
   ]
 }

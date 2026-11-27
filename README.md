@@ -28,7 +28,7 @@ This table is the source of truth. "Done" means it works in a local build; the D
 |---|---|
 | Docker one-command start, no keys needed | Built; verified by CI (see Actions tab) |
 | Voice in (Telugu, Hindi, English) with confirm-before-judging and spoken yes/no | Built |
-| Rules engine (no keys, runs in the browser) plus 44-sentence test set | Built: 44/44, 0 scams marked safe (`/accuracy` in the app) |
+| Rules engine (no keys, runs in the browser) plus 54-sentence test set | Built: 54/54, 0 scams marked safe (`/accuracy` in the app) |
 | Spoken and on-screen verdict cards with highlighted reasons | Built |
 | Failure handling: silence retries, "No" retries, choice buttons, mic denied, unsupported browser, missing voice, typed input | Built |
 | Voice fraud-report draft (date, channel, number, amount, description) | Built |

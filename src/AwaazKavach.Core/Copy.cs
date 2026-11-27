@@ -45,9 +45,13 @@ public static class Copy
             "जिस लॉटरी में आपने भाग नहीं लिया, उसे आप नहीं जीत सकते।",
             "You cannot win a lottery you never entered."),
         "ACCOUNT_THREAT" => new(
-            "బ్యాంకులు ఫోన్ కాల్ లేదా లింక్ ద్వారా ఖాతా బ్లాక్ చేయవు.",
-            "बैंक फ़ोन कॉल या लिंक से खाता ब्लॉक नहीं करते।",
-            "Banks do not block accounts over a phone call or a link."),
+            "బ్యాంకులు, ఆఫీసులు ఫోన్‌లో బెదిరించి ఖాతా గానీ కరెంట్ గానీ ఆపవు.",
+            "बैंक या दफ़्तर फ़ोन पर धमकाकर खाता या बिजली बंद नहीं करते।",
+            "Real banks and offices never threaten to block your account or cut your power over a call."),
+        "QR_SCAN" => new(
+            "డబ్బులు తీసుకోవడానికి QR స్కాన్ గానీ PIN గానీ అవసరం లేదు.",
+            "पैसे पाने के लिए कभी QR स्कैन या PIN की ज़रूरत नहीं होती।",
+            "You never scan a code or enter a PIN to receive money."),
         "URGENT_MONEY" => new(
             "ఆలోచించే సమయం ఇవ్వకుండా మోసగాళ్ళు తొందర పెడతారు.",
             "ठग जल्दबाज़ी कराते हैं ताकि आप सोच न सकें।",
@@ -105,9 +109,13 @@ public static class Copy
             "इनाम के लिए कोई फ़ीस न भरें।",
             "Do not pay any fee to claim it."),
         "ACCOUNT_THREAT" => new(
-            "ఫోన్ పెట్టేసి, మీరే మీ బ్యాంక్ బ్రాంచ్‌కి వెళ్ళండి.",
-            "फ़ोन काटें और खुद अपनी बैंक शाखा जाएँ।",
-            "Hang up and visit your bank branch yourself."),
+            "ఫోన్ పెట్టేసి, మీరే ఆఫీసుకి లేదా బ్యాంక్‌కి వెళ్ళండి.",
+            "फ़ोन काटें और खुद दफ़्तर या बैंक जाएँ।",
+            "Hang up and visit the office or bank yourself."),
+        "QR_SCAN" => new(
+            "స్కాన్ చేయకండి. ఆ మెసేజ్ పట్టించుకోకండి.",
+            "स्कैन न करें। उस संदेश को अनदेखा करें।",
+            "Do not scan it. Ignore the request."),
         "URGENT_MONEY" => new(
             "డబ్బులు పంపకండి. మీ వాళ్ళకి వారి సొంత నంబర్‌కే కాల్ చేయండి.",
             "पैसे न भेजें। अपने परिवार को उनके अपने नंबर पर कॉल करें।",
@@ -147,7 +155,8 @@ public static class Copy
         "REMOTE_APP" => new("యాప్ ఇన్‌స్టాల్ చేయమన్నారు", "ऐप इंस्टॉल करने को कहा", "Asked to install an app"),
         "PARCEL_FEE" => new("పార్సిల్ ఫీజు", "पार्सल फ़ीस", "Parcel fee"),
         "PRIZE" => new("బహుమతి / లాటరీ", "इनाम / लॉटरी", "Prize or lottery"),
-        "ACCOUNT_THREAT" => new("ఖాతా బ్లాక్ బెదిరింపు", "खाता बंद करने की धमकी", "Account block threat"),
+        "ACCOUNT_THREAT" => new("బ్లాక్ / కట్ బెదిరింపు", "बंद करने की धमकी", "Threat to block or cut off"),
+        "QR_SCAN" => new("QR స్కాన్ చేయమన్నారు", "QR स्कैन करने को कहा", "Asked to scan a QR code"),
         "URGENT_MONEY" => new("తొందరగా డబ్బులు", "जल्दी पैसे", "Urgent money"),
         "EASY_MONEY" => new("సులభంగా డబ్బు ఆశ", "आसान पैसे का लालच", "Easy money promise"),
         "CRED_MENTION" => new("OTP / PIN ప్రస్తావన", "OTP / PIN का ज़िक्र", "OTP or PIN mentioned"),
@@ -169,7 +178,8 @@ public static class Copy
         "REMOTE_APP" => "Online financial fraud: remote-access app",
         "PARCEL_FEE" => "Courier or customs fee fraud",
         "PRIZE" => "Lottery or prize fraud",
-        "ACCOUNT_THREAT" or "BLOCK_SOFT" => "KYC or account-block fraud",
+        "ACCOUNT_THREAT" or "BLOCK_SOFT" => "KYC, account-block or utility disconnection fraud",
+        "QR_SCAN" => "UPI / QR code fraud",
         "URGENT_MONEY" or "MONEY_SOFT" => "Impersonation: urgent money request",
         "EASY_MONEY" => "Investment or job fraud",
         _ => "Suspicious call or message",

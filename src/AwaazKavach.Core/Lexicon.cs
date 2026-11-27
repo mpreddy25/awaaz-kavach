@@ -80,10 +80,11 @@ public static class Lexicon
 
         ["MONEY"] =
         [
-            "send money", "transfer", "pay", "upi", "google pay", "gpay", "phonepe", "paytm", "deposit", "money", "rupees",
+            "send money", "transfer", "pay", "upi", "bill", "bharo", "kattandi", "google pay", "gpay", "phonepe", "paytm", "deposit", "money", "rupees",
             "paise bhejo", "paise bhejiye", "paisa", "paise", "dabbulu", "dabbu", "dabbulu pampandi",
-            "డబ్బులు", "డబ్బు", "ట్రాన్స్ఫర్", "పైసలు", "రూపాయలు",
-            "पैसे", "पैसा", "ट्रांसफर", "जमा", "रुपये", "रुपए",
+            "డబ్బులు", "డబ్బు", "ట్రాన్స్ఫర్", "పైసలు", "రూపాయలు", "గూగుల్ పే", "ఫోన్ పే", "ఫోన్పే", "పేటీఎం", "యూపీఐ",
+            "गूगल पे", "फोन पे", "फोनपे", "पेटीएम", "यूपीआई",
+            "पैसे", "पैसा", "ट्रांसफर", "जमा", "रुपये", "रुपए", "बिल", "भरो", "బిల్లు", "కట్టండి",
         ],
 
         ["URGENT"] =
@@ -99,6 +100,8 @@ public static class Lexicon
         [
             "account block", "account will be blocked", "will be blocked", "blocked", "block ho", "band ho jayega", "band ho jaega",
             "kyc", "suspend", "suspended", "deactivate", "block avutundi", "sim band", "sim block",
+            "disconnect", "disconnected", "power cut", "current cut", "electricity will be cut", "bijli kat", "current cut avutundi",
+            "కరెంట్ కట్", "కట్ చేస్తాం", "బిజిలీ", "कट जाएगी", "कट जाएगा", "काट देंगे", "बिजली कट",
             "బ్లాక్", "కేవైసీ", "కెవైసి", "బంద్",
             "ब्लॉक", "बंद हो जाएगा", "बंद हो जायेगा", "केवाईसी",
         ],
@@ -117,6 +120,18 @@ public static class Lexicon
             "high returns", "part time job", "work from home", "like videos", "youtube like", "crypto", "trading tip",
             "రెట్టింపు", "డబుల్", "పార్ట్ టైమ్ జాబ్",
             "डबल", "दोगुना", "निवेश", "पार्ट टाइम जॉब",
+        ],
+
+        ["QR"] =
+        [
+            "qr code", "qr", "scan", "scanner", "క్యూఆర్", "స్కాన్", "क्यूआर", "स्कैन",
+        ],
+
+        // Deadlines used to frighten people into acting before they can check
+        ["DEADLINE"] =
+        [
+            "hours", "today itself", "tonight", "within", "minutes", "ghante", "aaj raat", "ee roju", "gantallo",
+            "గంటల్లో", "ఈ రోజే", "ఈరోజు", "ఈ రాత్రి", "घंटे", "आज रात", "आज ही",
         ],
 
         ["LINK"] =

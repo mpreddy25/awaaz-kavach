@@ -8,7 +8,7 @@ Updated by Claude at every milestone. The owner reads this to follow along. Newe
 |---|---|---|
 | M0 Repo public, Docker boots | In progress | Dockerfile + compose written; CI checks the no-.env start; local Docker not installed yet |
 | M1 Voice loop and UI shell | Done (local) | Language buttons, big mic, live transcript, greeting, typed fallback. Fonts come from the device for now |
-| M2 Rules engine and test set | Done | 44 sentences, 44/44, 0 scams marked safe; also in-app at /accuracy |
+| M2 Rules engine and test set | Done | 54 sentences (10 adversarial), 54/54, 0 scams marked safe; also in-app at /accuracy |
 | M3 Confirm step and failure handling | Done (local) | Spoken yes/no, retries, choice buttons, mic-denied path verified in browser |
 | M4 Act step | Done (local) | Simulated family alert, spoken report to draft (verified: Telugu report filled all 5 fields), history |
 | M5 Polish and proof, live link | Not started | |
