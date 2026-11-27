@@ -22,17 +22,19 @@ Older and first-time smartphone users in India are targeted by phone and message
 
 ## Build status
 
-This table is the source of truth. Items are marked Done only when they work in the Docker build.
+This table is the source of truth. "Done" means it works in a local build; the Docker column is checked by CI and the acceptance test.
 
 | Area | Status |
 |---|---|
-| Docker one-command start, no keys needed | Planned |
-| Voice in (Telugu, Hindi, English) with confirm-before-judging | Planned |
-| Rules engine (works with no keys) plus test set | Planned |
-| Spoken and on-screen verdict cards | Planned |
-| Voice fraud-report draft | Planned |
-| Family alert (simulated, nothing is sent) | Planned |
-| Optional LLM second opinion (needs a key) | Planned |
+| Docker one-command start, no keys needed | Built; verified by CI (see Actions tab) |
+| Voice in (Telugu, Hindi, English) with confirm-before-judging and spoken yes/no | Built |
+| Rules engine (no keys, runs in the browser) plus 44-sentence test set | Built: 44/44, 0 scams marked safe (`/accuracy` in the app) |
+| Spoken and on-screen verdict cards with highlighted reasons | Built |
+| Failure handling: silence retries, "No" retries, choice buttons, mic denied, unsupported browser, missing voice, typed input | Built |
+| Voice fraud-report draft (date, channel, number, amount, description) | Built |
+| Family alert (simulated, nothing is sent) | Built |
+| Pre-recorded prompts in the owner's voice | Supported; recordings not added yet |
+| Optional LLM second opinion | Cut (see `docs/DECISIONS.md`) |
 | Live demo link | Planned |
 
 ## Quick start
@@ -46,7 +48,16 @@ docker compose up --build
 # open http://localhost:8080 in Chrome or Edge
 ```
 
-The app starts and shows its main screen **without any secret keys**. Features that need a key show "key not set" and fall back to the built-in rules engine. To enable them, copy `.env.example` to `.env` and fill in the values.
+The app starts and shows its main screen **without any `.env` file or secret keys**. It needs none: speech uses the browser's built-in speech service and the scam check runs inside the browser. `.env.example` lists the only setting, `APP_PORT` (default 8080).
+
+Voice input needs Chrome or Edge and microphone permission. `http://localhost` counts as a secure context, so the microphone works without HTTPS. Without a microphone, use the "Try an example" buttons, the choice buttons, or type.
+
+### Run without Docker (developers)
+
+```bash
+dotnet run --project src/AwaazKavach.Web          # http://localhost:5092
+dotnet run --project tests/AwaazKavach.Eval       # accuracy report; exit 1 if any scam is marked safe
+```
 
 ## What it depends on, and what happens if it fails
 
@@ -54,7 +65,7 @@ The app starts and shows its main screen **without any secret keys**. Features t
 |---|---|---|
 | Browser speech recognition (Chrome/Edge) | Voice in | Typed text box and large choice buttons |
 | Browser speech synthesis | Voice out | Same text shown on screen in large type |
-| Optional LLM API | Second opinion on ambiguous cases | Rules engine decides; the app says AI mode is off |
+| Pre-recorded prompt audio (bundled) | Telugu/Hindi voice on devices without one | Browser voice, then on-screen text with a notice |
 | Telephony provider (future, not built) | "Dial one number" for phones without the app | Not needed for the prototype |
 
 ## Honest limits
@@ -73,7 +84,13 @@ The app starts and shows its main screen **without any secret keys**. Features t
 
 ## Project layout
 
-See `docs/` for the plan, decisions, submission checklist and setup notes. `CLAUDE.md` is the working brief for the AI pair-programmer.
+| Path | What it is |
+|---|---|
+| `src/AwaazKavach.Core` | Rules engine, text normaliser (Telugu, Devanagari, Roman script), report extractor, yes/no parser, all copy in three languages, test set |
+| `src/AwaazKavach.Web` | Blazor WebAssembly UI; `wwwroot/js/voice.js` wraps the Web Speech API |
+| `tests/AwaazKavach.Eval` | Accuracy runner and extractor self-checks |
+| `Dockerfile`, `docker-compose.yml`, `deploy/nginx.conf` | One container: static files on nginx, port 8080 |
+| `docs/` | Plan, decisions, progress, submission checklist |
 
 ## Sources
 

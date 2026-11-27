@@ -7,13 +7,18 @@ Record each decision with the reason and who made it. Newest at the bottom.
 | 2026-11-27 | Extend Round 1 idea (Scam Guard) with a voice fraud-report step | Fits the brief ("forms by voice") and builds on a passed Round 1 | Owner and Claude |
 | 2026-11-27 | Theme: Everyday access for all | Elders and accessibility; least crowded | Owner and Claude |
 | 2026-11-27 | Repo name `awaaz-kavach` (public) | Meaningful, unique, matches product name | Proposed; owner to confirm |
-| 2026-11-27 | Architecture A (WASM-first) vs B (Blazor Server) | Open: settle in the debate | Pending |
-| 2026-11-27 | Live link on a free static host if A is chosen | No cold start, HTTPS needed for the microphone | Pending |
+| 2026-11-27 | Architecture A: Blazor WebAssembly static client served by nginx, one container, no API | Starts in seconds with no .NET runtime in the container; no keys anywhere; the same static build can go on a free static host with HTTPS and no cold start. B needs a live connection per user and suffers cold starts. | Claude (builder). Proposed; owner to mark Final |
+| 2026-11-27 | Live link on GitHub Pages (no new account) | No cold start, HTTPS for the microphone. Needs base-href rewrite and 404 fallback. | Claude. Proposed; owner to approve publishing |
+| 2026-11-27 | Cut the LLM second opinion; no API container, no keys at all | Critique accepted: adds a key, a cost and a risk of a hallucinated LIKELY_SAFE. Graders run with no keys anyway, so the rules engine is the product they see. One line in the deck as a future option. `.env.example` now lists only `APP_PORT`. | Claude. Proposed; owner to mark Final |
+| 2026-11-27 | Cut "try the other language once on low confidence" | Critique accepted: hard to make reliable, invisible in a 3-minute demo. Low confidence (below 0.6) still triggers a slower read-back with a warning. Confidence 0 from Chrome is treated as unknown, not low. | Claude. Proposed |
+| 2026-11-27 | Keep the history list (last 5, memory only) | Cheap (20 lines) and already built. First thing to drop if anything breaks. | Claude |
+| 2026-11-27 | Rules engine reasons about intent, not keywords alone | A credential mentioned without anyone asking for it ("I got an OTP for my own login, nobody called") is BE_CAREFUL, not SCAM; LIKELY_SAFE needs a positive ordinary context (family, doctor, delivered). Matched phrases are highlighted in the transcript and the accuracy report is in the app at /accuracy. | Claude |
+| 2026-11-27 | Spoken fraud report gets equal weight with the verdict | It is the step that matches the brief (a form filled by voice). Fields: category, date/time, channel, suspect number, amount, description, in the order of the national cybercrime portal. "Call 1930" on every SCAM and BE_CAREFUL card. | Claude, from critique |
+| 2026-11-27 | Pre-recorded prompts supported, browser voice as fallback | Telugu voices are often missing on desktop Chrome. `wwwroot/audio/manifest.json` maps fixed prompts to recordings (owner's voice is best); missing clips fall back to the browser voice, then to on-screen text with a notice. | Claude, from critique |
+| 2026-11-27 | CI on GitHub Actions runs the accuracy test and a no-.env Docker start | Proves the acceptance test on a clean Linux machine on every push, since the build laptop has no Docker yet. | Claude |
 
-## Open questions for the debate
+## Still open
 
-1. Is the voice fraud-report step convincing, or does it dilute the focus?
-2. Is rules engine plus test set enough, or must the demo show a visible LLM mode?
-3. Drop the "dial one number" story to avoid overclaiming, or keep it as launch plan only?
-4. What is the one memorable moment in the 3-minute demo?
-5. Architecture A or B?
+1. Owner: mark the proposed decisions above Final (or push back).
+2. Gemini review of the plan and the build (waiting on Gemini CLI setup).
+3. Real-recogniser transcripts: speak 10 to 15 sentences per language into Chrome and add them to the test set.
