@@ -12,7 +12,7 @@ public static class Copy
     {
         Verdict.Scam => new("ఇది మోసం", "यह धोखा है", "This is a scam"),
         Verdict.BeCareful => new("జాగ్రత్తగా ఉండండి", "सावधान रहें", "Be careful"),
-        _ => new("సురక్షితంగా అనిపిస్తోంది", "सुरक्षित लगता है", "Looks safe"),
+        _ => new("ప్రమాదం కనిపించడం లేదు", "खतरे की बात नहीं लगती", "Looks safe"),
     };
 
     public static string VerdictCode(Verdict v) => v switch
@@ -29,8 +29,8 @@ public static class Copy
             "पुलिस कभी फ़ोन या वीडियो कॉल पर गिरफ़्तार नहीं करती।",
             "Police never arrest anyone on a phone or video call."),
         "CRED_REQUEST" => new(
-            "నిజమైన బ్యాంక్ గానీ అధికారి గానీ మీ OTP లేదా PIN ఎప్పుడూ అడగరు.",
-            "असली बैंक या अधिकारी कभी आपका OTP या PIN नहीं माँगते।",
+            "బ్యాంకు వాళ్ళు గానీ, అధికారులు గానీ OTP లేదా PIN ఎప్పుడూ అడగరు.",
+            "कोई भी बैंक या सरकारी अधिकारी कभी आपका OTP या PIN नहीं माँगता।",
             "No real bank or officer ever asks for your OTP or PIN."),
         "REMOTE_APP" => new(
             "ఇలాంటి యాప్‌లతో అపరిచితులు మీ ఫోన్‌ను నడిపించి, మీ ఖాతా ఖాళీ చేయగలరు.",
@@ -52,6 +52,18 @@ public static class Copy
             "డబ్బులు తీసుకోవడానికి QR స్కాన్ గానీ PIN గానీ అవసరం లేదు.",
             "पैसे पाने के लिए कभी QR स्कैन या PIN की ज़रूरत नहीं होती।",
             "You never scan a code or enter a PIN to receive money."),
+        "CHALLAN_LINK" => new(
+            "ట్రాఫిక్ చలాన్ లేదా కోర్టు నోటీసు లింక్‌తో మెసేజ్‌లో రావు.",
+            "ट्रैफ़िक चालान या कोर्ट नोटिस मैसेज के लिंक से नहीं आते।",
+            "Real traffic challans and court notices do not come as a message with a payment link."),
+        "QR_SOFT" => new(
+            "QR స్కాన్ చేస్తే మీ ఖాతా నుండి డబ్బులు పోవచ్చు.",
+            "QR स्कैन करने से आपके खाते से पैसे जा सकते हैं।",
+            "Scanning a QR code can take money out of your account."),
+        "CHALLAN_SOFT" => new(
+            "చలాన్ నిజమో కాదో అధికారిక వెబ్‌సైట్‌లోనే చూడాలి.",
+            "चालान असली है या नहीं, यह सिर्फ़ सरकारी वेबसाइट पर देखें।",
+            "Check a challan only on the official government website."),
         "URGENT_MONEY" => new(
             "ఆలోచించే సమయం ఇవ్వకుండా మోసగాళ్ళు తొందర పెడతారు.",
             "ठग जल्दबाज़ी कराते हैं ताकि आप सोच न सकें।",
@@ -77,7 +89,7 @@ public static class Copy
             "खाता बंद होने का डर दिखाना ठगों की पुरानी चाल है।",
             "Scaring you that your account will be blocked is an old trick."),
         "SAFE_CONTEXT" => new(
-            "నాకు ఏ హెచ్చరిక సంకేతాలూ కనిపించలేదు.",
+            "ఇందులో అనుమానించాల్సిన విషయాలేమీ కనిపించలేదు.",
             "मुझे कोई खतरे का संकेत नहीं मिला।",
             "I found no warning signs."),
         _ => new(
@@ -116,6 +128,14 @@ public static class Copy
             "స్కాన్ చేయకండి. ఆ మెసేజ్ పట్టించుకోకండి.",
             "स्कैन न करें। उस संदेश को अनदेखा करें।",
             "Do not scan it. Ignore the request."),
+        "CHALLAN_LINK" or "CHALLAN_SOFT" => new(
+            "ఆ లింక్ నొక్కకండి, డబ్బులు కట్టకండి.",
+            "लिंक न दबाएँ, पैसे न भरें।",
+            "Do not tap the link or pay from it."),
+        "QR_SOFT" => new(
+            "స్కాన్ చేయకండి. ముందు మీ వాళ్ళని అడగండి.",
+            "स्कैन न करें। पहले परिवार से पूछें।",
+            "Do not scan it. Ask your family first."),
         "URGENT_MONEY" => new(
             "డబ్బులు పంపకండి. మీ వాళ్ళకి వారి సొంత నంబర్‌కే కాల్ చేయండి.",
             "पैसे न भेजें। अपने परिवार को उनके अपने नंबर पर कॉल करें।",
@@ -157,6 +177,9 @@ public static class Copy
         "PRIZE" => new("బహుమతి / లాటరీ", "इनाम / लॉटरी", "Prize or lottery"),
         "ACCOUNT_THREAT" => new("బ్లాక్ / కట్ బెదిరింపు", "बंद करने की धमकी", "Threat to block or cut off"),
         "QR_SCAN" => new("QR స్కాన్ చేయమన్నారు", "QR स्कैन करने को कहा", "Asked to scan a QR code"),
+        "CHALLAN_LINK" => new("చలాన్ లింక్", "चालान का लिंक", "Challan payment link"),
+        "CHALLAN_SOFT" => new("చలాన్ / నోటీసు", "चालान / नोटिस", "Challan or notice"),
+        "QR_SOFT" => new("QR కోడ్", "QR कोड", "QR code"),
         "URGENT_MONEY" => new("తొందరగా డబ్బులు", "जल्दी पैसे", "Urgent money"),
         "EASY_MONEY" => new("సులభంగా డబ్బు ఆశ", "आसान पैसे का लालच", "Easy money promise"),
         "CRED_MENTION" => new("OTP / PIN ప్రస్తావన", "OTP / PIN का ज़िक्र", "OTP or PIN mentioned"),
@@ -179,7 +202,8 @@ public static class Copy
         "PARCEL_FEE" => "Courier or customs fee fraud",
         "PRIZE" => "Lottery or prize fraud",
         "ACCOUNT_THREAT" or "BLOCK_SOFT" => "KYC, account-block or utility disconnection fraud",
-        "QR_SCAN" => "UPI / QR code fraud",
+        "QR_SCAN" or "QR_SOFT" => "UPI / QR code fraud",
+        "CHALLAN_LINK" or "CHALLAN_SOFT" => "Fake e-challan or legal notice",
         "URGENT_MONEY" or "MONEY_SOFT" => "Impersonation: urgent money request",
         "EASY_MONEY" => "Investment or job fraud",
         _ => "Suspicious call or message",
@@ -206,11 +230,15 @@ public static class Copy
     public static readonly Tri ConfirmTitle = new("మీరు ఇదే చెప్పారా?", "क्या आपने यही कहा?", "Did you say this?");
     public static readonly Tri ConfirmSpoken = new("నేను విన్నది: {0}. సరేనా?", "मैंने सुना: {0}। क्या यह सही है?", "I heard: {0}. Is that right?");
     public static readonly Tri LowConfidence = new(
-        "నేను సరిగ్గా విన్నానో లేదో తెలియదు. నెమ్మదిగా చదువుతాను.",
-        "मुझे पक्का नहीं कि मैंने ठीक सुना। धीरे से पढ़ते हैं।",
-        "I am not fully sure I heard you right. Let me read it slowly.");
+        "మీరు చెప్పింది నాకు సరిగ్గా వినిపించలేదేమో. నేను విన్నది నెమ్మదిగా చెబుతాను.",
+        "शायद मैंने ठीक से नहीं सुना। जो सुना, धीरे से दोहराते हैं।",
+        "I may not have heard you right. Let me repeat it slowly.");
     public static readonly Tri Yes = new("అవును", "हाँ", "Yes");
     public static readonly Tri No = new("కాదు", "नहीं", "No");
+    public static readonly Tri YesNoNudge = new(
+        "\"అవును\" లేదా \"కాదు\" అని చెప్పండి, లేదా బటన్ నొక్కండి.",
+        "\"हाँ\" या \"नहीं\" बोलिए, या बटन दबाइए।",
+        "Say yes or no, or tap a button.");
     public static readonly Tri SayYesNo = new("\"అవును\" లేదా \"కాదు\" అనండి", "\"हाँ\" या \"नहीं\" बोलिए", "Say \"yes\" or \"no\"");
 
     public static readonly Tri Silence = new(
@@ -238,7 +266,7 @@ public static class Copy
         "सुनने की सेवा अभी उपलब्ध नहीं है। नीचे से चुनिए या टाइप कीजिए।",
         "The listening service is not reachable. Choose below or type instead.");
     public static readonly Tri NoVoice = new(
-        "ఈ పరికరంలో తెలుగు గొంతు లేదు, అందుకే రాసి చూపిస్తున్నాను.",
+        "ఈ ఫోన్‌లో తెలుగు వాయిస్ లేదు, అందుకే రాసి చూపిస్తున్నాను.",
         "इस डिवाइस में हिन्दी आवाज़ नहीं है, इसलिए लिखकर दिखा रहे हैं।",
         "No voice for this language on this device, so the answer is shown as text.");
 

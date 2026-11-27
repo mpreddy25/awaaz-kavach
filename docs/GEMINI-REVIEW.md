@@ -16,6 +16,25 @@ Sent with the repository as context (Gemini CLI run from the repo root).
 > 5. Any Telugu or Hindi line in `Copy.cs` that sounds unnatural, with a better version.
 > Do not rewrite the project. Do not suggest adding an LLM to the core verdict.
 
-## Round 1 outcome
+## Round 1 outcome (28 Nov 2026)
 
-Pending: Gemini CLI not yet installed on the build machine (needs Node.js and the owner's Google sign-in).
+Gemini scored the build 7.2/10: strong concept and risk reduction, but a live-demo minefield (silent Telugu voice on desktop Chrome) and rules tuned to our own test set.
+
+| Gemini finding | Decision | What changed |
+|---|---|---|
+| "My son asked me to scan this QR code to receive his allowance" was marked **LIKELY_SAFE** | **Accept (critical).** A real dangerous miss: family context let a QR request through. | QR is now a warning sign on its own; QR plus any "receive / refund / allowance / cashback" word is SCAM. Test g-04, g-05 added. |
+| Fake traffic e-challan with a payment link was only BE_CAREFUL | Accept | New CHALLAN group and CHALLAN_LINK rule (challan or court notice plus link, money or deadline). Test g-01. |
+| Telugu "రాత్రికి లైట్లు తీసేస్తారు" (power cut tonight) missed | Accept | Colloquial cut-off verbs and "రాత్రికి", "शाम तक" deadlines added. Test g-02. |
+| Telegram "hotel review, earn 3000 daily" task scam missed | Accept | Task and review scam words in Telugu, Hindi and English. Test g-03. |
+| Amounts spoken as words ("యాభై వేలు", "पचास हजार") leave Amount empty | Accept | New `NumberWords` converts common number words to digits before extraction; three self-checks added. |
+| Elders answer "avunu" while the read-back is still playing, so the answer is lost | Accept | If no yes/no is heard, the app says once "Say yes or no, or tap a button" and listens again. |
+| 2 s silence cut-off is too aggressive for elders | Partly accept | 2.5 s for the main turn (brief says "about 2 s"), 4 s for the fraud report. |
+| `InvalidStateError` on fast re-taps | Accept | `rec.start()` retried once after 250 ms. |
+| Android TTS goes silent after cancel() then speak() | Accept | 60 ms pause before speaking. |
+| Telugu voice missing on desktop Chrome; manifest empty | Accept the risk; fix is human | Demo to be recorded in Edge (has Telugu neural voices) or on Android. Owner to record the fixed prompts; list in `src/AwaazKavach.Web/wwwroot/audio/manifest.json`. Not generating clips with a third-party TTS service without the owner's say. |
+| Deck: "being recorded" claim not backed by the build | Accept | Reworded to what exists: playback support, recordings not done. |
+| Deck: phones block the mic during a call | Accept | Deck now says it is for right after the call, or for a message or link. |
+| Deck: 100% on our own sentences looks overfitted | Accept | Deck calls it a synthetic baseline and names real-speech testing as next. |
+| Copy: several Telugu/Hindi lines read as translations | Mostly accept | Safe headline, safe reason, OTP reason, low-confidence line and "no voice" line rewritten. We kept a read-back (not "listen again") because that is what the flow does. Native-speaker review still needed. |
+
+Result after fixes: 59/59 test sentences, 0 scams marked safe; extractor self-checks pass.

@@ -52,6 +52,13 @@ Expect("roman te amount", d4.AmountLost, "₹25,000");
 Expect("roman te when", d4.WhenText, "Yesterday (27 Nov 2026), evening, about 5");
 Expect("roman te how", d4.HowContacted, "WhatsApp");
 
+var d5 = ReportExtractor.Extract("యాభై వేల రూపాయలు పోయాయి", "CRED_REQUEST", today);
+Expect("te words amount", d5.AmountLost, "₹50,000");
+var d6 = ReportExtractor.Extract("मेरे पचास हज़ार रुपये चले गए", "CRED_REQUEST", today);
+Expect("hi words amount", d6.AmountLost, "₹50,000");
+var d7 = ReportExtractor.Extract("I lost two lakh rupees", "CRED_REQUEST", today);
+Expect("en words amount", d7.AmountLost, "₹2,00,000");
+
 Expect("yes te", YesNo.Parse("అవునండి").ToString(), "Yes");
 Expect("yes hi", YesNo.Parse("हाँ जी").ToString(), "Yes");
 Expect("no hi", YesNo.Parse("nahi").ToString(), "No");

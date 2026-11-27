@@ -133,7 +133,8 @@ public partial class Home : IAsyncDisposable
         _live = "";
         StateHasChanged();
 
-        var result = await Voice.ListenAsync(_lang, OnInterim);
+        // 2.5 s of silence ends the turn: elders pause mid-sentence, so a little longer than the usual 2 s.
+        var result = await Voice.ListenAsync(_lang, OnInterim, silenceMs: 2500);
         if (token != _flow) return;
 
         switch (result.Error)
@@ -195,9 +196,16 @@ public partial class Home : IAsyncDisposable
 
         var answer = await ListenForYesNo(token);
         if (token != _flow) return;
+        if (answer == Answer.Unknown && _support.Recognition)
+        {
+            // Elders often answer while the prompt is still playing, so the answer is lost. Nudge once and listen again.
+            if (!await Say(L(Copy.YesNoNudge), token, clip: "yesno_nudge")) return;
+            answer = await ListenForYesNo(token);
+            if (token != _flow) return;
+        }
         if (answer == Answer.Yes) await OnConfirmYes();
         else if (answer == Answer.No) await OnConfirmNo();
-        // Unknown: the big Yes / No buttons stay on screen.
+        // Still unknown: the big Yes / No buttons stay on screen.
     }
 
     private async Task<Answer> ListenForYesNo(int token)
@@ -296,7 +304,7 @@ public partial class Home : IAsyncDisposable
         StateHasChanged();
         _isListening = true;
         StateHasChanged();
-        var r = await Voice.ListenAsync(_lang, OnInterim, silenceMs: 3000, noSpeechMs: 8000, maxMs: 60000);
+        var r = await Voice.ListenAsync(_lang, OnInterim, silenceMs: 4000, noSpeechMs: 8000, maxMs: 60000);
         _isListening = false;
         if (token != _flow) return;
 

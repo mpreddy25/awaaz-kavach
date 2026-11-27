@@ -4,7 +4,7 @@ Source text for the PDF deck. The organiser reads the words, not the images, so 
 
 ---
 
-## 1. Awaaz Kavach: a voice shield against scams for India's elders
+## Awaaz Kavach: a voice shield against scams for India's elders
 
 Speak what happened. Hear what to do. In Telugu, Hindi or English.
 
@@ -23,6 +23,8 @@ Theme: Everyday access for all. Built for India Runs on Voice (Scaler × Wispr F
 ---
 
 ## 3. The solution: Speak, Check, Act
+
+When: right after a suspicious call ends (phones do not let an app listen during a call), or when a worrying SMS, WhatsApp message or link arrives.
 
 1. **Speak.** One huge button. The elder says what happened, in Telugu, Hindi or English, mixed speech included ("bank nundi call vachindi, OTP adugutunnaru").
 2. **Check.** The app reads back what it heard and asks "Is that right?" The elder answers by voice ("avunu", "haan", "yes") or with big buttons. Then it judges the *situation*, not the caller: **SCAM**, **BE CAREFUL** or **LIKELY SAFE**, spoken aloud and shown in large text with colour, icon and words, never colour alone. It shows *why* by highlighting the words that triggered the verdict.
@@ -46,8 +48,8 @@ Why voice is the right way in: the person is frightened and in a hurry, may not 
 ## 5. Proof it works today
 
 - Working prototype in the public repo; one command, `docker compose up`, starts it with no `.env` and no keys.
-- Rules engine tested on **54 sentences across Telugu, Hindi and English** (native script and Roman spellings, 10 of them deliberately tricky): **54/54 correct, 0 scams marked safe**. The report runs live inside the app at `/accuracy` and on every push in CI.
-- Patterns covered: requests for OTP, PIN, CVV or password; parcel or customs fees; arrest threats and "digital arrest"; police on a video call; prize and lottery claims; remote-access apps (AnyDesk, screen share); account-block, KYC and electricity-disconnection threats; urgent money for a "relative in an accident"; QR codes to "receive" money; "double your money" offers.
+- Rules engine tested on **59 sentences across Telugu, Hindi and English** (native script and Roman spellings; 10 deliberately tricky, 5 more found by an outside AI review, including one that had been wrongly marked safe before we fixed it): **59/59 correct, 0 scams marked safe**. This is a synthetic baseline we wrote ourselves; testing on real elders' speech is the next phase. The report runs live inside the app at `/accuracy` and on every push in CI.
+- Patterns covered: requests for OTP, PIN, CVV or password; parcel or customs fees; arrest threats and "digital arrest"; police on a video call; prize and lottery claims; remote-access apps (AnyDesk, screen share); account-block, KYC and electricity-disconnection threats; urgent money for a "relative in an accident"; QR codes to "receive" money; fake traffic e-challans and court notices; Telegram "hotel review" task jobs; "double your money" offers.
 - Honest limits: the test sentences were written by us, not captured from real elders; recogniser accuracy on strong accents is untested; it is an advisor, not a guarantee.
 
 ---
@@ -66,7 +68,7 @@ Why voice is the right way in: the person is frightened and in a hurry, may not 
 | Dependency | Used for | Cost today | If it gets costly or stops |
 |---|---|---|---|
 | Browser speech recognition (Web Speech API in Chrome/Edge) | Turning the elder's voice into text | Free to us. In Chrome the audio is processed by Google's servers [7]. | The app already falls back to big choice buttons and typing. Next step: swap in an Indian speech service such as Bhashini (Government of India) or a commercial Indian-language API behind the same interface. |
-| Browser speech synthesis (device voices) | Speaking the answer | Free. Telugu voices are missing on many desktops. | On-screen large text with a notice (built). Bundled recordings of every fixed prompt in the founder's voice (supported, being recorded). |
+| Browser speech synthesis (device voices) | Speaking the answer | Free. Telugu voices are missing on many desktops. | On-screen large text with a notice (built). The app already plays bundled recordings for fixed prompts when present (`wwwroot/audio`); the human-voice recordings themselves are not done yet. |
 | Static hosting (any CDN or GitHub Pages) | Serving the app | Free to a few rupees a month: it is static files, no server or database. | Anyone can run it from the public repo with Docker. |
 | Rules engine | The verdict | Our own code, runs on the phone, zero marginal cost. | Not a third party. Patterns are updated by us as new scams appear. |
 | Optional AI second opinion (not built) | Hard, ambiguous cases | Per-request API fees. | Deliberately left out: it adds cost, a key, and the risk of a wrong "safe". If added, it may only *raise* caution, never lower a rules-engine SCAM. |

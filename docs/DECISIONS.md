@@ -17,8 +17,10 @@ Record each decision with the reason and who made it. Newest at the bottom.
 | 2026-11-27 | Pre-recorded prompts supported, browser voice as fallback | Telugu voices are often missing on desktop Chrome. `wwwroot/audio/manifest.json` maps fixed prompts to recordings (owner's voice is best); missing clips fall back to the browser voice, then to on-screen text with a notice. | Claude, from critique |
 | 2026-11-27 | CI on GitHub Actions runs the accuracy test and a no-.env Docker start | Proves the acceptance test on a clean Linux machine on every push, since the build laptop has no Docker yet. | Claude |
 
+| 2026-11-28 | Gemini review round 1: accept 12 of 13 findings, one partly (silence timeout 2.5 s, not 3.5 s) | Details and reasons in `docs/GEMINI-REVIEW.md`. Most important: a QR-code scam framed as from "my son" was marked LIKELY_SAFE; fixed and covered by tests. | Claude, from Gemini review |
+
 ## Still open
 
 1. Owner: mark the proposed decisions above Final (or push back).
-2. Gemini review of the plan and the build (waiting on Gemini CLI setup).
+2. Owner: record the fixed prompts in Telugu and Hindi (list in `wwwroot/audio/manifest.json`).
 3. Real-recogniser transcripts: speak 10 to 15 sentences per language into Chrome and add them to the test set.

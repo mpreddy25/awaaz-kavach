@@ -102,6 +102,7 @@ public static class Lexicon
             "kyc", "suspend", "suspended", "deactivate", "block avutundi", "sim band", "sim block",
             "disconnect", "disconnected", "power cut", "current cut", "electricity will be cut", "bijli kat", "current cut avutundi",
             "కరెంట్ కట్", "కట్ చేస్తాం", "బిజిలీ", "कट जाएगी", "कट जाएगा", "काट देंगे", "बिजली कट",
+            "తీసేస్తారు", "తీసేస్తాం", "ఆపేస్తారు", "ఆపేస్తాం", "లైట్లు తీస", "कनेक्शन काट", "बिजली काट", "connection cut",
             "బ్లాక్", "కేవైసీ", "కెవైసి", "బంద్",
             "ब्लॉक", "बंद हो जाएगा", "बंद हो जायेगा", "केवाईसी",
         ],
@@ -120,6 +121,10 @@ public static class Lexicon
             "high returns", "part time job", "work from home", "like videos", "youtube like", "crypto", "trading tip",
             "రెట్టింపు", "డబుల్", "పార్ట్ టైమ్ జాబ్",
             "डबल", "दोगुना", "निवेश", "पार्ट टाइम जॉब",
+            // task and review scams (Telegram "hotel review", "like and earn")
+            "telegram", "hotel review", "write reviews", "rate hotels", "daily earning", "earn daily", "earn from home", "prepaid task",
+            "రివ్యూ", "టెలిగ్రామ్", "టాస్క్", "రోజూ సంపాదించ", "ఇంట్లో నుండి సంపాదించ",
+            "टेलीग्राम", "रिव्यू", "टास्क", "कमाओ", "कमाइए", "रोज़ कमा", "रोज कमा", "रोजाना",
         ],
 
         ["QR"] =
@@ -127,11 +132,27 @@ public static class Lexicon
             "qr code", "qr", "scan", "scanner", "క్యూఆర్", "స్కాన్", "क्यूआर", "स्कैन",
         ],
 
+        // Words for receiving money: a QR code or PIN is never needed to receive
+        ["RECEIVE"] =
+        [
+            "receive", "receiving", "get money", "get the money", "credited", "allowance", "refund", "cashback", "milenge", "milega", "paane",
+            "పొందడానికి", "వస్తాయి", "వస్తుంది", "జమ అవుతుంది", "రీఫండ్",
+            "मिलेंगे", "मिलेगा", "पाने", "रिफंड", "कैशबैक",
+        ],
+
+        // Traffic e-challan and court-notice messages
+        ["CHALLAN"] =
+        [
+            "challan", "e challan", "echallan", "traffic fine", "court notice", "court action", "legal notice",
+            "చలాన్", "చలానా", "ట్రాఫిక్ ఫైన్", "కోర్టు నోటీసు",
+            "चालान", "ई चालान", "कोर्ट नोटिस", "कानूनी नोटिस",
+        ],
+
         // Deadlines used to frighten people into acting before they can check
         ["DEADLINE"] =
         [
             "hours", "today itself", "tonight", "within", "minutes", "ghante", "aaj raat", "ee roju", "gantallo",
-            "గంటల్లో", "ఈ రోజే", "ఈరోజు", "ఈ రాత్రి", "घंटे", "आज रात", "आज ही",
+            "గంటల్లో", "ఈ రోజే", "ఈరోజు", "ఈ రాత్రి", "రాత్రికి", "సాయంత్రానికి", "ఇవాళే", "घंटे", "आज रात", "आज ही", "रात तक", "शाम तक",
         ],
 
         ["LINK"] =

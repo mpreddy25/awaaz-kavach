@@ -42,7 +42,7 @@ public static partial class ReportExtractor
     public static ComplaintDraft Extract(string? spoken, string? primaryRule, DateTime today)
     {
         var norm = TextNormalizer.Normalize(spoken);
-        string t = norm.Text; // lower-case, digits folded to ASCII
+        string t = NumberWords.ToDigits(norm.Text); // lower-case, digits folded to ASCII, number words as digits
 
         var phone = FindPhone(t);
         return new ComplaintDraft

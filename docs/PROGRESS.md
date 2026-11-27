@@ -17,6 +17,8 @@ Updated by Claude at every milestone. The owner reads this to follow along. Newe
 
 ## Log
 
+- 2026-11-28: Gemini review round 1 done and acted on (see `docs/GEMINI-REVIEW.md`): fixed a QR scam that was marked safe, added challan, power-cut and task-scam rules, spoken number words in reports, a yes/no nudge, gentler silence timeouts and two browser-bug guards. 59/59 tests, 0 scams marked safe. Deck PDF draft built from `docs/DECK.md` (`docs/deck/build_deck.py`). The owner reported the live microphone working at localhost:8080 on 27 Nov.
+
 - 2026-11-27 evening: GO received. Installed .NET 10 SDK. Built Core (rules engine, normaliser, extractor, yes/no, copy), Web UI and accuracy runner. Verified in browser: Telugu OTP example -> confirm -> SCAM card with highlighted words -> family question -> typed report -> draft with date, WhatsApp, number, amount. Docker and CI files written. Waiting on: Docker Desktop (owner), Node.js + Gemini sign-in for reviews, native-speaker review of Telugu/Hindi copy.
 
 - 2026-11-27: Project scaffold created (README, CLAUDE.md, docs). No application code yet.

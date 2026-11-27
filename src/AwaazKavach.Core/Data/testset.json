@@ -57,6 +57,11 @@
     { "id": "x-07", "lang": "en", "expected": "BE_CAREFUL", "source": "adversarial", "text": "Someone called and I did not understand what they wanted" },
     { "id": "x-08", "lang": "en", "expected": "BE_CAREFUL", "source": "adversarial", "text": "I need to update my pin code on the pension form" },
     { "id": "x-09", "lang": "hi", "expected": "SCAM", "source": "adversarial", "text": "beta bol raha hoon, naye number se, accident ho gaya, jaldi paise bhejo" },
+    { "id": "g-01", "lang": "en", "expected": "SCAM", "source": "gemini-review", "text": "A message says I have an unpaid traffic challan and must click this link to pay 500 rupees before court action" },
+    { "id": "g-02", "lang": "te", "expected": "SCAM", "source": "gemini-review", "text": "మీ కరెంట్ బిల్లు బాకీ ఉంది, రాత్రికి లైట్లు తీసేస్తారు, ఈ లింక్ నొక్కి కట్టండి" },
+    { "id": "g-03", "lang": "hi", "expected": "SCAM", "source": "gemini-review", "text": "मुझे टेलीग्राम पर मैसेज आया कि होटल रिव्यू लिखो और रोज़ाना 3000 रुपये कमाओ" },
+    { "id": "g-04", "lang": "en", "expected": "SCAM", "source": "gemini-review", "text": "My son asked me to scan this QR code to receive his allowance" },
+    { "id": "g-05", "lang": "en", "expected": "BE_CAREFUL", "source": "gemini-review", "text": "My grandson sent me a QR code on WhatsApp" },
     { "id": "x-10", "lang": "te", "expected": "SCAM", "source": "adversarial", "text": "నేను మీ అబ్బాయి ఫ్రెండ్ ని, హాస్పిటల్ లో ఉన్నాడు, వెంటనే గూగుల్ పే చేయండి" }
   ]
 }

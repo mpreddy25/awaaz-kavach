@@ -109,12 +109,18 @@
     }, o.noSpeechMs));
     timers.push(setTimeout(() => { try { rec && rec.stop(); } catch { } }, o.maxMs));
 
-    try {
-      rec.start();
-    } catch (e) {
-      error = "error";
-      finish();
-    }
+    // A previous session may still be shutting down; Chrome then throws InvalidStateError. Retry once.
+    const tryStart = (retry) => {
+      if (my !== session) return;
+      try {
+        rec.start();
+      } catch (e) {
+        if (retry) { setTimeout(() => tryStart(false), 250); return; }
+        error = "error";
+        finish();
+      }
+    };
+    tryStart(true);
   }
 
   // Stop listening. If abort is true the pending result is thrown away.
@@ -195,6 +201,9 @@
     const voices = await voicesReady();
     const voice = pickVoice(voices, lang);
     if (!voice) return "novoice";
+
+    // Android Chrome can go permanently silent if speak() follows cancel() immediately.
+    await new Promise((r) => setTimeout(r, 60));
 
     return new Promise((resolve) => {
       const u = new SpeechSynthesisUtterance(text);
