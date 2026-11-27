@@ -81,7 +81,7 @@ public static partial class ReportExtractor
     [GeneratedRegex(@"(?:₹|\brs\.?|\binr)\s?(\d[\d,]*(?:\.\d+)?)(?:\s?(lakhs?|lacs?|thousand|hazaa?r|crores?|k)\b)?")]
     private static partial Regex CurrencyFirstRegex();
 
-    [GeneratedRegex(@"(\d[\d,]*(?:\.\d+)?)\s?(lakhs?|lacs?|thousand|hazaa?r|crores?|k\b|लाख|हजार|करोड|లక్షలు|లక్ష|వేలు|వేల|కోట్లు)?\s?(rupees?|rupaye|rupay|rs\b|रुपये|रुपए|रुपया|రూపాయలు|రూపాయిలు|రూపాయి)")]
+    [GeneratedRegex(@"(\d[\d,]*(?:\.\d+)?)\s?(lakhs?|lacs?|lakshalu|laksha|thousand|hazaa?r|vela|velu|crores?|k\b|लाख|हजार|करोड|లక్షలు|లక్ష|వేలు|వేల|కోట్లు)?\s?(rupees?|rupaye|rupay|rupaayalu|rupayalu|rs\b|रुपये|रुपए|रुपया|రూపాయలు|రూపాయిలు|రూపాయి)")]
     private static partial Regex AmountThenCurrencyRegex();
 
     [GeneratedRegex(@"(\d[\d,]*(?:\.\d+)?)\s?(lakhs?|lacs?|lakshalu|laksha|thousand|hazaa?r|vela|velu|crores?|लाख|हजार|करोड|లక్షలు|లక్ష|వేలు|వేల|కోట్లు)")]
