@@ -1,0 +1,16 @@
+@* The "Act" choices after a verdict: call the helpline, speak a report, or check another. *@
+<div class="action-bar">
+    @if (ShowCall)
+    {
+        <a class="btn danger" href="tel:1930">📞 @Copy.Call1930[Lang]</a>
+    }
+    <button type="button" class="btn secondary" @onclick="OnReport">🗣 @Copy.ReportIt[Lang]</button>
+    <button type="button" class="btn primary" @onclick="OnAnother">🎙 @Copy.CheckAnother[Lang]</button>
+</div>
+
+@code {
+    [Parameter] public Lang Lang { get; set; }
+    [Parameter] public bool ShowCall { get; set; }
+    [Parameter] public EventCallback OnReport { get; set; }
+    [Parameter] public EventCallback OnAnother { get; set; }
+}

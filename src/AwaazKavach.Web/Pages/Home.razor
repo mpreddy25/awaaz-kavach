@@ -1,0 +1,274 @@
+@page "/"
+
+<PageTitle>Awaaz Kavach · Scam Guard</PageTitle>
+
+<header class="topbar">
+    <a class="brand" href="" @onclick="GoHome" @onclick:preventDefault aria-label="Awaaz Kavach, main screen">
+        <ShieldMark Size="44" />
+        <span class="brand-text">
+            <span class="brand-name">Awaaz Kavach</span>
+            <span class="brand-tag">@L(Copy.AppTagline)</span>
+        </span>
+    </a>
+
+    <div class="lang-switch" role="radiogroup" aria-label="@L(Copy.ChooseLanguage)">
+        @foreach (var lang in LangInfo.All)
+        {
+            var selected = lang == _lang;
+            <button type="button" role="radio" aria-checked="@(selected ? "true" : "false")"
+                    class="lang-btn @(selected ? "selected" : "")" lang="@lang.Code()"
+                    @onclick="() => SelectLanguage(lang)">
+                @lang.NativeName()
+            </button>
+        }
+    </div>
+</header>
+
+<ol class="steps" aria-label="Progress">
+    @{ var labels = new[] { Copy.StepSpeak, Copy.StepCheck, Copy.StepAct }; }
+    @for (int i = 0; i < labels.Length; i++)
+    {
+        var state = i < StepIndex ? "done" : i == StepIndex ? "current" : "todo";
+        <li class="step @state" aria-current="@(state == "current" ? "step" : null)">
+            <span class="dot" aria-hidden="true"></span>@L(labels[i])
+        </li>
+    }
+</ol>
+
+<main id="main" class="stage" tabindex="-1">
+
+    @if (_noVoice)
+    {
+        <p class="banner info" role="status">@L(Copy.NoVoice)</p>
+    }
+
+    @switch (_step)
+    {
+        case Step.Ready:
+        case Step.Listening:
+            <section class="panel speak-panel" aria-labelledby="speak-title">
+                <h1 id="speak-title" class="prompt">
+                    @(_step == Step.Listening ? L(Copy.Listening) : L(Copy.Greeting))
+                </h1>
+
+                @if (_notice is not null)
+                {
+                    <p class="banner warn" role="alert">@L(_notice)</p>
+                }
+
+                <div class="mic-wrap">
+                    <button type="button" class="mic @(_step == Step.Listening ? "on" : "")"
+                            aria-pressed="@(_step == Step.Listening ? "true" : "false")"
+                            aria-label="@(_step == Step.Listening ? L(Copy.TapToStop) : L(Copy.TapToSpeak))"
+                            disabled="@(!_ready)"
+                            @onclick="OnMicPressed">
+                        <span class="ring r1" aria-hidden="true"></span>
+                        <span class="ring r2" aria-hidden="true"></span>
+                        <svg viewBox="0 0 24 24" width="56" height="56" aria-hidden="true" focusable="false">
+                            <rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor" />
+                            <path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" />
+                        </svg>
+                    </button>
+                    <p class="mic-label">@(_step == Step.Listening ? L(Copy.TapToStop) : L(Copy.TapToSpeak))</p>
+                </div>
+
+                @if (_step == Step.Listening)
+                {
+                    <div class="wave" aria-hidden="true">
+                        @for (int i = 0; i < 9; i++) { <span style="--i:@i"></span> }
+                    </div>
+                    <p class="live" aria-live="polite">@(_live.Length > 0 ? _live : "…")</p>
+                }
+
+                @if (_showChoices)
+                {
+                    <div class="choices" role="group" aria-label="@L(Copy.ChooseWhatHappened)">
+                        <button type="button" class="choice" @onclick='() => PickChoice("otp")'>🔢 @L(Copy.ChoiceOtp)</button>
+                        <button type="button" class="choice" @onclick='() => PickChoice("parcel")'>📦 @L(Copy.ChoiceParcel)</button>
+                        <button type="button" class="choice" @onclick='() => PickChoice("prize")'>🎁 @L(Copy.ChoicePrize)</button>
+                        <button type="button" class="choice" @onclick='() => PickChoice("threat")'>👮 @L(Copy.ChoiceThreat)</button>
+                        <button type="button" class="choice" @onclick='() => PickChoice("other")'>✏️ @L(Copy.ChoiceOther)</button>
+                    </div>
+                }
+
+                @if (_showTyped)
+                {
+                    <TypedBox Lang="_lang" @bind-Value="_typed" OnSubmit="SubmitTyped" OnKey="OnTypedKey" />
+                }
+                else if (_step == Step.Ready)
+                {
+                    <button type="button" class="link-btn" @onclick="ShowTypedBox">⌨️ @L(Copy.TypeInstead)</button>
+                }
+
+                @if (_step == Step.Ready)
+                {
+                    <div class="examples">
+                        <p class="examples-title">@L(Copy.TryExample)</p>
+                        <div class="example-row">
+                            <button type="button" class="chip" @onclick="() => TryExample(Copy.SampleOtp)">@L(Copy.ChoiceOtp)</button>
+                            <button type="button" class="chip" @onclick="() => TryExample(Copy.SampleParcel)">@L(Copy.ChoiceParcel)</button>
+                            <button type="button" class="chip" @onclick="() => TryExample(Copy.SamplePrize)">@L(Copy.ChoicePrize)</button>
+                            <button type="button" class="chip" @onclick="() => TryExample(Copy.SampleThreat)">@L(Copy.ChoiceThreat)</button>
+                            <button type="button" class="chip quiet" @onclick="() => TryExample(Copy.SampleOwnOtp)">@L(Copy.SampleOwnOtp)</button>
+                        </div>
+                    </div>
+
+                    @if (History.Items.Any())
+                    {
+                        <section class="history" aria-labelledby="history-title">
+                            <h2 id="history-title">@L(Copy.History)</h2>
+                            <ul>
+                                @foreach (var h in History.Items)
+                                {
+                                    <li class="history-item @VerdictClassFor(h.Verdict)">
+                                        <VerdictIcon Verdict="h.Verdict" Size="22" />
+                                        <span class="history-verdict">@L(h.Headline)</span>
+                                        <span class="history-text">@h.Transcript</span>
+                                    </li>
+                                }
+                            </ul>
+                        </section>
+                    }
+                }
+            </section>
+            break;
+
+        case Step.Confirm:
+            <section class="panel confirm-panel" aria-labelledby="confirm-title">
+                <h1 id="confirm-title" class="prompt">@L(Copy.ConfirmTitle)</h1>
+                @if (_lowConfidence)
+                {
+                    <p class="banner info">@L(Copy.LowConfidence)</p>
+                }
+                <blockquote class="heard" aria-live="polite">“@_heard”</blockquote>
+                <div class="yes-no">
+                    <button type="button" class="big yes" @onclick="OnConfirmYes">✔ @L(Copy.Yes)</button>
+                    <button type="button" class="big no" @onclick="OnConfirmNo">✖ @L(Copy.No)</button>
+                </div>
+                <p class="hint @(_listeningForAnswer ? "listening" : "")" aria-live="polite">
+                    @if (_listeningForAnswer)
+                    {
+                        <span class="mini-dot" aria-hidden="true"></span>
+                    }
+                    @L(Copy.SayYesNo)
+                </p>
+            </section>
+            break;
+
+        case Step.Verdict:
+            @if (_judgement is not null)
+            {
+                <section class="panel verdict-panel" aria-labelledby="verdict-title">
+                    <article class="verdict @VerdictClass" role="alert">
+                        <div class="verdict-head">
+                            <VerdictIcon Verdict="_judgement.Verdict" Size="64" />
+                            <div>
+                                <p class="verdict-code">@Copy.VerdictCode(_judgement.Verdict).Replace('_', ' ')</p>
+                                <h1 id="verdict-title" class="verdict-title">@L(_judgement.Headline)</h1>
+                            </div>
+                        </div>
+                        <p class="verdict-reason">@L(_judgement.Reason)</p>
+                        <p class="verdict-action"><strong>@L(_judgement.Action)</strong></p>
+                    </article>
+
+                    <div class="evidence">
+                        <p class="evidence-label">@L(Copy.HeardLabel)</p>
+                        <p class="evidence-text"><HighlightedText Text="@_judgement.Transcript" Matches="_judgement.Matches" MarkClass="@VerdictClass" /></p>
+                        <p class="evidence-why"><span class="why-chip @VerdictClass">@L(Copy.WhyLabel): @L(_judgement.Why)</span></p>
+                    </div>
+
+                    @if (_familyAsked)
+                    {
+                        <div class="family-ask">
+                            <p class="prompt-sm">@L(Copy.FamilyQuestion)</p>
+                            <div class="yes-no">
+                                <button type="button" class="big yes" @onclick="ShowFamily">✔ @L(Copy.Yes)</button>
+                                <button type="button" class="big no" @onclick="() => { _familyAsked = false; }">✖ @L(Copy.No)</button>
+                            </div>
+                        </div>
+                    }
+
+                    <ActionBar Lang="_lang" ShowCall="_judgement.Verdict != Verdict.LikelySafe"
+                               OnReport="StartReport" OnAnother="CheckAnother" />
+                </section>
+            }
+            break;
+
+        case Step.Family:
+            <section class="panel family-panel" aria-labelledby="family-title">
+                <h1 id="family-title" class="prompt">@L(Copy.FamilyDone)</h1>
+                <div class="phone-preview" aria-label="Simulated message">
+                    <p class="phone-to">👤 Ravi (son)</p>
+                    <p class="bubble">@FamilyMessageText</p>
+                </div>
+                <p class="banner sim" role="status">⚠ @L(Copy.FamilySimulated)</p>
+                <ActionBar Lang="_lang" ShowCall="true" OnReport="StartReport" OnAnother="CheckAnother" />
+            </section>
+            break;
+
+        case Step.ReportListening:
+            <section class="panel speak-panel" aria-labelledby="report-title">
+                <h1 id="report-title" class="prompt">@L(Copy.ReportPrompt)</h1>
+                @if (_notice is not null)
+                {
+                    <p class="banner warn" role="alert">@L(_notice)</p>
+                }
+                <div class="mic-wrap">
+                    <button type="button" class="mic @(_isListening ? "on" : "")" aria-pressed="@(_isListening ? "true" : "false")"
+                            aria-label="@(_isListening ? L(Copy.TapToStop) : L(Copy.TapToSpeak))" @onclick="OnMicPressed">
+                        <span class="ring r1" aria-hidden="true"></span>
+                        <span class="ring r2" aria-hidden="true"></span>
+                        <svg viewBox="0 0 24 24" width="56" height="56" aria-hidden="true" focusable="false">
+                            <rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor" />
+                            <path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" />
+                        </svg>
+                    </button>
+                    <p class="mic-label">@(_speaking ? "🔊" : _isListening ? L(Copy.TapToStop) : L(Copy.TapToSpeak))</p>
+                </div>
+                <p class="live" aria-live="polite">@(_live.Length > 0 ? _live : "…")</p>
+                @if (_showTyped)
+                {
+                    <TypedBox Lang="_lang" @bind-Value="_typed" OnSubmit="SubmitTyped" OnKey="OnTypedKey" Multiline="true" />
+                }
+                else
+                {
+                    <button type="button" class="link-btn" @onclick="ShowTypedBox">⌨️ @L(Copy.TypeInstead)</button>
+                }
+            </section>
+            break;
+
+        case Step.ReportDraft:
+            @if (_draft is not null)
+            {
+                <section class="panel report-panel" aria-labelledby="draft-title">
+                    <h1 id="draft-title" class="prompt">@L(Copy.ReportTitle)</h1>
+                    <p class="banner sim" role="status">📝 @L(Copy.ReportDraftOnly)</p>
+                    <form class="draft" @onsubmit:preventDefault>
+                        <DraftField Label="@L(Copy.FieldCategory)" @bind-Value="_draft.Category" Placeholder="@L(Copy.NotMentioned)" />
+                        <DraftField Label="@L(Copy.FieldWhen)" @bind-Value="_draft.WhenText" Placeholder="@L(Copy.NotMentioned)" />
+                        <DraftField Label="@L(Copy.FieldHow)" @bind-Value="_draft.HowContacted" Placeholder="@L(Copy.NotMentioned)" />
+                        <DraftField Label="@L(Copy.FieldNumber)" @bind-Value="_draft.SuspectNumber" Placeholder="@L(Copy.NotMentioned)" InputMode="tel" />
+                        <DraftField Label="@L(Copy.FieldAmount)" @bind-Value="_draft.AmountLost" Placeholder="@L(Copy.NotMentioned)" />
+                        <DraftField Label="@L(Copy.FieldWhat)" @bind-Value="_draft.Description" Placeholder="@L(Copy.NotMentioned)" Multiline="true" />
+                    </form>
+                    <div class="draft-actions">
+                        <button type="button" class="btn secondary" @onclick="CopyDraft">📋 @(_copied ? L(Copy.Copied) : L(Copy.Copy_))</button>
+                        <button type="button" class="btn secondary" @onclick="PrintDraft">🖨 @L(Copy.Print)</button>
+                        <a class="btn danger" href="tel:1930">📞 @L(Copy.Call1930)</a>
+                    </div>
+                    <button type="button" class="btn primary wide" @onclick="CheckAnother">🎙 @L(Copy.CheckAnother)</button>
+                </section>
+            }
+            break;
+    }
+</main>
+
+<footer class="foot">
+    <p>🔒 @L(Copy.FooterPrivacy)
+        @if (_accuracy is not null)
+        {
+            <text> · </text><a href="accuracy">✅ @_accuracy.Passed/@_accuracy.Total test sentences correct, @_accuracy.DangerousMisses scams called safe</a>
+        }
+    </p>
+    <p>☎ @L(Copy.FooterPhone)</p>
+</footer>

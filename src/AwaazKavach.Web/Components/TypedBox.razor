@@ -1,0 +1,26 @@
+@* Typed fallback for when the microphone is denied, missing, or the elder prefers to type. *@
+<div class="typed">
+    <label class="sr-only" for="typed-input">@Copy.TypePlaceholder[Lang]</label>
+    @if (Multiline)
+    {
+        <textarea id="typed-input" rows="3" lang="@Lang.Code()" placeholder="@Copy.TypePlaceholder[Lang]"
+                  value="@Value" @oninput="OnInput"></textarea>
+    }
+    else
+    {
+        <input id="typed-input" type="text" lang="@Lang.Code()" autocomplete="off" placeholder="@Copy.TypePlaceholder[Lang]"
+               value="@Value" @oninput="OnInput" @onkeydown="OnKey" />
+    }
+    <button type="button" class="btn primary" @onclick="OnSubmit" disabled="@string.IsNullOrWhiteSpace(Value)">@Copy.Check[Lang]</button>
+</div>
+
+@code {
+    [Parameter] public Lang Lang { get; set; }
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public EventCallback OnSubmit { get; set; }
+    [Parameter] public EventCallback<KeyboardEventArgs> OnKey { get; set; }
+    [Parameter] public bool Multiline { get; set; }
+
+    private Task OnInput(ChangeEventArgs e) => ValueChanged.InvokeAsync(e.Value?.ToString() ?? "");
+}

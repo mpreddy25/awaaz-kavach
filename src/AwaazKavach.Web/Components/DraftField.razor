@@ -1,0 +1,26 @@
+@* One editable field of the complaint draft. Empty fields are flagged so the elder or family can fill them. *@
+<div class="field @(string.IsNullOrWhiteSpace(Value) ? "missing" : "filled")">
+    <label for="@_id">@Label</label>
+    @if (Multiline)
+    {
+        <textarea id="@_id" rows="3" placeholder="@Placeholder" value="@Value" @onchange="Changed"></textarea>
+    }
+    else
+    {
+        <input id="@_id" type="text" inputmode="@InputMode" placeholder="@Placeholder" value="@Value" @onchange="Changed" />
+    }
+</div>
+
+@code {
+    private static int _seq;
+    private readonly string _id = "f" + Interlocked.Increment(ref _seq);
+
+    [Parameter] public string Label { get; set; } = "";
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public string InputMode { get; set; } = "text";
+    [Parameter] public bool Multiline { get; set; }
+
+    private Task Changed(ChangeEventArgs e) => ValueChanged.InvokeAsync(e.Value?.ToString() ?? "");
+}

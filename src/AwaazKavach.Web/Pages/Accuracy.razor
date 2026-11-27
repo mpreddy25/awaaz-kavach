@@ -1,0 +1,50 @@
+@page "/accuracy"
+@inject RulesEngine Engine
+
+<PageTitle>Accuracy report · Awaaz Kavach</PageTitle>
+
+<main id="main" class="stage" tabindex="-1">
+    <section class="panel report-page">
+        <p><a href="">← Back</a></p>
+        <h1>Rules engine accuracy</h1>
+        <p class="lead">
+            The scam check runs in this browser with no API key. These sentences are bundled with the app and
+            judged live, right now, by the same code the main screen uses.
+        </p>
+
+        <div class="stats">
+            <div class="stat"><span class="num">@_report.Passed/@_report.Total</span><span>correct</span></div>
+            <div class="stat"><span class="num">@_report.Accuracy.ToString("P0")</span><span>accuracy</span></div>
+            <div class="stat @(_report.DangerousMisses == 0 ? "good" : "bad")"><span class="num">@_report.DangerousMisses</span><span>scams called safe</span></div>
+            @foreach (var (lang, passed, total) in _report.ByLanguage())
+            {
+                <div class="stat"><span class="num">@passed/@total</span><span>@LangInfo.Parse(lang).NativeName()</span></div>
+            }
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th scope="col">Sentence</th><th scope="col">Expected</th><th scope="col">Got</th><th scope="col">Why</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in _report.Results)
+                    {
+                        <tr class="@(r.Pass ? "" : "fail")">
+                            <td lang="@r.Case.Lang"><HighlightedText Text="@r.Judgement.Transcript" Matches="r.Judgement.Matches" /></td>
+                            <td>@r.Case.Expected</td>
+                            <td>@(r.Pass ? "✔ " : "✖ ")@r.Actual</td>
+                            <td>@r.Judgement.Why.En</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="note">Sentences marked as written by the builder still need checking against real speech-recogniser output and a native speaker's review.</p>
+    </section>
+</main>
+
+@code {
+    private TestReport _report = default!;
+    protected override void OnInitialized() => _report = TestSet.Run(Engine);
+}

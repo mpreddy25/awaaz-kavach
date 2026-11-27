@@ -1,0 +1,33 @@
+@* Shows what the elder said, with the phrases that decided the verdict highlighted. *@
+<span class="heard-text">
+    @foreach (var (text, hit) in Segments())
+    {
+        if (hit)
+        {
+            <mark class="hit @MarkClass">@text</mark>
+        }
+        else
+        {
+            @text
+        }
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    [Parameter] public IReadOnlyList<PhraseMatch>? Matches { get; set; }
+    [Parameter] public string? MarkClass { get; set; }
+
+    private IEnumerable<(string Text, bool Hit)> Segments()
+    {
+        int pos = 0;
+        foreach (var m in (Matches ?? []).OrderBy(m => m.Start))
+        {
+            if (m.Start < pos || m.Start + m.Length > Text.Length) continue;
+            if (m.Start > pos) yield return (Text[pos..m.Start], false);
+            yield return (Text.Substring(m.Start, m.Length), true);
+            pos = m.Start + m.Length;
+        }
+        if (pos < Text.Length) yield return (Text[pos..], false);
+    }
+}

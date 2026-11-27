@@ -1,0 +1,23 @@
+@* The Awaaz Kavach mark: a shield holding a sound wave. Decorative, so hidden from screen readers. *@
+<svg class="shield-mark @Class" viewBox="0 0 64 72" width="@Size" height="@(Size * 72 / 64)" aria-hidden="true" focusable="false">
+    <defs>
+        <linearGradient id="shieldFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="var(--brand-500)" />
+            <stop offset="1" stop-color="var(--brand-800)" />
+        </linearGradient>
+    </defs>
+    <path d="M32 2 L60 12 V34 C60 52 47 64 32 70 C17 64 4 52 4 34 V12 Z" fill="url(#shieldFill)" />
+    <path d="M32 8 L54 16 V34 C54 48 44 58 32 63 C20 58 10 48 10 34 V16 Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5" />
+    <g stroke="#fff" stroke-width="4" stroke-linecap="round">
+        <line x1="20" y1="32" x2="20" y2="40" />
+        <line x1="27" y1="25" x2="27" y2="47" />
+        <line x1="34" y1="20" x2="34" y2="52" />
+        <line x1="41" y1="27" x2="41" y2="45" />
+        <line x1="48" y1="33" x2="48" y2="39" />
+    </g>
+</svg>
+
+@code {
+    [Parameter] public int Size { get; set; } = 48;
+    [Parameter] public string? Class { get; set; }
+}
