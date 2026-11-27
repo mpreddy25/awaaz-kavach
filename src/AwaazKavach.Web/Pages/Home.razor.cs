@@ -78,6 +78,8 @@ public partial class Home : IAsyncDisposable
         int token = await NewFlow();
         _lang = lang;
         _noVoice = false;
+        if (_step is Step.Listening) _step = Step.Ready; // listening was cancelled by NewFlow
+        if (_step is Step.ReportListening) _isListening = false;
         await Voice.SetPrefAsync(LangPrefKey, lang.Code());
         await Voice.SetDocumentLangAsync(lang);
         if (_step is Step.Ready)
