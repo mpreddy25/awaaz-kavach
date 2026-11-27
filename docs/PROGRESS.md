@@ -6,7 +6,7 @@ Updated by Claude at every milestone. The owner reads this to follow along. Newe
 
 | Milestone | Status | Notes |
 |---|---|---|
-| M0 Repo public, Docker boots | In progress | Dockerfile + compose written; CI checks the no-.env start; local Docker not installed yet |
+| M0 Repo public, Docker boots | Done | Local Docker 29.9 and CI both pass with no .env |
 | M1 Voice loop and UI shell | Done (local) | Language buttons, big mic, live transcript, greeting, typed fallback. Fonts come from the device for now |
 | M2 Rules engine and test set | Done | 54 sentences (10 adversarial), 54/54, 0 scams marked safe; also in-app at /accuracy |
 | M3 Confirm step and failure handling | Done (local) | Spoken yes/no, retries, choice buttons, mic-denied path verified in browser |
@@ -24,3 +24,7 @@ Updated by Claude at every milestone. The owner reads this to follow along. Newe
 ## Acceptance test results
 
 Record each run: date, machine, result, anything that failed.
+
+- 2026-11-28, build laptop (Windows 11, Docker 29.9.3, no .env): `docker compose up --build -d` OK, container healthy, http://localhost:8080 shows the main screen. Examples: OTP call SCAM, parcel fee SCAM, prize SCAM, digital arrest SCAM. Confirm step (Yes) works. Typed fallback ("OTP for my own login, nobody called") gives BE CAREFUL. /accuracy deep link loads: 54/54, 0 scams called safe. Not covered: live microphone (blocked in the test browser). **PASS.**
+- 2026-11-27, GitHub Actions (ubuntu-latest): accuracy runner, `docker compose build`, no-.env start and main-screen check. **PASS.**
+

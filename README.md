@@ -26,7 +26,7 @@ This table is the source of truth. "Done" means it works in a local build; the D
 
 | Area | Status |
 |---|---|
-| Docker one-command start, no keys needed | Built; verified by CI (see Actions tab) |
+| Docker one-command start, no keys needed | Done: verified locally and by CI on every push |
 | Voice in (Telugu, Hindi, English) with confirm-before-judging and spoken yes/no | Built |
 | Rules engine (no keys, runs in the browser) plus 54-sentence test set | Built: 54/54, 0 scams marked safe (`/accuracy` in the app) |
 | Spoken and on-screen verdict cards with highlighted reasons | Built |
