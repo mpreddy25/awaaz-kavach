@@ -1,0 +1,148 @@
+namespace AwaazKavach.Core;
+
+/// <summary>
+/// Word groups the rules engine looks for. Each group mixes English, Telugu script,
+/// Devanagari, and the Roman-script spellings people use in mixed speech
+/// ("OTP adugutunnaru", "paise bhejo"). Speech recognisers in te-IN and hi-IN mode often
+/// write English loan words in the native script, so both forms are listed.
+/// Latin-letter terms match on word boundaries; Indic-script terms match as substrings
+/// because Telugu and Hindi attach suffixes (ఓటీపీని, ओटीपी को).
+/// </summary>
+public static class Lexicon
+{
+    public static readonly IReadOnlyDictionary<string, string[]> Groups = new Dictionary<string, string[]>
+    {
+        // Secret codes and credentials
+        ["CRED"] =
+        [
+            "otp", "o t p", "one time password", "pin", "pin number", "atm pin", "upi pin", "mpin", "m pin",
+            "cvv", "c v v", "password", "passcode", "verification code", "otp code", "card number", "card details",
+            "ఓటీపీ", "ఓటిపి", "ఓ టి పి", "ఓటీపి", "పిన్", "పాస్వర్డ్", "సీవీవీ", "కార్డు నంబర్", "కార్డ్ నంబర్",
+            "ओटीपी", "ओ टी पी", "पिन", "पासवर्ड", "सीवीवी", "कार्ड नंबर",
+        ],
+
+        // Someone asking the elder to hand something over
+        ["ASK"] =
+        [
+            "ask", "asked", "asking", "share", "shared", "tell", "told me to", "give", "send", "read out", "read it",
+            "enter", "type it", "wants", "want my", "needs my", "demand", "demanded",
+            "batao", "bataiye", "bataye", "bata do", "batane", "maanga", "manga", "maang", "maange", "poocha", "pucha", "puchha",
+            "de do", "dedo", "bhejo", "bhejiye", "chahiye",
+            "cheppandi", "cheppamani", "cheppamannaru", "cheppu", "adigaru", "adigadu", "adigindi", "adugutunnaru", "adugutunnadu",
+            "pampandi", "ivvandi", "ivvamannaru", "kavali",
+            "చెప్పండి", "చెప్పమన్నారు", "చెప్పమని", "చెప్పు", "అడిగారు", "అడిగాడు", "అడిగింది", "అడుగుతున్నారు", "అడుగుతున్నాడు",
+            "పంపండి", "ఇవ్వండి", "ఇవ్వమన్నారు", "కావాలి",
+            "बताओ", "बताइए", "बताइये", "बता दो", "बताने", "बताना", "मांगा", "मांग", "मांगे", "मांगी", "पूछा", "पूछ रहे", "दे दो", "भेजो", "भेजिए", "चाहिए", "शेयर",
+        ],
+
+        ["PARCEL"] =
+        [
+            "parcel", "courier", "package", "customs", "fedex", "dhl", "shipment",
+            "పార్సిల్", "పార్సెల్", "కొరియర్", "ప్యాకేజీ", "కస్టమ్స్",
+            "पार्सल", "कूरियर", "कुरियर", "पैकेज", "कस्टम",
+        ],
+
+        ["FEE_HELD"] =
+        [
+            "fee", "fees", "charge", "charges", "pay", "payment", "held", "stuck", "seized", "drugs", "duty", "release", "blocked",
+            "paise", "bharo", "bharna", "ruka", "roka", "kattali", "kattamani", "kattandi", "aagindi", "aagipoyindi",
+            "ఫీజు", "ఫీ", "ఛార్జ్", "కట్టాలి", "కట్టమని", "కట్టండి", "చెల్లించాలి", "ఆగిపోయింది", "ఆగింది", "ఆపేశారు", "డ్రగ్స్",
+            "फीस", "शुल्क", "चार्ज", "भरना", "भरनी", "भरो", "पैसे", "रुका", "रोका", "ड्रग्स", "ड्यूटी",
+        ],
+
+        ["ARREST"] =
+        [
+            "digital arrest", "arrest", "arrested", "warrant", "jail", "giraftar", "giraftaar", "money laundering", "narcotics",
+            "అరెస్ట్", "అరెస్టు", "వారెంట్", "జైలు", "జైల్",
+            "गिरफ्तार", "गिरफ्तारी", "अरेस्ट", "वारंट", "जेल", "मनी लॉन्ड्रिंग",
+        ],
+
+        ["POLICE"] =
+        [
+            "police", "officer", "cbi", "crime branch", "cyber cell", "court", "case", "fir", "trai", "customs officer",
+            "పోలీస్", "పోలీసు", "పోలీసులు", "ఆఫీసర్", "కేసు", "కోర్టు", "సీబీఐ",
+            "पुलिस", "अफसर", "ऑफिसर", "अधिकारी", "केस", "कोर्ट", "सीबीआई",
+        ],
+
+        ["VIDEO"] =
+        [
+            "video call", "video calling", "skype", "video lo", "video pe",
+            "వీడియో కాల్", "వీడియో", "वीडियो कॉल", "वीडियो",
+        ],
+
+        ["PRIZE"] =
+        [
+            "lottery", "prize", "jackpot", "lucky draw", "winner", "you won", "you have won", "i won", "kbc", "kaun banega",
+            "inaam", "inam", "jeeta", "jeete", "jeet gaye", "bahumati", "gelicharu", "gelchukunnaru", "gelichanu",
+            "లాటరీ", "బహుమతి", "ప్రైజ్", "గెలిచారు", "గెలుచుకున్నారు", "గెలిచాను", "లక్కీ డ్రా",
+            "लॉटरी", "लाटरी", "इनाम", "ईनाम", "पुरस्कार", "जीता", "जीते", "जीती", "जीत गए", "लकी ड्रॉ", "केबीसी",
+        ],
+
+        ["MONEY"] =
+        [
+            "send money", "transfer", "pay", "upi", "google pay", "gpay", "phonepe", "paytm", "deposit", "money", "rupees",
+            "paise bhejo", "paise bhejiye", "paisa", "paise", "dabbulu", "dabbu", "dabbulu pampandi",
+            "డబ్బులు", "డబ్బు", "ట్రాన్స్ఫర్", "పైసలు", "రూపాయలు",
+            "पैसे", "पैसा", "ट्रांसफर", "जमा", "रुपये", "रुपए",
+        ],
+
+        ["URGENT"] =
+        [
+            "urgent", "urgently", "immediately", "right now", "now itself", "within", "minutes", "hurry", "quickly",
+            "jaldi", "turant", "abhi", "ventane", "tondaraga", "ippude",
+            "accident", "hospital", "emergency",
+            "వెంటనే", "త్వరగా", "ఇప్పుడే", "తొందరగా", "ప్రమాదం", "ఆసుపత్రి", "హాస్పిటల్", "యాక్సిడెంట్",
+            "अर्जेंट", "तुरंत", "जल्दी", "अभी", "एक्सीडेंट", "अस्पताल", "हॉस्पिटल",
+        ],
+
+        ["BLOCK"] =
+        [
+            "account block", "account will be blocked", "will be blocked", "blocked", "block ho", "band ho jayega", "band ho jaega",
+            "kyc", "suspend", "suspended", "deactivate", "block avutundi", "sim band", "sim block",
+            "బ్లాక్", "కేవైసీ", "కెవైసి", "బంద్",
+            "ब्लॉक", "बंद हो जाएगा", "बंद हो जायेगा", "केवाईसी",
+        ],
+
+        ["APP"] =
+        [
+            "anydesk", "any desk", "teamviewer", "team viewer", "quick support", "quicksupport", "rustdesk", "screen share",
+            "screen sharing", "apk", "install", "download the app", "download app", "app download", "download this app",
+            "ఎనీడెస్క్", "ఎనీ డెస్క్", "యాప్ డౌన్లోడ్", "ఇన్స్టాల్", "ఏపీకే",
+            "एनीडेस्क", "ऐप डाउनलोड", "इंस्टॉल", "इंस्टाल", "स्क्रीन शेयर",
+        ],
+
+        ["INVEST"] =
+        [
+            "double your money", "money double", "paisa double", "double ho", "guaranteed return", "guaranteed profit",
+            "high returns", "part time job", "work from home", "like videos", "youtube like", "crypto", "trading tip",
+            "రెట్టింపు", "డబుల్", "పార్ట్ టైమ్ జాబ్",
+            "डबल", "दोगुना", "निवेश", "पार्ट टाइम जॉब",
+        ],
+
+        ["LINK"] =
+        [
+            "link", "click", "లింక్", "క్లిక్", "लिंक", "क्लिक",
+        ],
+
+        ["UNKNOWN"] =
+        [
+            "unknown number", "strange number", "stranger", "don't know who", "dont know who", "teliyani", "anjaan", "anjan",
+            "తెలియని", "అపరిచిత", "अनजान", "अंजान",
+        ],
+
+        ["BANK"] =
+        [
+            "bank", "sbi", "hdfc", "icici", "bank manager", "బ్యాంక్", "బ్యాంకు", "बैंक",
+        ],
+
+        // Context that points to an ordinary, expected situation
+        ["SAFE"] =
+        [
+            "my son", "my daughter", "my grandson", "my granddaughter", "my wife", "my husband", "doctor", "appointment",
+            "delivered", "i called the bank", "i went to the bank", "branch", "pension office",
+            "beta", "beti", "pota", "koduku", "kuthuru", "manavadu", "ammayi",
+            "నా కొడుకు", "నా కూతురు", "మనవడు", "మనవరాలు", "డాక్టర్", "బ్రాంచ్", "అపాయింట్మెంట్", "డెలివరీ అయింది",
+            "मेरा बेटा", "मेरी बेटी", "पोता", "पोती", "डॉक्टर", "ब्रांच", "अपॉइंटमेंट", "डिलीवर हो गया",
+        ],
+    };
+}

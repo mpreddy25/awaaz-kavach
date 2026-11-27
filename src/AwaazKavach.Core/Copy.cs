@@ -1,0 +1,325 @@
+namespace AwaazKavach.Core;
+
+/// <summary>
+/// Every word the elder hears or reads, in Telugu, Hindi and English.
+/// Spoken replies are at most two short sentences: the reason, then the action.
+/// NOTE FOR REVIEW: Telugu and Hindi lines were written by the builder and need a native
+/// speaker's check for naturalness before the demo (tracked in docs/PROGRESS.md).
+/// </summary>
+public static class Copy
+{
+    public static Tri Headline(Verdict v) => v switch
+    {
+        Verdict.Scam => new("ఇది మోసం", "यह धोखा है", "This is a scam"),
+        Verdict.BeCareful => new("జాగ్రత్తగా ఉండండి", "सावधान रहें", "Be careful"),
+        _ => new("సురక్షితంగా అనిపిస్తోంది", "सुरक्षित लगता है", "Looks safe"),
+    };
+
+    public static string VerdictCode(Verdict v) => v switch
+    {
+        Verdict.Scam => "SCAM",
+        Verdict.BeCareful => "BE_CAREFUL",
+        _ => "LIKELY_SAFE",
+    };
+
+    public static Tri Reason(string rule) => rule switch
+    {
+        "ARREST_THREAT" or "POLICE_VIDEO" => new(
+            "పోలీసులు ఫోన్ లేదా వీడియో కాల్‌లో ఎవరినీ అరెస్ట్ చేయరు.",
+            "पुलिस कभी फ़ोन या वीडियो कॉल पर गिरफ़्तार नहीं करती।",
+            "Police never arrest anyone on a phone or video call."),
+        "CRED_REQUEST" => new(
+            "నిజమైన బ్యాంక్ గానీ అధికారి గానీ మీ OTP లేదా PIN ఎప్పుడూ అడగరు.",
+            "असली बैंक या अधिकारी कभी आपका OTP या PIN नहीं माँगते।",
+            "No real bank or officer ever asks for your OTP or PIN."),
+        "REMOTE_APP" => new(
+            "ఇలాంటి యాప్‌లతో అపరిచితులు మీ ఫోన్‌ను నడిపించి, మీ ఖాతా ఖాళీ చేయగలరు.",
+            "ऐसे ऐप से अजनबी आपका फ़ोन चलाकर खाता खाली कर सकते हैं।",
+            "Apps like this let a stranger control your phone and empty your account."),
+        "PARCEL_FEE" => new(
+            "కొరియర్ లేదా కస్టమ్స్ వాళ్ళు ఫోన్‌లో గానీ మెసేజ్‌లో గానీ ఫీజు అడగరు.",
+            "कूरियर या कस्टम वाले कभी कॉल या मैसेज पर फ़ीस नहीं माँगते।",
+            "Courier and customs never ask for a fee over a call or message."),
+        "PRIZE" => new(
+            "మీరు పాల్గొనని లాటరీని మీరు గెలవలేరు.",
+            "जिस लॉटरी में आपने भाग नहीं लिया, उसे आप नहीं जीत सकते।",
+            "You cannot win a lottery you never entered."),
+        "ACCOUNT_THREAT" => new(
+            "బ్యాంకులు ఫోన్ కాల్ లేదా లింక్ ద్వారా ఖాతా బ్లాక్ చేయవు.",
+            "बैंक फ़ोन कॉल या लिंक से खाता ब्लॉक नहीं करते।",
+            "Banks do not block accounts over a phone call or a link."),
+        "URGENT_MONEY" => new(
+            "ఆలోచించే సమయం ఇవ్వకుండా మోసగాళ్ళు తొందర పెడతారు.",
+            "ठग जल्दबाज़ी कराते हैं ताकि आप सोच न सकें।",
+            "Scammers rush you so you cannot think."),
+        "EASY_MONEY" => new(
+            "మీ డబ్బు రెట్టింపు చేస్తామని ఎవరూ హామీ ఇవ్వలేరు.",
+            "कोई भी आपका पैसा दोगुना करने का वादा नहीं कर सकता।",
+            "Nobody can promise to double your money."),
+        "CRED_MENTION" => new(
+            "OTP లేదా PIN మీ కోసం మాత్రమే.",
+            "OTP या PIN सिर्फ़ आपके लिए है।",
+            "An OTP or PIN is only for you."),
+        "POLICE_SOFT" => new(
+            "నిజమైన పోలీసులు రాతపూర్వక నోటీసు పంపుతారు, ఫోన్‌లో డబ్బులు అడగరు.",
+            "असली पुलिस लिखित नोटिस भेजती है, फ़ोन पर पैसे नहीं माँगती।",
+            "Real police send a written notice, they do not demand money on the phone."),
+        "LINK_SOFT" => new(
+            "మెసేజ్‌లలో వచ్చే లింకులు మీ వివరాలను దొంగిలించవచ్చు.",
+            "मैसेज में आए लिंक आपकी जानकारी चुरा सकते हैं।",
+            "Links in messages can steal your details."),
+        "BLOCK_SOFT" => new(
+            "ఖాతా బ్లాక్ అవుతుందని భయపెట్టడం మోసగాళ్ళ పాత ఉపాయం.",
+            "खाता बंद होने का डर दिखाना ठगों की पुरानी चाल है।",
+            "Scaring you that your account will be blocked is an old trick."),
+        "SAFE_CONTEXT" => new(
+            "నాకు ఏ హెచ్చరిక సంకేతాలూ కనిపించలేదు.",
+            "मुझे कोई खतरे का संकेत नहीं मिला।",
+            "I found no warning signs."),
+        _ => new(
+            "ఇది సురక్షితమో కాదో నాకు ఖచ్చితంగా తెలియదు.",
+            "मुझे पक्का नहीं पता कि यह सुरक्षित है।",
+            "I am not sure this is safe."),
+    };
+
+    public static Tri Action(string rule) => rule switch
+    {
+        "ARREST_THREAT" or "POLICE_VIDEO" => new(
+            "వెంటనే ఫోన్ పెట్టేసి 1930కి కాల్ చేయండి.",
+            "अभी फ़ोन काटें और 1930 पर कॉल करें।",
+            "Hang up now and call 1930."),
+        "CRED_REQUEST" => new(
+            "ఎవరికీ చెప్పకండి. ఫోన్ పెట్టేయండి.",
+            "किसी को न बताएँ। फ़ोन काट दें।",
+            "Do not share it. Hang up."),
+        "REMOTE_APP" => new(
+            "ఏ యాప్ ఇన్‌స్టాల్ చేయకండి. ఫోన్ పెట్టేయండి.",
+            "कोई ऐप इंस्टॉल न करें। फ़ोन काट दें।",
+            "Do not install anything. Hang up."),
+        "PARCEL_FEE" => new(
+            "డబ్బులు కట్టకండి. ఆ మెసేజ్ డిలీట్ చేయండి.",
+            "पैसे न भेजें। मैसेज डिलीट करें।",
+            "Do not pay. Delete the message."),
+        "PRIZE" => new(
+            "బహుమతి కోసం ఏ ఫీజూ కట్టకండి.",
+            "इनाम के लिए कोई फ़ीस न भरें।",
+            "Do not pay any fee to claim it."),
+        "ACCOUNT_THREAT" => new(
+            "ఫోన్ పెట్టేసి, మీరే మీ బ్యాంక్ బ్రాంచ్‌కి వెళ్ళండి.",
+            "फ़ोन काटें और खुद अपनी बैंक शाखा जाएँ।",
+            "Hang up and visit your bank branch yourself."),
+        "URGENT_MONEY" => new(
+            "డబ్బులు పంపకండి. మీ వాళ్ళకి వారి సొంత నంబర్‌కే కాల్ చేయండి.",
+            "पैसे न भेजें। अपने परिवार को उनके अपने नंबर पर कॉल करें।",
+            "Do not send money. Call your family on their own number."),
+        "EASY_MONEY" => new(
+            "ఏమీ కట్టకండి, పెట్టుబడి పెట్టకండి.",
+            "कुछ भी न भरें, न निवेश करें।",
+            "Do not pay or invest anything."),
+        "CRED_MENTION" => new(
+            "ఫోన్‌లో అయినా సరే, ఎవరికీ చెప్పకండి.",
+            "फ़ोन पर भी, किसी को न बताएँ।",
+            "Never read it out to anyone, even on a call."),
+        "POLICE_SOFT" => new(
+            "డబ్బులు కట్టకండి. నిర్ధారణ కోసం 1930కి కాల్ చేయండి.",
+            "पैसे न दें। जाँच के लिए 1930 पर कॉल करें।",
+            "Do not pay. Call 1930 to check."),
+        "LINK_SOFT" => new(
+            "ఆ లింక్ నొక్కకండి. ముందు మీ వాళ్ళని అడగండి.",
+            "लिंक न दबाएँ। पहले परिवार से पूछें।",
+            "Do not tap it. Ask your family first."),
+        "SAFE_CONTEXT" => new(
+            "అయినా, OTP లేదా PIN ఎవరికీ చెప్పకండి.",
+            "फिर भी, OTP या PIN कभी किसी को न बताएँ।",
+            "Still, never share an OTP or PIN."),
+        _ => new(
+            "మీ వాళ్ళతో మాట్లాడే వరకు డబ్బులు గానీ వివరాలు గానీ ఇవ్వకండి.",
+            "परिवार से बात करने तक न पैसे दें, न कोई जानकारी।",
+            "Do not pay or share anything until you check with family."),
+    };
+
+    /// <summary>Short label for the "why" chip on the verdict card.</summary>
+    public static Tri Why(string rule) => rule switch
+    {
+        "ARREST_THREAT" => new("అరెస్ట్ బెదిరింపు", "गिरफ़्तारी की धमकी", "Arrest threat"),
+        "POLICE_VIDEO" => new("వీడియో కాల్‌లో 'పోలీస్'", "वीडियो कॉल पर 'पुलिस'", "'Police' on a video call"),
+        "CRED_REQUEST" => new("రహస్య కోడ్ అడిగారు", "गुप्त कोड माँगा", "Asked for a secret code"),
+        "REMOTE_APP" => new("యాప్ ఇన్‌స్టాల్ చేయమన్నారు", "ऐप इंस्टॉल करने को कहा", "Asked to install an app"),
+        "PARCEL_FEE" => new("పార్సిల్ ఫీజు", "पार्सल फ़ीस", "Parcel fee"),
+        "PRIZE" => new("బహుమతి / లాటరీ", "इनाम / लॉटरी", "Prize or lottery"),
+        "ACCOUNT_THREAT" => new("ఖాతా బ్లాక్ బెదిరింపు", "खाता बंद करने की धमकी", "Account block threat"),
+        "URGENT_MONEY" => new("తొందరగా డబ్బులు", "जल्दी पैसे", "Urgent money"),
+        "EASY_MONEY" => new("సులభంగా డబ్బు ఆశ", "आसान पैसे का लालच", "Easy money promise"),
+        "CRED_MENTION" => new("OTP / PIN ప్రస్తావన", "OTP / PIN का ज़िक्र", "OTP or PIN mentioned"),
+        "POLICE_SOFT" => new("పోలీస్ / కేసు ప్రస్తావన", "पुलिस / केस का ज़िक्र", "Police or case mentioned"),
+        "LINK_SOFT" => new("లింక్", "लिंक", "A link"),
+        "BLOCK_SOFT" => new("ఖాతా బ్లాక్", "खाता बंद", "Account block"),
+        "MONEY_SOFT" => new("డబ్బు విషయం", "पैसों की बात", "Money involved"),
+        "UNKNOWN_SOFT" => new("తెలియని వ్యక్తి", "अनजान व्यक्ति", "Unknown caller"),
+        "BANK_SOFT" => new("బ్యాంక్ పేరుతో", "बैंक के नाम पर", "Bank mentioned"),
+        "SAFE_CONTEXT" => new("సాధారణ విషయం", "सामान्य बात", "Ordinary situation"),
+        _ => new("స్పష్టంగా లేదు", "साफ़ नहीं है", "Not clear"),
+    };
+
+    /// <summary>Complaint category for the report draft (English, like the official portal).</summary>
+    public static string ComplaintCategory(string rule) => rule switch
+    {
+        "ARREST_THREAT" or "POLICE_VIDEO" or "POLICE_SOFT" => "Impersonation of police or officials (\"digital arrest\")",
+        "CRED_REQUEST" or "CRED_MENTION" or "BANK_SOFT" => "Online financial fraud: OTP / bank impersonation",
+        "REMOTE_APP" => "Online financial fraud: remote-access app",
+        "PARCEL_FEE" => "Courier or customs fee fraud",
+        "PRIZE" => "Lottery or prize fraud",
+        "ACCOUNT_THREAT" or "BLOCK_SOFT" => "KYC or account-block fraud",
+        "URGENT_MONEY" or "MONEY_SOFT" => "Impersonation: urgent money request",
+        "EASY_MONEY" => "Investment or job fraud",
+        _ => "Suspicious call or message",
+    };
+
+    // ---------- UI strings ----------
+
+    public static readonly Tri AppTagline = new(
+        "మాట్లాడండి. వినండి. సురక్షితంగా ఉండండి.",
+        "बोलिए। सुनिए। सुरक्षित रहिए।",
+        "Speak. Listen. Stay safe.");
+
+    public static readonly Tri Greeting = new(
+        "నమస్తే. ఏమి జరిగిందో చెప్పండి, అది మోసమో కాదో చూస్తాను.",
+        "नमस्ते। बताइए क्या हुआ, हम देखेंगे कि यह धोखा है या नहीं।",
+        "Namaste. Tell me what happened, and I will check if it is a scam.");
+
+    public static readonly Tri TapToSpeak = new("బటన్ నొక్కి మాట్లాడండి", "बटन दबाकर बोलिए", "Tap and speak");
+    public static readonly Tri Listening = new("వింటున్నాను…", "सुन रहे हैं…", "Listening…");
+    public static readonly Tri TapToStop = new("ఆపడానికి నొక్కండి", "रोकने के लिए दबाएँ", "Tap to stop");
+    public static readonly Tri Thinking = new("చూస్తున్నాను…", "जाँच रहे हैं…", "Checking…");
+    public static readonly Tri ChooseLanguage = new("భాష", "भाषा", "Language");
+
+    public static readonly Tri ConfirmTitle = new("మీరు ఇదే చెప్పారా?", "क्या आपने यही कहा?", "Did you say this?");
+    public static readonly Tri ConfirmSpoken = new("నేను విన్నది: {0}. సరేనా?", "मैंने सुना: {0}। क्या यह सही है?", "I heard: {0}. Is that right?");
+    public static readonly Tri LowConfidence = new(
+        "నేను సరిగ్గా విన్నానో లేదో తెలియదు. నెమ్మదిగా చదువుతాను.",
+        "मुझे पक्का नहीं कि मैंने ठीक सुना। धीरे से पढ़ते हैं।",
+        "I am not fully sure I heard you right. Let me read it slowly.");
+    public static readonly Tri Yes = new("అవును", "हाँ", "Yes");
+    public static readonly Tri No = new("కాదు", "नहीं", "No");
+    public static readonly Tri SayYesNo = new("\"అవును\" లేదా \"కాదు\" అనండి", "\"हाँ\" या \"नहीं\" बोलिए", "Say \"yes\" or \"no\"");
+
+    public static readonly Tri Silence = new(
+        "నాకు వినిపించలేదు. ఫోన్ దగ్గరగా పెట్టుకుని మళ్ళీ చెప్పండి.",
+        "मुझे सुनाई नहीं दिया। फ़ोन पास रखकर फिर से बोलिए।",
+        "I could not hear you. Please speak closer to the phone.");
+    public static readonly Tri SayAgain = new(
+        "క్షమించండి. దయచేసి మళ్ళీ చెప్పండి.",
+        "माफ़ कीजिए। कृपया फिर से बोलिए।",
+        "Sorry. Please say it again.");
+    public static readonly Tri ChooseWhatHappened = new(
+        "ఏమి జరిగిందో కింద ఎంచుకోండి.",
+        "नीचे से चुनिए कि क्या हुआ।",
+        "Choose what happened below.");
+    public static readonly Tri MicDenied = new(
+        "మైక్రోఫోన్ వాడలేకపోతున్నాను. కింద ఎంచుకోండి లేదా టైప్ చేయండి.",
+        "माइक्रोफ़ोन नहीं चल रहा। नीचे से चुनिए या टाइप कीजिए।",
+        "I cannot use the microphone. Choose below or type instead.");
+    public static readonly Tri Unsupported = new(
+        "ఈ బ్రౌజర్ వినలేదు. Chrome లేదా Edge వాడండి, లేదా కింద ఎంచుకోండి.",
+        "यह ब्राउज़र सुन नहीं सकता। Chrome या Edge इस्तेमाल करें, या नीचे से चुनिए।",
+        "This browser cannot listen. Use Chrome or Edge, or choose below.");
+    public static readonly Tri NetworkError = new(
+        "వినే సేవ అందుబాటులో లేదు. కింద ఎంచుకోండి లేదా టైప్ చేయండి.",
+        "सुनने की सेवा अभी उपलब्ध नहीं है। नीचे से चुनिए या टाइप कीजिए।",
+        "The listening service is not reachable. Choose below or type instead.");
+    public static readonly Tri NoVoice = new(
+        "ఈ పరికరంలో తెలుగు గొంతు లేదు, అందుకే రాసి చూపిస్తున్నాను.",
+        "इस डिवाइस में हिन्दी आवाज़ नहीं है, इसलिए लिखकर दिखा रहे हैं।",
+        "No voice for this language on this device, so the answer is shown as text.");
+
+    public static readonly Tri TypeInstead = new("టైప్ చేయండి", "टाइप करें", "Type instead");
+    public static readonly Tri TypePlaceholder = new("ఏమి జరిగిందో రాయండి…", "लिखिए क्या हुआ…", "Write what happened…");
+    public static readonly Tri Check = new("చూడండి", "जाँचें", "Check");
+    public static readonly Tri TryExample = new("ఉదాహరణ ప్రయత్నించండి", "उदाहरण आज़माएँ", "Try an example");
+
+    public static readonly Tri ChoiceOtp = new("OTP అడిగారు", "OTP माँगा", "Asked for OTP");
+    public static readonly Tri ChoiceParcel = new("పార్సిల్ ఫీజు", "पार्सल फ़ीस", "Parcel fee");
+    public static readonly Tri ChoicePrize = new("బహుమతి / లాటరీ", "इनाम / लॉटरी", "Prize or lottery");
+    public static readonly Tri ChoiceThreat = new("పోలీస్ బెదిరింపు", "पुलिस की धमकी", "Police threat");
+    public static readonly Tri ChoiceOther = new("ఇంకేదైనా", "कुछ और", "Something else");
+
+    public static readonly Tri SampleOtp = new(
+        "బ్యాంక్ నుండి కాల్ వచ్చింది, OTP చెప్పమని అడుగుతున్నారు",
+        "बैंक से फ़ोन आया, वो मेरा OTP माँग रहे हैं",
+        "Someone called from the bank and wants my OTP");
+    public static readonly Tri SampleParcel = new(
+        "మీ పార్సిల్ ఆగిపోయింది, 50 రూపాయలు ఫీజు కట్టాలి అని మెసేజ్ వచ్చింది",
+        "मैसेज आया कि मेरा पार्सल रुका है, 50 रुपये फ़ीस भरनी होगी",
+        "A message says my parcel is held and I must pay a 50 rupee fee");
+    public static readonly Tri SamplePrize = new(
+        "మీరు 25 లక్షల లాటరీ గెలిచారు అని ఫోన్ వచ్చింది",
+        "फ़ोन आया कि मैंने 25 लाख की लॉटरी जीती है",
+        "They called to say I won a 25 lakh lottery");
+    public static readonly Tri SampleThreat = new(
+        "వీడియో కాల్‌లో పోలీస్ ఆఫీసర్ నన్ను డిజిటల్ అరెస్ట్ చేస్తామని బెదిరించారు",
+        "वीडियो कॉल पर पुलिस वाले ने कहा कि मुझे डिजिटल अरेस्ट करेंगे",
+        "A police officer on a video call said I am under digital arrest");
+    public static readonly Tri SampleOwnOtp = new(
+        "నా లాగిన్ కోసం నాకే OTP వచ్చింది, ఎవరూ ఫోన్ చేయలేదు",
+        "मेरे अपने लॉगिन के लिए OTP आया, किसी ने फ़ोन नहीं किया",
+        "I got an OTP for my own login, nobody called me");
+
+    public static readonly Tri FamilyQuestion = new("మీ వాళ్ళకి చెప్పమంటారా?", "क्या आपके परिवार को बताएँ?", "Should I tell your family?");
+    public static readonly Tri TellFamily = new("మా వాళ్ళకి చెప్పండి", "परिवार को बताएँ", "Tell my family");
+    public static readonly Tri FamilySimulated = new(
+        "ఇది నమూనా మాత్రమే. ఏ సందేశమూ పంపబడలేదు.",
+        "यह सिर्फ़ नमूना है। कोई संदेश नहीं भेजा गया।",
+        "Simulation only. Nothing was sent.");
+    public static readonly Tri FamilyDone = new(
+        "మీ అబ్బాయి రవికి ఇలా సందేశం వెళ్తుంది.",
+        "आपके बेटे रवि को ऐसा संदेश जाएगा।",
+        "This is the message your son Ravi would get.");
+    public static readonly Tri FamilyMessage = new(
+        "అవాజ్ కవచ్: అమ్మకి ఇప్పుడే అనుమానాస్పద కాల్ వచ్చింది. ఫలితం: {0}. దయచేసి వెంటనే ఫోన్ చేయండి.",
+        "आवाज़ कवच: अम्मा को अभी एक संदिग्ध कॉल आया। नतीजा: {0}। कृपया तुरंत फ़ोन करें।",
+        "Awaaz Kavach: Amma just checked a suspicious call. Result: {0}. Please call her now.");
+
+    public static readonly Tri ReportIt = new("ఫిర్యాదు చెప్పండి", "शिकायत बोलें", "Report it");
+    public static readonly Tri CheckAnother = new("ఇంకొకటి చూడండి", "एक और जाँचें", "Check another");
+    public static readonly Tri Call1930 = new("1930కి కాల్ చేయండి", "1930 पर कॉल करें", "Call 1930");
+    public static readonly Tri ReportPrompt = new(
+        "ఏమి జరిగిందో ఒకసారి చెప్పండి: ఎలా సంప్రదించారు, వారి నంబర్, ఎంత డబ్బు పోయింది, ఎప్పుడు.",
+        "एक बार बताइए क्या हुआ: कैसे संपर्क किया, उनका नंबर, कितने पैसे गए, और कब।",
+        "Tell me once what happened: how they contacted you, their number, how much money, and when.");
+    public static readonly Tri ReportTitle = new("ఫిర్యాదు ముసాయిదా", "शिकायत का मसौदा", "Complaint draft");
+    public static readonly Tri ReportDraftOnly = new(
+        "ఇది ముసాయిదా మాత్రమే. ఇంకా ఫైల్ చేయలేదు. ఫైల్ చేయడానికి 1930కి కాల్ చేయండి లేదా cybercrime.gov.in చూడండి.",
+        "यह सिर्फ़ मसौदा है, अभी दर्ज नहीं हुआ। दर्ज करने के लिए 1930 पर कॉल करें या cybercrime.gov.in पर जाएँ।",
+        "Draft only. It has not been filed. To file it, call 1930 or visit cybercrime.gov.in.");
+    public static readonly Tri ReportReady = new(
+        "మీ ఫిర్యాదు ముసాయిదా సిద్ధం. ఒకసారి చూసి సరిచేయండి.",
+        "आपकी शिकायत का मसौदा तैयार है। एक बार देखकर ठीक कर लें।",
+        "Your complaint draft is ready. Please check it once.");
+    public static readonly Tri Copy_ = new("కాపీ", "कॉपी", "Copy");
+    public static readonly Tri Copied = new("కాపీ అయింది", "कॉपी हो गया", "Copied");
+    public static readonly Tri Print = new("ప్రింట్", "प्रिंट", "Print");
+    public static readonly Tri NotMentioned = new("చెప్పలేదు, ఇక్కడ రాయండి", "नहीं बताया, यहाँ लिखें", "Not mentioned, add it here");
+
+    public static readonly Tri FieldCategory = new("ఫిర్యాదు రకం", "शिकायत का प्रकार", "Complaint category");
+    public static readonly Tri FieldWhen = new("తేదీ, సమయం", "तारीख और समय", "Date and time");
+    public static readonly Tri FieldHow = new("ఎలా సంప్రదించారు", "कैसे संपर्क किया", "How they contacted you");
+    public static readonly Tri FieldNumber = new("వారి ఫోన్ నంబర్", "उनका फ़ोन नंबर", "Suspect phone number");
+    public static readonly Tri FieldAmount = new("పోయిన డబ్బు", "गई हुई रकम", "Amount lost");
+    public static readonly Tri FieldWhat = new("ఏమి జరిగింది (మీ మాటల్లో)", "क्या हुआ (आपके शब्दों में)", "What happened (your words)");
+
+    public static readonly Tri HeardLabel = new("మీరు చెప్పింది", "आपने कहा", "You said");
+    public static readonly Tri WhyLabel = new("ఎందుకు", "क्यों", "Why");
+    public static readonly Tri History = new("ఇటీవలి తనిఖీలు", "हाल की जाँचें", "Recent checks");
+    public static readonly Tri StepSpeak = new("మాట్లాడండి", "बोलिए", "Speak");
+    public static readonly Tri StepCheck = new("తనిఖీ", "जाँच", "Check");
+    public static readonly Tri StepAct = new("చర్య", "कदम", "Act");
+
+    public static readonly Tri FooterPhone = new(
+        "భవిష్యత్తులో: యాప్ అవసరం లేకుండా, ఒక నంబర్‌కి కాల్ చేసి మాట్లాడవచ్చు (ఇంకా నిర్మించలేదు).",
+        "आगे चलकर: बिना ऐप के, एक नंबर पर कॉल करके बोल सकेंगे (अभी बना नहीं है)।",
+        "In production, elders would dial one phone number, with no app to install (not built yet).");
+    public static readonly Tri FooterPrivacy = new(
+        "తీర్పు మీ బ్రౌజర్‌లోనే జరుగుతుంది. కీలు అవసరం లేదు.",
+        "जाँच आपके ब्राउज़र में ही होती है। कोई key ज़रूरी नहीं।",
+        "The check runs in your browser. No keys needed.");
+}
