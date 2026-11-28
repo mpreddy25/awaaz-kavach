@@ -54,3 +54,15 @@ Brief: judge the deck text against the organiser's four required topics, list th
 | "No cost per question" ignores the browser speech service | Accept | Dependencies row says the service is free today but needs a connection and could change terms. |
 | Truecaller also flags new numbers from calling patterns | Accept | Comparison row rewritten to be fair. |
 | Dial-one-number has real cost and engineering effort | Accept | Future scope now says it has per-minute and speech costs and waits for a funded partner. |
+
+## Round 3: Gemini as the AI shortlisting reviewer (28 Nov 2026)
+
+Brief: score the deck text as the Round 3 shortlisting reviewer would, against the organiser's required topics. Result: Problem and solution 10, Addressable market 9, Dependencies and risks 10, Go-to-market 8, Voice-first fit 10, Originality 9, Credibility 10, **Overall 9.5, shortlist: yes**. No sentence flagged as hurting credibility.
+
+| Suggestion | Decision |
+|---|---|
+| Link the live accuracy report | Accept |
+| Describe Bhashini as the Government of India's platform | Accept the description; rejected the added claim of "no commercial API risk" |
+| Add a privacy-first point to the summary | Accept, qualified: speech-to-text still uses the browser's speech service |
+| Family needs no new app to get the alert | Accept |
+| "10,000 families verified via install analytics" | Reject: no analytics are built, so it would be an untrue claim |
