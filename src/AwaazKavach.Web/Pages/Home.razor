@@ -197,11 +197,34 @@
         case Step.Family:
             <section class="panel family-panel" aria-labelledby="family-title">
                 <h1 id="family-title" class="prompt">@L(Copy.FamilyDone)</h1>
-                <div class="phone-preview" aria-label="Simulated message">
-                    <p class="phone-to">👤 Ravi (son)</p>
+                <div class="phone-preview" aria-label="Message preview">
+                    <p class="phone-to">👤 @L(Copy.FamilyTo): @(_familyPhone.Length > 0 ? (_familyName.Length > 0 ? $"{_familyName} ({_familyPhone})" : _familyPhone) : L(Copy.FamilyAnyone))</p>
                     <p class="bubble">@FamilyMessageText</p>
                 </div>
-                <p class="banner sim" role="status">⚠ @L(Copy.FamilySimulated)</p>
+
+                <div class="send-row">
+                    <a class="btn whatsapp" href="@WhatsAppUrl" target="_blank" rel="noopener">💬 @L(Copy.SendWhatsApp)</a>
+                    <a class="btn secondary" href="@SmsUrl">✉️ @L(Copy.SendSms)</a>
+                </div>
+                <p class="banner sim" role="status">🔒 @L(Copy.FamilySimulated)</p>
+
+                @if (_editingFamily || _isListening)
+                {
+                    <div class="family-edit" role="group" aria-label="@L(Copy.FamilySetNumber)">
+                        <button type="button" class="btn secondary @(_isListening ? "listening" : "")" @onclick="SpeakFamilyNumber">🎙 @L(Copy.SpeakNumber)</button>
+                        <label for="fam-phone">@L(Copy.FamilySetNumber)</label>
+                        <input id="fam-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="98765 43210"
+                               value="@_typedFamilyPhone" @oninput="e => _typedFamilyPhone = e.Value?.ToString() ?? string.Empty" />
+                        <label for="fam-name">@L(Copy.FamilyNameLabel)</label>
+                        <input id="fam-name" type="text" autocomplete="off"
+                               value="@_typedFamilyName" @oninput="e => _typedFamilyName = e.Value?.ToString() ?? string.Empty" />
+                        <button type="button" class="btn primary" @onclick="SaveTypedFamily">💾 @L(Copy.Save)</button>
+                    </div>
+                }
+                else
+                {
+                    <button type="button" class="link-btn" @onclick="EditFamily">📇 @(_familyPhone.Length > 0 ? L(Copy.ChangeNumber) : L(Copy.FamilySetNumber))</button>
+                }
                 <ActionBar Lang="_lang" ShowCall="true" OnReport="StartReport" OnAnother="CheckAnother" />
             </section>
             break;

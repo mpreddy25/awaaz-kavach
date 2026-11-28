@@ -1,5 +1,5 @@
 {
-  "_about": "Optional pre-recorded prompts. Map a language code to clip keys and file names under wwwroot/audio/, e.g. \"te\": { \"greeting\": \"te/greeting.mp3\" }. Keys used by the app: greeting, silence, sayagain, choose, micdenied, unsupported, family, family_done, report_prompt, report_ready, yesno_nudge, v_<RULE_ID>. Missing clips fall back to the browser voice, then to on-screen text.",
+  "_about": "Optional pre-recorded prompts. Map a language code to clip keys and file names under wwwroot/audio/, e.g. \"te\": { \"greeting\": \"te/greeting.mp3\" }. Keys used by the app: greeting, silence, sayagain, choose, micdenied, unsupported, family, family_ready, family_ask, family_saved, report_prompt, report_ready, yesno_nudge, v_<RULE_ID>. Missing clips fall back to the browser voice, then to on-screen text.",
   "te": {},
   "hi": {},
   "en": {}

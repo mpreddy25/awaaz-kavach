@@ -302,3 +302,14 @@ tr.fail td { background: var(--scam-bg); }
     .panel { box-shadow: none; padding: 0; }
     .field input, .field textarea { border: 1px solid #999; background: #fff; }
 }
+
+/* ---------- family alert: send through the elder's own WhatsApp / SMS ---------- */
+.send-row { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 16px 0 4px; }
+.btn.whatsapp { background: #126b3a; color: #fff; }
+.btn.whatsapp:hover { background: #0f5a31; }
+.family-edit { display: grid; gap: 8px; margin-top: 14px; padding: 14px; border: 2px dashed var(--line); border-radius: 16px; }
+.family-edit label { font-size: 1.05rem; font-weight: 700; color: var(--ink-2); }
+.family-edit input { min-height: 56px; border: 2px solid var(--line); border-radius: 14px; padding: 10px 14px; font-size: 1.3rem; }
+.family-edit input:focus { outline: none; border-color: var(--brand-500); box-shadow: 0 0 0 4px var(--brand-100); }
+.btn.listening { border-color: #ef4444; color: #b42318; animation: blink 1s infinite; }
+@media (min-width: 640px) { .send-row { grid-template-columns: 1fr 1fr; } }

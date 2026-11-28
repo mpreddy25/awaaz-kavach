@@ -19,6 +19,9 @@ Record each decision with the reason and who made it. Newest at the bottom.
 
 | 2026-11-28 | Gemini review round 1: accept 12 of 13 findings, one partly (silence timeout 2.5 s, not 3.5 s) | Details and reasons in `docs/GEMINI-REVIEW.md`. Most important: a QR-code scam framed as from "my son" was marked LIKELY_SAFE; fixed and covered by tests. | Claude, from Gemini review |
 
+| 2026-11-28 | Family alert becomes real but stays free: WhatsApp (`wa.me`) and SMS (`sms:`) links prefilled with the verdict, the flagged words and the advice; family number spoken or typed once and remembered on the device | Owner approved. Replaces the simulated alert in CLAUDE.md. No accounts, keys or paid messaging; the elder presses Send in their own app, so the app never sends anything by itself. | Owner |
+| 2026-11-28 | Deck slide "Why not just ask ChatGPT or Gemini?" | Owner's question. Answer: one button in their language, a fixed verdict with the words that gave it away, read-back before judging, the complaint draft, family alert, no account or per-question cost. Honest limit stated: the elder still has to open the app. | Owner and Claude |
+
 ## Still open
 
 1. Owner: mark the proposed decisions above Final (or push back).

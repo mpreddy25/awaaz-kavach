@@ -28,7 +28,7 @@ When: right after a suspicious call ends (phones do not let an app listen during
 
 1. **Speak.** One huge button. The elder says what happened, in Telugu, Hindi or English, mixed speech included ("bank nundi call vachindi, OTP adugutunnaru").
 2. **Check.** The app reads back what it heard and asks "Is that right?" The elder answers by voice ("avunu", "haan", "yes") or with big buttons. Then it judges the *situation*, not the caller: **SCAM**, **BE CAREFUL** or **LIKELY SAFE**, spoken aloud and shown in large text with colour, icon and words, never colour alone. It shows *why* by highlighting the words that triggered the verdict.
-3. **Act.** One tap to call the national cyber-fraud helpline **1930**. A (simulated) alert to a family member. And **a spoken fraud report**: the elder describes the incident once and the app fills a complaint draft (date and time, how they were contacted, the scammer's number, amount lost, description) in the order the official portal asks for it, ready to read out on 1930 or paste into cybercrime.gov.in [5].
+3. **Act.** One tap to call the national cyber-fraud helpline **1930**. A **family alert**: one tap opens the elder's own WhatsApp or SMS with a message ready (the verdict, the words that gave the scam away, and the advice) to a family number they said aloud once; the elder presses Send, and the app itself sends nothing. And **a spoken fraud report**: the elder describes the incident once and the app fills a complaint draft (date and time, how they were contacted, the scammer's number, amount lost, description) in the order the official portal asks for it, ready to read out on 1930 or paste into cybercrime.gov.in [5].
 
 Why voice is the right way in: the person is frightened and in a hurry, may not read or type their language, and already knows how to describe what happened. Speaking is the fastest thing they can do; a spoken answer needs no literacy.
 
@@ -45,7 +45,25 @@ Why voice is the right way in: the person is frightened and in a hurry, may not 
 
 ---
 
-## 5. Proof it works today
+## 5. Why not just ask ChatGPT or Gemini?
+
+General voice assistants can answer "is this a scam?", and for a confident, tech-comfortable user that may be enough. For a frightened 70-year-old, the details decide whether it helps:
+
+| | General chatbot (ChatGPT, Gemini) | Awaaz Kavach |
+|---|---|---|
+| Getting started | Open the app, sign in, know what to ask and how to phrase it | One huge button in Telugu, Hindi or English; it greets them and asks "what happened?" |
+| The answer | A long, careful paragraph that often ends "it may be a scam, be cautious" | A fixed verdict: red SCAM, amber BE CAREFUL or green LIKELY SAFE, in two short spoken sentences, plus the exact words that gave it away, highlighted |
+| Mishearing | Answers whatever it heard | Repeats what it heard and waits for "avunu" or "haan" before judging |
+| Consistency | The same question can get different answers on different days | Same input, same verdict; tested on 59 sentences with 0 scams called safe |
+| After the verdict | Nothing | "Call 1930" button, a complaint draft for 1930 and cybercrime.gov.in filled by voice, and a WhatsApp or SMS alert to family |
+| Privacy and cost | The account, the phone number and money details go to a chatbot company; every question costs the provider | The check runs on the phone: no account, no key, no cost per question. Only the speech-to-text step uses the browser's speech service |
+| Without internet or keys | Does not work | The verdict and the complaint draft still work (typed or tapped); only speech recognition needs the browser's online service |
+
+**Honest limit:** the elder still has to open Awaaz Kavach, just as they would a chatbot. That is why the launch plan starts with family members installing it on the home screen, and why year two is a phone number any keypad phone can call.
+
+---
+
+## 6. Proof it works today
 
 - Working prototype in the public repo; one command, `docker compose up`, starts it with no `.env` and no keys.
 - Rules engine tested on **59 sentences across Telugu, Hindi and English** (native script and Roman spellings; 10 deliberately tricky, 5 more found by an outside AI review, including one that had been wrongly marked safe before we fixed it): **59/59 correct, 0 scams marked safe**. This is a synthetic baseline we wrote ourselves; testing on real elders' speech is the next phase. The report runs live inside the app at `/accuracy` and on every push in CI.
@@ -54,7 +72,7 @@ Why voice is the right way in: the person is frightened and in a hurry, may not 
 
 ---
 
-## 6. Who it is for, and how many (addressable market)
+## 7. Who it is for, and how many (addressable market)
 
 - **Total:** about 138 million Indians aged 60+ (2021), growing to about 194 million by 2031 [4], plus first-time smartphone users of any age. Many are targets of the ₹22,845 crore fraud wave [1].
 - **Reachable with this prototype:** elders who have, or live with someone who has, an Android phone with Chrome, and who speak Telugu, Hindi or English. Hindi and Telugu are two of India's most spoken languages [6].
@@ -63,7 +81,7 @@ Why voice is the right way in: the person is frightened and in a hurry, may not 
 
 ---
 
-## 7. What it depends on, what it costs, and what happens if it breaks
+## 8. What it depends on, what it costs, and what happens if it breaks
 
 | Dependency | Used for | Cost today | If it gets costly or stops |
 |---|---|---|---|
@@ -78,7 +96,7 @@ Privacy: the app keeps no record beyond the last five checks in the open tab's m
 
 ---
 
-## 8. Go-to-market
+## 9. Go-to-market
 
 1. **Family first (month 1–3).** Adult children set it up on a parent's phone in two minutes: a link shared on WhatsApp, added to the home screen, language chosen once. Message: "Before you pay or share anything, ask Kavach." Reach through the founder's own network, resident welfare associations and Telugu WhatsApp groups. Target: 1,000 families.
 2. **Senior-citizen groups and pension days (month 3–6).** Fifteen-minute demos at senior citizen associations, pension offices and temples in Hyderabad, with volunteers setting it up on the spot. Target: 10,000 families in the first year (*estimate*).
@@ -89,10 +107,10 @@ How we will know it works: a four-week pilot with about 100 elders tracking scam
 
 ---
 
-## 9. Roadmap and the ask
+## 10. Roadmap and the ask
 
 - **Next 30 days:** record all prompts in Telugu and Hindi in a human voice; capture real recogniser transcripts from elders and add them to the test set; pilot with 20 elders.
-- **Next 90 days:** more languages (Tamil, Kannada, Marathi, Bengali), an Indian speech provider option, a family dashboard with trusted contacts.
+- **Next 90 days:** more languages (Tamil, Kannada, Marathi, Bengali), an Indian speech provider option, a family dashboard with several trusted contacts.
 - **Year 2:** the phone-number version.
 - **Ask:** mentors and a partner with an elder community (bank, police cyber cell, or senior citizen federation) for the pilot.
 

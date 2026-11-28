@@ -267,18 +267,117 @@ public partial class Home : IAsyncDisposable
         }
     }
 
-    // ---------- act: family alert (simulated) ----------
+    // ---------- act: family alert ----------
+    // The app never sends anything itself. It opens the elder's own WhatsApp or SMS app with the
+    // message ready (wa.me / sms: links), and the elder presses Send. No account, key or paid service.
+
+    private const string FamilyNameKey = "awaaz.familyName";
+    private const string FamilyPhoneKey = "awaaz.familyPhone";
+    private string _familyName = "";
+    private string _familyPhone = "";     // "+91 98765 43210" style, or empty
+    private bool _editingFamily;
+    private string _typedFamilyPhone = "";
+    private string _typedFamilyName = "";
+    private bool _familyLoaded;
+
+    private async Task LoadFamilyAsync()
+    {
+        if (_familyLoaded) return;
+        _familyName = await Voice.GetPrefAsync(FamilyNameKey) ?? "";
+        _familyPhone = await Voice.GetPrefAsync(FamilyPhoneKey) ?? "";
+        _familyLoaded = true;
+    }
 
     private async Task ShowFamily()
     {
         int token = await NewFlow();
+        await LoadFamilyAsync();
+        _editingFamily = false;
         _step = Step.Family;
         StateHasChanged();
-        await Say(L(Copy.FamilyDone) + " " + L(Copy.FamilySimulated), token, clip: "family_done");
+
+        if (_familyPhone.Length > 0)
+        {
+            await Say(L(Copy.FamilyDone) + " " + L(Copy.FamilyReady), token, clip: "family_ready");
+            return;
+        }
+
+        // No saved number yet: ask for it by voice; the WhatsApp button works without one too.
+        if (!await Say(L(Copy.FamilyAskNumber), token, clip: "family_ask")) return;
+        await ListenForFamilyNumber(token);
     }
 
-    private string FamilyMessageText =>
-        _judgement is null ? "" : string.Format(L(Copy.FamilyMessage), L(_judgement.Headline));
+    private async Task ListenForFamilyNumber(int token)
+    {
+        if (!_support.Recognition) { _editingFamily = true; StateHasChanged(); return; }
+        _isListening = true;
+        StateHasChanged();
+        var r = await Voice.ListenAsync(_lang, t => { _typedFamilyPhone = t; _ = InvokeAsync(StateHasChanged); },
+            silenceMs: 2500, noSpeechMs: 7000, maxMs: 20000);
+        _isListening = false;
+        if (token != _flow) return;
+        var phone = ReportExtractor.FindPhoneInSpeech(r.Text);
+        if (phone is null)
+        {
+            _editingFamily = true;
+            _typedFamilyPhone = "";
+            StateHasChanged();
+            return;
+        }
+        await SaveFamilyAsync(phone, _familyName);
+        await Say(L(Copy.FamilySaved), token, clip: "family_saved");
+    }
+
+    private async Task SpeakFamilyNumber()
+    {
+        int token = await NewFlow();
+        await ListenForFamilyNumber(token);
+    }
+
+    private async Task SaveTypedFamily()
+    {
+        var phone = ReportExtractor.FindPhoneInSpeech(_typedFamilyPhone);
+        if (phone is null) return;
+        await SaveFamilyAsync(phone, _typedFamilyName.Trim());
+    }
+
+    private async Task SaveFamilyAsync(string phone, string name)
+    {
+        _familyPhone = phone;
+        if (!string.IsNullOrWhiteSpace(name)) _familyName = name;
+        _editingFamily = false;
+        await Voice.SetPrefAsync(FamilyPhoneKey, _familyPhone);
+        await Voice.SetPrefAsync(FamilyNameKey, _familyName);
+        StateHasChanged();
+    }
+
+    private void EditFamily()
+    {
+        _typedFamilyName = _familyName;
+        _typedFamilyPhone = _familyPhone;
+        _editingFamily = true;
+    }
+
+    /// <summary>The alert in the elder's language: verdict, the words that gave it away, and the advice.</summary>
+    private string FamilyMessageText
+    {
+        get
+        {
+            if (_judgement is null) return "";
+            var words = _judgement.Matches.Select(m => m.Text.Trim()).Where(w => w.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase).Take(4).ToList();
+            var flagged = words.Count > 0 ? string.Join(", ", words) : L(_judgement.Why);
+            return string.Format(L(Copy.FamilyMessage), L(_judgement.Headline), flagged, L(_judgement.Action));
+        }
+    }
+
+    private string FamilyDigits => new string(_familyPhone.Where(char.IsDigit).ToArray());
+
+    private string WhatsAppUrl =>
+        (FamilyDigits.Length > 0 ? $"https://wa.me/{FamilyDigits}" : "https://wa.me/") + "?text=" + Uri.EscapeDataString(FamilyMessageText);
+
+    private string SmsUrl =>
+        $"sms:{(FamilyDigits.Length > 0 ? "+" + FamilyDigits : "")}?&body={Uri.EscapeDataString(FamilyMessageText)}";
 
     // ---------- act: spoken fraud report -> complaint draft ----------
 

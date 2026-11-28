@@ -305,17 +305,38 @@ public static class Copy
     public static readonly Tri FamilyQuestion = new("మీ వాళ్ళకి చెప్పమంటారా?", "क्या आपके परिवार को बताएँ?", "Should I tell your family?");
     public static readonly Tri TellFamily = new("మా వాళ్ళకి చెప్పండి", "परिवार को बताएँ", "Tell my family");
     public static readonly Tri FamilySimulated = new(
-        "ఇది నమూనా మాత్రమే. ఏ సందేశమూ పంపబడలేదు.",
-        "यह सिर्फ़ नमूना है। कोई संदेश नहीं भेजा गया।",
-        "Simulation only. Nothing was sent.");
+        "ఏదీ ఆటోమేటిక్‌గా పంపబడదు. వాట్సాప్ లేదా SMS సందేశంతో తెరుచుకుంటుంది, పంపు మీరే నొక్కాలి.",
+        "अपने आप कुछ नहीं भेजा जाता। WhatsApp या SMS संदेश के साथ खुलेगा, भेजें आप ही दबाएँगे।",
+        "Nothing is sent automatically. WhatsApp or SMS opens with the message ready, and you press Send.");
     public static readonly Tri FamilyDone = new(
-        "మీ అబ్బాయి రవికి ఇలా సందేశం వెళ్తుంది.",
-        "आपके बेटे रवि को ऐसा संदेश जाएगा।",
-        "This is the message your son Ravi would get.");
+        "ఈ సందేశాన్ని మీ వాళ్ళకి పంపండి.",
+        "यह संदेश अपने परिवार को भेजिए।",
+        "Send this message to your family.");
+    public static readonly Tri FamilyAskNumber = new(
+        "మీ అబ్బాయి లేదా అమ్మాయి ఫోన్ నంబర్ చెప్పండి. లేదా ఆకుపచ్చ బటన్ నొక్కి వాట్సాప్‌లో ఎంచుకోండి.",
+        "अपने बेटे या बेटी का फ़ोन नंबर बोलिए। या हरा बटन दबाकर WhatsApp में चुनिए।",
+        "Say your son's or daughter's phone number. Or tap the green button and choose them in WhatsApp.");
+    public static readonly Tri FamilySaved = new(
+        "నంబర్ దాచాను. పంపడానికి ఆకుపచ్చ బటన్ నొక్కండి.",
+        "नंबर सेव हो गया। भेजने के लिए हरा बटन दबाइए।",
+        "Number saved. Tap the green button to send.");
+    public static readonly Tri FamilyReady = new(
+        "పంపడానికి ఆకుపచ్చ బటన్ నొక్కండి.",
+        "भेजने के लिए हरा बटन दबाइए।",
+        "Tap the green button to send.");
     public static readonly Tri FamilyMessage = new(
-        "అవాజ్ కవచ్: అమ్మకి ఇప్పుడే అనుమానాస్పద కాల్ వచ్చింది. ఫలితం: {0}. దయచేసి వెంటనే ఫోన్ చేయండి.",
-        "आवाज़ कवच: अम्मा को अभी एक संदिग्ध कॉल आया। नतीजा: {0}। कृपया तुरंत फ़ोन करें।",
-        "Awaaz Kavach: Amma just checked a suspicious call. Result: {0}. Please call her now.");
+        "అవాజ్ కవచ్ హెచ్చరిక: నాకు ఇప్పుడే అనుమానాస్పద కాల్ లేదా మెసేజ్ వచ్చింది. ఫలితం: {0}. అనుమానపు మాటలు: {1}. సలహా: {2} దయచేసి నాకు ఫోన్ చేయండి.",
+        "आवाज़ कवच चेतावनी: मुझे अभी एक संदिग्ध कॉल या मैसेज आया। नतीजा: {0}। खतरे वाले शब्द: {1}। सलाह: {2} कृपया मुझे फ़ोन करें।",
+        "Awaaz Kavach alert: I just got a suspicious call or message. Result: {0}. Warning words: {1}. Advice: {2} Please call me.");
+    public static readonly Tri SendWhatsApp = new("వాట్సాప్‌లో పంపండి", "WhatsApp पर भेजें", "Send on WhatsApp");
+    public static readonly Tri SendSms = new("SMS పంపండి", "SMS भेजें", "Send SMS");
+    public static readonly Tri FamilyTo = new("ఎవరికి", "किसको", "To");
+    public static readonly Tri FamilyAnyone = new("వాట్సాప్‌లో ఎంచుకోండి", "WhatsApp में चुनें", "Choose in WhatsApp");
+    public static readonly Tri FamilySetNumber = new("కుటుంబ నంబర్", "परिवार का नंबर", "Family number");
+    public static readonly Tri FamilyNameLabel = new("పేరు (ఉదా: రవి)", "नाम (जैसे: रवि)", "Name (e.g. Ravi)");
+    public static readonly Tri Save = new("దాచు", "सेव करें", "Save");
+    public static readonly Tri ChangeNumber = new("నంబర్ మార్చండి", "नंबर बदलें", "Change number");
+    public static readonly Tri SpeakNumber = new("నంబర్ చెప్పండి", "नंबर बोलें", "Say the number");
 
     public static readonly Tri ReportIt = new("ఫిర్యాదు చెప్పండి", "शिकायत बोलें", "Report it");
     public static readonly Tri CheckAnother = new("ఇంకొకటి చూడండి", "एक और जाँचें", "Check another");

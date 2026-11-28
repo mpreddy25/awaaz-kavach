@@ -34,7 +34,7 @@ This table is the source of truth. "Done" means it works in a local build; the D
 | Spoken and on-screen verdict cards with highlighted reasons | Built |
 | Failure handling: silence retries, "No" retries, choice buttons, mic denied, unsupported browser, missing voice, typed input | Built |
 | Voice fraud-report draft (date, channel, number, amount, description) | Built |
-| Family alert (simulated, nothing is sent) | Built |
+| Family alert: the family number is spoken once, then WhatsApp or SMS opens with the verdict and red-flag words ready; the elder presses Send (the app sends nothing itself) | Built |
 | Pre-recorded prompts in the owner's voice | Supported; recordings not added yet |
 | Optional LLM second opinion | Cut (see `docs/DECISIONS.md`) |
 | Live demo link | Done: https://mpreddy25.github.io/awaaz-kavach/ (same build, published by CI) |

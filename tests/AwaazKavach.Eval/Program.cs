@@ -59,6 +59,9 @@ Expect("hi words amount", d6.AmountLost, "₹50,000");
 var d7 = ReportExtractor.Extract("I lost two lakh rupees", "CRED_REQUEST", today);
 Expect("en words amount", d7.AmountLost, "₹2,00,000");
 
+Expect("family number te", ReportExtractor.FindPhoneInSpeech("నంబర్ 98765 43210"), "+91 98765 43210");
+Expect("family number words", ReportExtractor.FindPhoneInSpeech("nine eight seven six five four three two one zero"), "+91 98765 43210");
+
 Expect("yes te", YesNo.Parse("అవునండి").ToString(), "Yes");
 Expect("yes hi", YesNo.Parse("हाँ जी").ToString(), "Yes");
 Expect("no hi", YesNo.Parse("nahi").ToString(), "No");

@@ -64,6 +64,10 @@ public static partial class ReportExtractor
     [GeneratedRegex(@"(?<!\d)(\d(?:[\s-]?\d){9,11})(?!\d)")]
     private static partial Regex AnyNumberRegex();
 
+    /// <summary>Finds a phone number in free speech or typing ("nine eight seven…", "98765 43210").</summary>
+    public static string? FindPhoneInSpeech(string? spoken) =>
+        FindPhone(NumberWords.ToDigits(TextNormalizer.Normalize(spoken).Text));
+
     internal static string? FindPhone(string t)
     {
         var m = MobileRegex().Match(t);
