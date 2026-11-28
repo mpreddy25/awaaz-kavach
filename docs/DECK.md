@@ -10,6 +10,8 @@ Speak what happened. Hear what to do. In Telugu, Hindi or English.
 
 Theme: Everyday access for all. Built for India Runs on Voice (Scaler × Wispr Flow), Round 2, by Prasanth Reddy M.
 
+Inside: the problem (slide 2), the solution (3), our users and market (8), what it depends on (9), the launch plan (11), future scope (12).
+
 Live demo: https://mpreddy25.github.io/awaaz-kavach/ · Code: https://github.com/mpreddy25/awaaz-kavach · Starts with one command, `docker compose up`, no keys.
 
 ---
@@ -89,7 +91,7 @@ They are good tools, and we recommend Truecaller alongside us. For a frightened 
 
 ---
 
-## 8. Who it is for, how many, and who pays (addressable market)
+## 8. Our users: who it is for, how many (addressable market) and who pays
 
 - **TAM, total:** about 138 million Indians aged 60+ (2021), growing to about 194 million by 2031 [4], plus first-time smartphone users of any age. Many are targets of the ₹22,845 crore fraud wave [1].
 - **SAM, reachable with this prototype:** elders who have, or live with someone who has, an Android phone with Chrome, and who speak Telugu, Hindi or English. Hindi and Telugu are two of India's most spoken languages [6].
@@ -99,7 +101,7 @@ They are good tools, and we recommend Truecaller alongside us. For a frightened 
 
 ---
 
-## 9. What it depends on, what it costs, and what happens if it breaks
+## 9. What it depends on: third-party services, their cost, and what happens if they fail
 
 | Dependency | Used for | Cost today | If it gets costly or stops |
 |---|---|---|---|
@@ -129,7 +131,7 @@ Privacy: the app keeps no record beyond the last five checks in the open tab's m
 
 ---
 
-## 11. Go-to-market and how we measure impact
+## 11. Launch plan (go-to-market) and how we measure impact
 
 1. **Family first (month 1–3).** Adult children set it up on a parent's phone in two minutes: a link shared on WhatsApp, added to the home screen, language chosen once. Message: "Before you pay or share anything, ask Kavach." Each family also gets a printed "Ask Kavach" sticker for the back of the phone, with the shield and a QR code, as a reminder at the scary moment. Reach through the founder's own network, resident welfare associations and Telugu WhatsApp groups. Target: 1,000 families.
 2. **Senior-citizen groups and pension days (month 3–6).** Fifteen-minute demos at senior citizen associations, pension offices and temples in Hyderabad, with volunteers setting it up on the spot. Target: 10,000 families in the first year (*estimate*).
