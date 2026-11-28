@@ -10,13 +10,13 @@ Speak what happened. Hear what to do. In Telugu, Hindi or English.
 
 Theme: Everyday access for all. Built for India Runs on Voice (Scaler × Wispr Flow), Round 2, by Prasanth Reddy M.
 
-Inside: the problem (slide 2), the solution (3), our users and market (8), what it depends on (9), the launch plan (11), future scope (12).
+Inside: Problem and solution (slides 2 and 3), Who it is for (8), What it depends on (9), Launch plan (11), Future scope (12).
 
 Live demo: https://mpreddy25.github.io/awaaz-kavach/ · Code: https://github.com/mpreddy25/awaaz-kavach · Starts with one command, `docker compose up`, no keys.
 
 ---
 
-## 2. The problem
+## 2. Problem and solution: who has the problem
 
 - Indians lost **₹22,845 crore to cyber fraud in 2024**, about three times the ₹7,465 crore of 2023, across **36.37 lakh complaints** (Ministry of Home Affairs, reply in Parliament) [1].
 - "Digital arrest" scams, where a fake police officer on a video call terrifies the victim into paying, drew about **1.23 lakh complaints and ₹1,935 crore in losses in 2024** [2]. Police in Hyderabad report that most digital-arrest victims are senior citizens [3].
@@ -26,7 +26,7 @@ Live demo: https://mpreddy25.github.io/awaaz-kavach/ · Code: https://github.com
 
 ---
 
-## 3. The solution: Speak, Check, Act
+## 3. Problem and solution: how Awaaz Kavach solves it (Speak, Check, Act)
 
 When: right after a suspicious call ends (phones do not let an app listen during a call), or when a worrying SMS, WhatsApp message or link arrives.
 
@@ -91,7 +91,7 @@ They are good tools, and we recommend Truecaller alongside us. For a frightened 
 
 ---
 
-## 8. Our users: who it is for, how many (addressable market) and who pays
+## 8. Who it is for: our users and how many of them there could be
 
 - **TAM, total:** about 138 million Indians aged 60+ (2021), growing to about 194 million by 2031 [4], plus first-time smartphone users of any age. Many are targets of the ₹22,845 crore fraud wave [1].
 - **SAM, reachable with this prototype:** elders who have, or live with someone who has, an Android phone with Chrome, and who speak Telugu, Hindi or English. Hindi and Telugu are two of India's most spoken languages [6].
@@ -101,7 +101,7 @@ They are good tools, and we recommend Truecaller alongside us. For a frightened 
 
 ---
 
-## 9. What it depends on: third-party services, their cost, and what happens if they fail
+## 9. What it depends on: voice tools, AI models and services, and what happens if they get costly or stop working
 
 | Dependency | Used for | Cost today | If it gets costly or stops |
 |---|---|---|---|
@@ -114,7 +114,7 @@ They are good tools, and we recommend Truecaller alongside us. For a frightened 
 | WhatsApp and SMS apps on the phone | Family alert | Free: the elder's own apps, opened with a prefilled message. | If neither is installed, the message stays on screen to read out on a call. |
 | Android call screening and a number-reputation server (future) | Warning before answering (see Future scope) | Small server and database cost per user. | The core flow keeps working without it; the warning is an extra layer. |
 
-Privacy: the app keeps no record beyond the last five checks in the open tab's memory. Nothing is sent to us.
+AI models: none needed today; our own rules engine gives the verdict, so there is no model bill or outage. Privacy: only the last five checks stay in the open tab; nothing is sent to us.
 
 ---
 
@@ -131,7 +131,7 @@ Privacy: the app keeps no record beyond the last five checks in the open tab's m
 
 ---
 
-## 11. Launch plan (go-to-market) and how we measure impact
+## 11. Launch plan: how we reach our first users and grow
 
 1. **Family first (month 1–3).** Adult children set it up on a parent's phone in two minutes: a link shared on WhatsApp, added to the home screen, language chosen once. Message: "Before you pay or share anything, ask Kavach." Each family also gets a printed "Ask Kavach" sticker for the back of the phone, with the shield and a QR code, as a reminder at the scary moment. Reach through the founder's own network, resident welfare associations and Telugu WhatsApp groups. Target: 1,000 families.
 2. **Senior-citizen groups and pension days (month 3–6).** Fifteen-minute demos at senior citizen associations, pension offices and temples in Hyderabad, with volunteers setting it up on the spot. Target: 10,000 families in the first year (*estimate*).
