@@ -2,6 +2,8 @@
 
 **A voice-first scam shield for India's elders. Speak what happened, hear what to do.**
 
+**Live demo:** https://mpreddy25.github.io/awaaz-kavach/ (Chrome or Edge, allow the microphone)
+
 Built for the *India Runs on Voice* hackathon (Scaler × Wispr Flow), Round 2. Theme: **Everyday access for all**.
 
 > *Awaaz* = voice. *Kavach* = shield.
@@ -35,7 +37,7 @@ This table is the source of truth. "Done" means it works in a local build; the D
 | Family alert (simulated, nothing is sent) | Built |
 | Pre-recorded prompts in the owner's voice | Supported; recordings not added yet |
 | Optional LLM second opinion | Cut (see `docs/DECISIONS.md`) |
-| Live demo link | Planned |
+| Live demo link | Done: https://mpreddy25.github.io/awaaz-kavach/ (same build, published by CI) |
 
 ## Quick start
 
