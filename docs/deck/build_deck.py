@@ -94,6 +94,9 @@ a { color: #1740b0; text-decoration: none; word-break: break-all; }
 .slide.title p { font-size: 22pt; color: #dbe7ff; }
 .slide.title .foot { color: #b9d0ff; }
 .slide.dense p, .slide.dense li { font-size: 13.5pt; }
+.slide.xdense p, .slide.xdense li { font-size: 12.5pt; line-height: 1.3; margin-bottom: 0.05in; }
+.slide.xdense table { font-size: 10.5pt; }
+.slide.xdense h2 { font-size: 24pt; }
 .slide.sources p, .slide.sources li { font-size: 11.5pt; }
 """
 
@@ -104,7 +107,7 @@ def main() -> int:
     parts = [p for p in parts[1:] if p]  # drop the editor's preamble before the first ---
     slides = []
     for n, part in enumerate(parts, 1):
-        cls = "title" if n == 1 else ("sources" if part.startswith("## Sources") else ("dense" if len(part) > 1500 else ""))
+        cls = "title" if n == 1 else ("sources" if part.startswith("## Sources") else ("xdense" if len(part) > 2100 else "dense" if len(part) > 1500 else ""))
         slides.append(f'<section class="slide {cls}">{render(part)}<div class="foot">Awaaz Kavach · {n}/{len(parts)}</div></section>')
     doc = f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Awaaz Kavach: pitch deck</title><style>{CSS}</style></head><body>{"".join(slides)}</body></html>'
     OUT_HTML.write_text(doc, encoding="utf-8")
