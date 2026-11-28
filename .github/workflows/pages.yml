@@ -1,0 +1,48 @@
+name: pages
+# Publishes the same static app as the Docker image to GitHub Pages (live demo link).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Accuracy gate (no scam may be marked safe)
+        run: dotnet run --project tests/AwaazKavach.Eval -c Release
+      - name: Publish
+        run: dotnet publish src/AwaazKavach.Web/AwaazKavach.Web.csproj -c Release -o out
+      - name: Adapt for the repo sub-path
+        run: |
+          cd out/wwwroot
+          sed -i 's#<base href="/" />#<base href="/awaaz-kavach/" />#' index.html
+          rm -f index.html.gz index.html.br
+          cp index.html 404.html
+          touch .nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out/wwwroot
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
