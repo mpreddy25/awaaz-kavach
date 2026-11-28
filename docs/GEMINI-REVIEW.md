@@ -38,3 +38,19 @@ Gemini scored the build 7.2/10: strong concept and risk reduction, but a live-de
 | Copy: several Telugu/Hindi lines read as translations | Mostly accept | Safe headline, safe reason, OTP reason, low-confidence line and "no voice" line rewritten. We kept a read-back (not "listen again") because that is what the flow does. Native-speaker review still needed. |
 
 Result after fixes: 59/59 test sentences, 0 scams marked safe; extractor self-checks pass.
+
+## Round 2: deck review (28 Nov 2026)
+
+Brief: judge the deck text against the organiser's four required topics, list the biggest gaps, flag unbacked claims, and check the comparison and future-scope slides. Gemini rated all four required topics "covered well".
+
+| Gemini finding | Decision | What changed |
+|---|---|---|
+| Elders may not remember to open the app after a scary call | Accept | GTM: a printed "Ask Kavach" sticker with QR for the back of the phone. Future scope already has the hang-up prompt. |
+| Accuracy is on developer-written text | Accept the point, reject the suggested fix | Gemini suggested writing "verified against 15 voice samples from local seniors". That has not happened, so we did not claim it; the deck now names recording real elders' speech as the next step. |
+| Needs a connection for speech recognition | Accept | Differences slide: the check works offline once loaded, only speech-to-text needs data. Future scope: fully offline on-device speech. |
+| Will Blazor be slow on budget phones? | Accept, with a measured number | Architecture slide: about 3 MB compressed first load (measured from the published build), then cached. Gemini's "5 MB" figure was not used. |
+| Bank value is not quantified | Partly accept | Market slide explains why banks benefit (faster 1930 reporting, fewer OTP leaks) without inventing a number. |
+| Revenue from banks is unproven | Accept | Labelled "planned; no partners signed yet". |
+| "No cost per question" ignores the browser speech service | Accept | Dependencies row says the service is free today but needs a connection and could change terms. |
+| Truecaller also flags new numbers from calling patterns | Accept | Comparison row rewritten to be fair. |
+| Dial-one-number has real cost and engineering effort | Accept | Future scope now says it has per-minute and speech costs and waits for a funded partner. |

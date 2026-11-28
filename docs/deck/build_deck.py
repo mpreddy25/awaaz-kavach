@@ -107,7 +107,7 @@ def main() -> int:
     parts = [p for p in parts[1:] if p]  # drop the editor's preamble before the first ---
     slides = []
     for n, part in enumerate(parts, 1):
-        cls = "title" if n == 1 else ("sources" if part.startswith("## Sources") else ("xdense" if len(part) > 2100 else "dense" if len(part) > 1500 else ""))
+        cls = "title" if n == 1 else ("sources" if part.startswith("## Sources") else ("xdense" if len(part) > 2000 else "dense" if len(part) > 1500 else ""))
         slides.append(f'<section class="slide {cls}">{render(part)}<div class="foot">Awaaz Kavach · {n}/{len(parts)}</div></section>')
     doc = f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Awaaz Kavach: pitch deck</title><style>{CSS}</style></head><body>{"".join(slides)}</body></html>'
     OUT_HTML.write_text(doc, encoding="utf-8")

@@ -44,7 +44,7 @@ Why voice is the right way in: the person is frightened and in a hurry, may not 
 - **Reasons about intent.** "I got an OTP for my own login, nobody called" is BE CAREFUL, not SCAM. LIKELY SAFE is only given when the situation is clearly ordinary (family, doctor, a delivered parcel) and no warning sign appears. Any hard scam pattern makes LIKELY SAFE impossible.
 - **Confirms before judging.** It never acts on a mishearing without asking.
 - **Fills the form by voice.** The brief asks for something people do today by typing or filling forms. A fraud complaint is exactly that.
-- **Works without keys, accounts or a server.** The scam check runs inside the browser. Nothing about the incident is stored or sent anywhere by the app.
+- **Works without keys, accounts or a server.** The scam check runs inside the browser and keeps working offline once the app has loaded; only speech-to-text needs a connection today. Nothing about the incident is stored or sent anywhere by the app.
 - **Fails gracefully, on purpose.** Silence: it says so and listens again, twice. Misheard twice: big choice buttons (Asked for OTP, Parcel fee, Prize, Police threat, Something else). Microphone denied or unsupported browser: spoken and written message, buttons and typing. No Telugu voice on the device: the answer is shown in large text with a notice, and bundled recordings can be added.
 
 ---
@@ -56,7 +56,7 @@ They are good tools, and we recommend Truecaller alongside us. For a frightened 
 | | Truecaller (caller ID, spam labels) | ChatGPT / Gemini (general chatbots) | Awaaz Kavach |
 |---|---|---|---|
 | What it judges | The caller's number, from other users' reports | Whatever the user types or says | What was asked: OTP, fee, arrest threat, prize, app install |
-| Fresh number, WhatsApp or video call, SMS link | Often no reports yet, so no warning | Works if the user can describe it well | Works: the number does not matter |
+| Fresh number, WhatsApp or video call, SMS link | Flags numbers already reported or seen calling many people; a brand-new number, a WhatsApp or video call, or an SMS story can slip through | Works if the user can describe it well | Works: the number does not matter |
 | Getting started | Installed app; warns before you pick up | Sign in, then phrase a good question | One huge button; it asks "what happened?" in Telugu, Hindi or English |
 | The answer | A small "Spam" label, in English text | A long paragraph, often "it may be a scam" | Red, amber or green verdict in two spoken sentences, with the words that gave it away |
 | Mishearing | Not applicable | Answers whatever it heard | Repeats what it heard and waits for "avunu" or "haan" |
@@ -75,6 +75,7 @@ They are good tools, and we recommend Truecaller alongside us. For a frightened 
 - **Judging:** a keyless rules engine written in C#. Hard patterns mean SCAM; warning signs mean BE CAREFUL; LIKELY SAFE needs ordinary context and no warning sign, so a scam is never called safe by default.
 - **Voice out:** the device voice (speech synthesis), or bundled human recordings when present, plus large text with an icon so colour is never the only signal.
 - **Acting:** a report extractor fills the complaint fields (date, channel, number, amount); WhatsApp and SMS links carry the family alert; `tel:1930` calls the helpline.
+- **Light enough for budget phones:** about 3 MB compressed on the first visit (measured from the published build), then cached; no server round-trip per check.
 - **Built with:** .NET 10 and Blazor WebAssembly, so everything runs in the browser; served by nginx in one Docker container (`docker compose up`, port 8080). GitHub Actions runs the accuracy test and a no-keys Docker start on every push, and publishes the live link.
 
 ---
@@ -82,7 +83,7 @@ They are good tools, and we recommend Truecaller alongside us. For a frightened 
 ## 7. Proof it works today
 
 - Working prototype in the public repo; one command, `docker compose up`, starts it with no `.env` and no keys.
-- Rules engine tested on **59 sentences across Telugu, Hindi and English** (native script and Roman spellings; 10 deliberately tricky, 5 more found by an outside AI review, including one that had been wrongly marked safe before we fixed it): **59/59 correct, 0 scams marked safe**. This is a synthetic baseline we wrote ourselves; testing on real elders' speech is the next phase. The report runs live inside the app at `/accuracy` and on every push in CI.
+- Rules engine tested on **59 sentences across Telugu, Hindi and English** (native script and Roman spellings; 10 deliberately tricky, 5 more found by an outside AI review, including one that had been wrongly marked safe before we fixed it): **59/59 correct, 0 scams marked safe**. This is a synthetic baseline we wrote ourselves; the next step is recording real elders' speech through the app and adding those transcripts to the test set. The report runs live inside the app at `/accuracy` and on every push in CI.
 - Patterns covered: requests for OTP, PIN, CVV or password; parcel or customs fees; arrest threats and "digital arrest"; police on a video call; prize and lottery claims; remote-access apps (AnyDesk, screen share); account-block, KYC and electricity-disconnection threats; urgent money for a "relative in an accident"; QR codes to "receive" money; fake traffic e-challans and court notices; Telegram "hotel review" task jobs; "double your money" offers.
 - Honest limits: the test sentences were written by us, not captured from real elders; recogniser accuracy on strong accents is untested; it is an advisor, not a guarantee.
 
@@ -93,7 +94,8 @@ They are good tools, and we recommend Truecaller alongside us. For a frightened 
 - **TAM, total:** about 138 million Indians aged 60+ (2021), growing to about 194 million by 2031 [4], plus first-time smartphone users of any age. Many are targets of the ₹22,845 crore fraud wave [1].
 - **SAM, reachable with this prototype:** elders who have, or live with someone who has, an Android phone with Chrome, and who speak Telugu, Hindi or English. Hindi and Telugu are two of India's most spoken languages [6].
 - **SOM, first segment:** Telugu-speaking elders in Andhra Pradesh and Telangana, starting with Hyderabad, where digital-arrest cases are concentrated among seniors [3]. *Estimate:* if roughly 1 in 10 of India's 8.11 crore Telugu speakers [6] is over 60, that is around 80 lakh people; our first-year goal is to reach **10,000 families** through the channels on the go-to-market slide.
-- **Who pays (business model):** the elder never pays. Revenue comes from those who lose money or trust when elders are defrauded: (1) banks and insurers, as a white-labelled "check before you pay" service for senior customers; (2) telecom operators, as a safety feature for older subscribers; (3) state police cyber cells and CSR programmes, which already fund awareness drives. Running cost per check is close to zero because the check runs on the phone; the paid parts later are the number-reputation service and the phone line (see Future scope).
+- **Who pays (business model, planned; no partners signed yet):** the elder never pays. Revenue would come from those who lose money or trust when elders are defrauded: (1) banks and insurers, as a white-labelled "check before you pay" service for senior customers; (2) telecom operators, as a safety feature for older subscribers; (3) state police cyber cells and CSR programmes, which already fund awareness drives. Running cost per check is close to zero because the check runs on the phone; the paid parts later are the number-reputation service and the phone line (see Future scope).
+- **Why banks would pay:** money is easiest to freeze when fraud is reported quickly to 1930; a complaint draft ready within minutes, and an elder who stops before sharing an OTP, both mean fewer losses and disputes for the bank.
 
 ---
 
@@ -101,7 +103,7 @@ They are good tools, and we recommend Truecaller alongside us. For a frightened 
 
 | Dependency | Used for | Cost today | If it gets costly or stops |
 |---|---|---|---|
-| Browser speech recognition (Web Speech API in Chrome/Edge) | Turning the elder's voice into text | Free to us. In Chrome the audio is processed by Google's servers [7]. | The app already falls back to big choice buttons and typing. Next step: swap in an Indian speech service such as Bhashini (Government of India) or a commercial Indian-language API behind the same interface. |
+| Browser speech recognition (Web Speech API in Chrome/Edge) | Turning the elder's voice into text | Free to us today. In Chrome the audio is processed by Google's servers [7], so it needs a connection and could change terms. | The app already falls back to big choice buttons and typing. Next step: swap in an Indian speech service such as Bhashini (Government of India) or a commercial Indian-language API behind the same interface. |
 | Browser speech synthesis (device voices) | Speaking the answer | Free. Telugu voices are missing on many desktops. | On-screen large text with a notice (built). The app already plays bundled recordings for fixed prompts when present (`wwwroot/audio`); the human-voice recordings themselves are not done yet. |
 | Static hosting (any CDN or GitHub Pages) | Serving the app | Free to a few rupees a month: it is static files, no server or database. | Anyone can run it from the public repo with Docker. |
 | Rules engine | The verdict | Our own code, runs on the phone, zero marginal cost. | Not a third party. Patterns are updated by us as new scams appear. |
@@ -129,7 +131,7 @@ Privacy: the app keeps no record beyond the last five checks in the open tab's m
 
 ## 11. Go-to-market and how we measure impact
 
-1. **Family first (month 1–3).** Adult children set it up on a parent's phone in two minutes: a link shared on WhatsApp, added to the home screen, language chosen once. Message: "Before you pay or share anything, ask Kavach." Reach through the founder's own network, resident welfare associations and Telugu WhatsApp groups. Target: 1,000 families.
+1. **Family first (month 1–3).** Adult children set it up on a parent's phone in two minutes: a link shared on WhatsApp, added to the home screen, language chosen once. Message: "Before you pay or share anything, ask Kavach." Each family also gets a printed "Ask Kavach" sticker for the back of the phone, with the shield and a QR code, as a reminder at the scary moment. Reach through the founder's own network, resident welfare associations and Telugu WhatsApp groups. Target: 1,000 families.
 2. **Senior-citizen groups and pension days (month 3–6).** Fifteen-minute demos at senior citizen associations, pension offices and temples in Hyderabad, with volunteers setting it up on the spot. Target: 10,000 families in the first year (*estimate*).
 3. **Partners who already fight this fraud (month 6–12).** Offer it free to state police cyber cells and bank branches as the "what to do" companion to their awareness drives, pointing every SCAM verdict to 1930. Pitch banks on fewer fraud losses and complaints.
 4. **Dial one number (year 2).** A toll-free number with the same flow over a phone call, so keypad-phone users are covered, funded by a bank, telecom or CSR partner.
@@ -145,11 +147,12 @@ How we will know it works: a four-week pilot with about 100 elders tracking scam
 3. **"Check this call?" right after hang-up.** When a call from an unknown number ends, a gentle prompt offers a one-tap check, so the elder does not have to remember to open the app.
 4. **SMS, WhatsApp and link scanning.** With permission, incoming messages and links are checked on the phone by the same rules engine, and risky links are flagged before they are opened.
 5. **Guardian mode for families.** A trusted family member gets an alert automatically on every SCAM verdict (with the elder's consent), can add trusted numbers, and sees a simple weekly summary.
-6. **Dial one number, no smartphone needed.** A toll-free voice line with the same Speak, Check, Act flow for keypad phones.
+6. **Dial one number, no smartphone needed.** A toll-free voice line with the same Speak, Check, Act flow for keypad phones. This one has real running costs (per-minute telephony and server speech recognition), so it waits for a funded bank, telecom or CSR partner.
 7. **One-tap official reporting.** Send the complaint draft to 1930 and report the number through the government's Sanchar Saathi "Chakshu" facility [8], with consent.
 8. **More languages and better voices.** Tamil, Kannada, Marathi, Bengali and more through an Indian speech provider such as Bhashini, and human-recorded prompts in every language.
-9. **Optional AI second opinion, kept safe.** An on-device or cloud model for unusual cases that may only *raise* caution, never lower a SCAM verdict.
-10. **Bank "cooling-off" partnership.** With a partner bank, a SCAM verdict can suggest a short hold on large transfers until the family confirms.
+9. **Fully offline voice.** On-device speech recognition for Telugu and Hindi, so the whole check works with no data connection in villages or on throttled plans.
+10. **Optional AI second opinion, kept safe.** An on-device or cloud model for unusual cases that may only *raise* caution, never lower a SCAM verdict.
+11. **Bank "cooling-off" partnership.** With a partner bank, a SCAM verdict can suggest a short hold on large transfers until the family confirms.
 
 Privacy stays the rule: on-device first, consent for anything shared, numbers hashed, no recordings stored.
 
