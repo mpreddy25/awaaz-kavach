@@ -133,6 +133,107 @@
     try { abort ? r.abort() : r.stop(); } catch { }
   }
 
+  // ---------- Call Guard: continuous listening to a call on speaker ----------
+  // Chrome ends a continuous session after silence, about a minute of audio, or a network
+  // blip. While the guard is on we restart it, but never in a tight loop: more than
+  // MAX_RESTARTS restarts inside RESTART_WINDOW_MS stops the guard and reports "loop".
+  // While the app itself speaks, the guard is paused so it never judges its own voice.
+  const MAX_RESTARTS = 5, RESTART_WINDOW_MS = 15000;
+  const guard = { on: false, paused: false, dotnet: null, lang: "", rec: null, gen: 0, restarts: [], wake: null };
+
+  async function wakeLock(on) {
+    try {
+      if (on && !guard.wake && navigator.wakeLock) guard.wake = await navigator.wakeLock.request("screen");
+      if (!on && guard.wake) { await guard.wake.release(); guard.wake = null; }
+    } catch { guard.wake = null; } // not supported or refused: the guard still works
+  }
+
+  function guardNotify(method, ...args) {
+    try { guard.dotnet && guard.dotnet.invokeMethodAsync(method, ...args); } catch { }
+  }
+
+  function guardOpen() {
+    if (!guard.on || guard.paused) return;
+    const my = ++guard.gen;
+    let r;
+    try {
+      r = new SR();
+      r.lang = guard.lang;
+      r.continuous = true;
+      r.interimResults = true;
+      r.maxAlternatives = 1;
+    } catch { guardHalt("unsupported"); return; }
+    guard.rec = r;
+    let sent = 0; // results already passed on as final
+
+    r.onresult = (ev) => {
+      if (my !== guard.gen) return;
+      let interim = "";
+      for (let i = sent; i < ev.results.length; i++) {
+        const res = ev.results[i];
+        if (res.isFinal) { guardNotify("OnGuardFinal", res[0].transcript); sent = i + 1; }
+        else interim += res[0].transcript + " ";
+      }
+      guardNotify("OnGuardInterim", interim.trim());
+    };
+
+    r.onerror = (ev) => {
+      if (my !== guard.gen) return;
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed") guardHalt("denied");
+      else if (ev.error === "audio-capture") guardHalt("nomic");
+      else if (ev.error === "language-not-supported") guardHalt("language");
+      else guard.lastError = ev.error; // "no-speech", "network", "aborted": onend decides whether to restart
+    };
+
+    r.onend = () => {
+      if (my !== guard.gen) return;
+      guard.rec = null;
+      if (!guard.on || guard.paused) return;
+      const now = Date.now();
+      guard.restarts = guard.restarts.filter((t) => now - t < RESTART_WINDOW_MS);
+      guard.restarts.push(now);
+      if (guard.restarts.length > MAX_RESTARTS) { guardHalt(guard.lastError === "network" ? "network" : "loop"); return; }
+      guardNotify("OnGuardRestart");
+      setTimeout(guardOpen, 300); // Chrome needs a moment before start() works again
+    };
+
+    try { r.start(); }
+    catch { setTimeout(() => { if (my === guard.gen) { try { r.start(); } catch { guardHalt("error"); } } }, 300); }
+  }
+
+  function guardClose() {
+    guard.gen++;
+    const r = guard.rec;
+    guard.rec = null;
+    try { r && r.abort(); } catch { }
+  }
+
+  // Stop for good and tell .NET why ("" when the user stopped it).
+  function guardHalt(reason) {
+    const was = guard.on;
+    guard.on = false;
+    guard.paused = false;
+    guardClose();
+    wakeLock(false);
+    if (was && reason) guardNotify("OnGuardStopped", reason);
+  }
+
+  function guardStart(dotnet, lang) {
+    stopListening(true);
+    if (!SR) { dotnet.invokeMethodAsync("OnGuardStopped", "unsupported"); return; }
+    guardClose();
+    Object.assign(guard, { on: true, paused: false, dotnet, lang, restarts: [], lastError: "" });
+    wakeLock(true);
+    guardOpen();
+  }
+
+  function guardStop() { guardHalt(""); }
+
+  function guardPause() { if (guard.on && !guard.paused) { guard.paused = true; guardClose(); } }
+  function guardResume() {
+    if (guard.on && guard.paused) { guard.paused = false; setTimeout(guardOpen, 400); } // let the speaker go quiet first
+  }
+
   // ---------- speaking ----------
 
   function voicesReady() {
@@ -187,6 +288,14 @@
   // Speak text. Prefers a bundled recording (clipKey) if one exists for this language,
   // then the browser voice. Resolves to "clip", "tts", "novoice" or "off" when finished.
   async function speak(lang, text, clipKey, rate) {
+    // Never let Call Guard hear the app's own voice.
+    const resumeGuard = guard.on && !guard.paused;
+    if (resumeGuard) guardPause();
+    try { return await speakInner(lang, text, clipKey, rate); }
+    finally { if (resumeGuard) guardResume(); }
+  }
+
+  async function speakInner(lang, text, clipKey, rate) {
     cancelSpeech();
     if (!text) return "off";
 
@@ -237,5 +346,8 @@
   function focus(id) { const el = document.getElementById(id); if (el) el.focus(); }
   function setLang(code) { document.documentElement.lang = code; }
 
-  window.awaaz = { supported, listen, stopListening, speak, cancelSpeech, hasVoice, getPref, setPref, copyText, print, focus, setLang };
+  window.awaaz = {
+    supported, listen, stopListening, speak, cancelSpeech, hasVoice, getPref, setPref, copyText, print, focus, setLang,
+    guardStart, guardStop, guardPause, guardResume,
+  };
 })();

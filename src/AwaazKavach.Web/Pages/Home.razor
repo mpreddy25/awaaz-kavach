@@ -102,6 +102,15 @@
 
                 @if (_step == Step.Ready)
                 {
+                    <a class="guard-entry" href="guard">
+                        <span class="guard-entry-icon" aria-hidden="true">📞</span>
+                        <span class="guard-entry-text">
+                            <span class="guard-entry-title">@L(GuardCopy.Entry)</span>
+                            <span class="guard-entry-hint">@L(GuardCopy.EntryHint)</span>
+                        </span>
+                        <span class="guard-entry-arrow" aria-hidden="true">›</span>
+                    </a>
+
                     <div class="examples">
                         <p class="examples-title">@L(Copy.TryExample)</p>
                         <div class="example-row">
