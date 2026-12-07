@@ -14,8 +14,11 @@ Updated by Claude at every milestone. The owner reads this to follow along. Newe
 | M5 Polish and proof, live link | Not started | |
 | M6 Media: demo and deck | Not started | |
 | M7 Buffer and submit | Not started | |
+| F1 Finale: Call Guard | Built (local, not pushed) | Sample call verified in browser; 77/77 tests, 0 scams safe; live speaker-phone pickup to be tested Fri 11 Dec |
 
 ## Log
+
+- 2026-12-07 (finale build, day 0): Call Guard built on main, local commits only (not pushed). Gemini CLI is not installed on this laptop, so the finale-plan review was a labelled self-critique (`docs/GEMINI-REVIEW.md`, round 4); it kept Call Guard as the headline and added a "caller speaks" language switch, caller-side request phrasing, a sample call with no microphone and a screen wake lock. Built: "Listen to my call" entry on the main screen, `/guard` screen, continuous recognition with auto-restart (stops after 5 restarts in 15 s), no listening while the app speaks, rolling 30 s window (`CallWindow`) judged on interim and final words, full-screen red takeover with highlighted words, spoken "Hang up" warning, Call 1930 and WhatsApp family alert. Test set 59 -> 77 sentences (18 caller-voice), 77/77, 0 scams called safe; Call Guard self-checks pass, including that each sample call fires on the OTP request when streamed word by word. Verified in the browser: entry card (desktop and phone width), English and Telugu sample calls reach the red takeover, "Done" returns home, mic-blocked path shows the friendly message, main flow OTP example -> Yes -> SCAM still works. **Not verified: live microphone pickup of a phone on speaker** (the test browser blocks the mic); that is the Fri 11 Dec two-phone test. Laptop check: Docker Desktop installed (started it), no .NET SDK, Node.js or Gemini CLI; builds and tests ran inside the .NET SDK container.
 
 - 2026-11-28: Gemini review round 1 done and acted on (see `docs/GEMINI-REVIEW.md`): fixed a QR scam that was marked safe, added challan, power-cut and task-scam rules, spoken number words in reports, a yes/no nudge, gentler silence timeouts and two browser-bug guards. 59/59 tests, 0 scams marked safe. Deck PDF draft built from `docs/DECK.md` (`docs/deck/build_deck.py`). The owner reported the live microphone working at localhost:8080 on 27 Nov.
 
@@ -27,6 +30,7 @@ Updated by Claude at every milestone. The owner reads this to follow along. Newe
 
 Record each run: date, machine, result, anything that failed.
 
+- 2026-12-07, build laptop (Windows 11, Docker 29.9.3, no .env, no local .NET SDK): `docker compose up --build -d` OK, `/healthz` ok, main screen and `/guard` deep link load. Telugu OTP example -> Yes -> SCAM. Call Guard sample call (English, Telugu) -> red takeover. Accuracy runner in the .NET SDK container: 77/77, 0 scams called safe, all self-checks pass. Not covered: live microphone. **PASS.**
 - 2026-11-28, build laptop (Windows 11, Docker 29.9.3, no .env): `docker compose up --build -d` OK, container healthy, http://localhost:8080 shows the main screen. Examples: OTP call SCAM, parcel fee SCAM, prize SCAM, digital arrest SCAM. Confirm step (Yes) works. Typed fallback ("OTP for my own login, nobody called") gives BE CAREFUL. /accuracy deep link loads: 54/54, 0 scams called safe. Not covered: live microphone (blocked in the test browser). **PASS.**
 - 2026-11-27, GitHub Actions (ubuntu-latest): accuracy runner, `docker compose build`, no-.env start and main-screen check. **PASS.**
 

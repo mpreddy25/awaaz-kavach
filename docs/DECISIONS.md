@@ -29,6 +29,13 @@ Record each decision with the reason and who made it. Newest at the bottom.
 | 2026-12-07 | Finale demo gives the business case a fixed 30 seconds (who pays, first 10,000 families, why now); failure handling moves to Q&A | 5 of 8 jurors are investors or founders | Claude. Proposed; owner to mark Final |
 | 2026-12-07 | Do not use the finalist Emergent AI credits for the finale | Needs a new account and adds an AI model to a product whose strength is working with no keys | Claude. Proposed; owner to mark Final |
 
+| 2026-12-07 | Finale-plan review done as a labelled self-critique, not by Gemini | Gemini CLI and Node.js are not installed on the build laptop; installing and signing in needs the owner. Brief and outcome in `docs/GEMINI-REVIEW.md` round 4; can be re-run with Gemini unchanged | Claude. Proposed |
+| 2026-12-07 | Keep Call Guard as the headline; say the second-device limit in the pitch before a judge asks ("today it runs on a tablet or laptop next to the phone; the production path is the dial-in number") | On Android another app normally cannot hear a cellular call; owning the limit is better than being caught by it | Claude. Proposed; owner to mark Final |
+| 2026-12-07 | Call Guard listens in the caller's language (switch on the screen, default the elder's), warns in the elder's language | Scam callers often speak Hindi or English to Telugu elders; one recogniser language per session | Claude. Proposed |
+| 2026-12-07 | Call Guard triggers only on a hard (SCAM) pattern; softer signs show an amber "Watch out" line without interrupting | A false full-screen alarm during a real call would teach the elder to ignore it | Claude. Proposed |
+| 2026-12-07 | Add an in-app "Play a sample scam call" that streams a scripted call through the same detector | The demo must work with no microphone, no internet and a noisy hall (CLAUDE.md "Try an example" rule) | Claude. Proposed |
+| 2026-12-07 | Demo: shorten the report-by-voice segment to about 15 s; owner records a 20 s scam call on a second phone to play from speaker | Three minutes holds five segments only if one shrinks; a recording is steadier than a judge reading a script | Claude. Proposed; owner to approve |
+
 ## Still open
 
 1. Owner: mark the proposed decisions above Final (or push back).

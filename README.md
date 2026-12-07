@@ -30,11 +30,12 @@ This table is the source of truth. "Done" means it works in a local build; the D
 |---|---|
 | Docker one-command start, no keys needed | Done: verified locally and by CI on every push |
 | Voice in (Telugu, Hindi, English) with confirm-before-judging and spoken yes/no | Built |
-| Rules engine (no keys, runs in the browser) plus 59-sentence test set | Built: 59/59, 0 scams marked safe (`/accuracy` in the app) |
+| Rules engine (no keys, runs in the browser) plus 77-sentence test set (18 in a caller's voice for Call Guard) | Built: 77/77, 0 scams marked safe (`/accuracy` in the app) |
 | Spoken and on-screen verdict cards with highlighted reasons | Built |
 | Failure handling: silence retries, "No" retries, choice buttons, mic denied, unsupported browser, missing voice, typed input | Built |
 | Voice fraud-report draft (date, channel, number, amount, description) | Built |
 | Family alert: the family number is spoken once, then WhatsApp or SMS opens with the verdict and red-flag words ready; the elder presses Send (the app sends nothing itself) | Built |
+| Call Guard (finale): "Listen to my call" listens to a call on speaker in the caller's language, judges the last 30 s, and on a hard scam pattern turns the screen red and says "Hang up"; auto-restart with a loop cap, never listens while speaking, sample call with no microphone | Built, local (not pushed). Sample call verified in the browser; live speaker-phone pickup not yet tested (Fri 11 Dec two-phone test) |
 | Pre-recorded prompts in the owner's voice | Supported; recordings not added yet |
 | Optional LLM second opinion | Cut (see `docs/DECISIONS.md`) |
 | Live demo link | Done: https://mpreddy25.github.io/awaaz-kavach/ (same build, published by CI) |
@@ -89,7 +90,7 @@ dotnet run --project tests/AwaazKavach.Eval       # accuracy report; exit 1 if a
 | Path | What it is |
 |---|---|
 | `src/AwaazKavach.Core` | Rules engine, text normaliser (Telugu, Devanagari, Roman script), report extractor, yes/no parser, all copy in three languages, test set |
-| `src/AwaazKavach.Web` | Blazor WebAssembly UI; `wwwroot/js/voice.js` wraps the Web Speech API |
+| `src/AwaazKavach.Web` | Blazor WebAssembly UI; `wwwroot/js/voice.js` wraps the Web Speech API (including Call Guard's continuous listening); `Pages/CallGuard.razor` is the Call Guard screen |
 | `tests/AwaazKavach.Eval` | Accuracy runner and extractor self-checks |
 | `Dockerfile`, `docker-compose.yml`, `deploy/nginx.conf` | One container: static files on nginx, port 8080 |
 | `docs/` | Plan, decisions, progress, submission checklist |
