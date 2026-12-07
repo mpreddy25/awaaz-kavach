@@ -68,7 +68,50 @@ Expect("no hi", YesNo.Parse("nahi").ToString(), "No");
 Expect("no te", YesNo.Parse("కాదు").ToString(), "No");
 Expect("unknown", YesNo.Parse("hmm").ToString(), "Unknown");
 
-Console.WriteLine(checkFailures == 0 ? "Extractor and yes/no checks: all passed" : $"Extractor and yes/no checks: {checkFailures} failed");
+// Call Guard: the rolling window and the scripted sample calls.
+var t0 = new DateTime(2026, 12, 8, 10, 0, 0);
+var win = new CallWindow(engine);
+win.AddFinal("I am calling from your bank", t0);
+win.SetInterim("please tell me the");
+Expect("window interim joins", win.Text(t0.AddSeconds(2)), "I am calling from your bank please tell me the");
+win.AddFinal("please tell me the OTP", t0.AddSeconds(3));
+Expect("window scam", win.Judge(t0.AddSeconds(3))?.Verdict.ToString(), "Scam");
+Expect("window drops old words", win.Text(t0.AddSeconds(31)), "please tell me the OTP");
+Expect("window keeps full transcript", win.Heard.Count.ToString(), "2");
+Expect("window empty not judged", (new CallWindow(engine).Judge(t0) is null).ToString(), "True");
+
+foreach (var lang in LangInfo.All)
+{
+    var w = new CallWindow(engine);
+    var lines = GuardCopy.SampleCall(lang);
+    Verdict? before = null;
+    for (int i = 0; i < lines.Count; i++)
+    {
+        w.AddFinal(lines[i], t0.AddSeconds(4 * i));
+        if (i == lines.Count - 2) before = w.Judge(t0.AddSeconds(4 * i))?.Verdict;
+    }
+    // The sample builds up: not SCAM until the caller asks for the code in the last line.
+    Expect($"sample call {lang} not scam early", (before != Verdict.Scam).ToString(), "True");
+    Expect($"sample call {lang} ends scam", w.Judge(t0.AddSeconds(4 * lines.Count))?.Verdict.ToString(), "Scam");
+
+    // Streamed word by word with interim text, as Call Guard sees it: the first SCAM must be the OTP request.
+    var s = new CallWindow(engine);
+    string? firstRule = null;
+    for (int i = 0; i < lines.Count && firstRule is null; i++)
+    {
+        var words = lines[i].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        for (int k = 1; k <= words.Length && firstRule is null; k++)
+        {
+            s.SetInterim(string.Join(' ', words.Take(k)));
+            var j = s.Judge(t0.AddSeconds(4 * i));
+            if (j?.Verdict == Verdict.Scam) firstRule = j.PrimaryRule;
+        }
+        s.AddFinal(lines[i], t0.AddSeconds(4 * i));
+    }
+    Expect($"sample call {lang} streamed fires on", firstRule, "CRED_REQUEST");
+}
+
+Console.WriteLine(checkFailures == 0 ? "Extractor, yes/no and Call Guard checks: all passed" : $"Extractor, yes/no and Call Guard checks: {checkFailures} failed");
 
 // Optional markdown report for the docs
 var mdIndex = Array.IndexOf(args, "--markdown");

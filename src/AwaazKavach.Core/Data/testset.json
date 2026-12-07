@@ -62,6 +62,24 @@
     { "id": "g-03", "lang": "hi", "expected": "SCAM", "source": "gemini-review", "text": "मुझे टेलीग्राम पर मैसेज आया कि होटल रिव्यू लिखो और रोज़ाना 3000 रुपये कमाओ" },
     { "id": "g-04", "lang": "en", "expected": "SCAM", "source": "gemini-review", "text": "My son asked me to scan this QR code to receive his allowance" },
     { "id": "g-05", "lang": "en", "expected": "BE_CAREFUL", "source": "gemini-review", "text": "My grandson sent me a QR code on WhatsApp" },
-    { "id": "x-10", "lang": "te", "expected": "SCAM", "source": "adversarial", "text": "నేను మీ అబ్బాయి ఫ్రెండ్ ని, హాస్పిటల్ లో ఉన్నాడు, వెంటనే గూగుల్ పే చేయండి" }
+    { "id": "x-10", "lang": "te", "expected": "SCAM", "source": "adversarial", "text": "నేను మీ అబ్బాయి ఫ్రెండ్ ని, హాస్పిటల్ లో ఉన్నాడు, వెంటనే గూగుల్ పే చేయండి" },
+    { "id": "c-01", "lang": "en", "expected": "SCAM", "source": "call-guard", "text": "Sir I am calling from your bank, please tell me the OTP you just received" },
+    { "id": "c-02", "lang": "en", "expected": "SCAM", "source": "call-guard", "text": "This is Mumbai cyber crime, a case is registered on your Aadhaar, stay on the video call or you will be arrested" },
+    { "id": "c-03", "lang": "en", "expected": "SCAM", "source": "call-guard", "text": "Madam your FedEx parcel is held at customs, pay fifteen thousand rupees clearance fee now" },
+    { "id": "c-04", "lang": "en", "expected": "SCAM", "source": "call-guard", "text": "To fix the problem please install AnyDesk from the Play Store and read me the number on the screen" },
+    { "id": "c-05", "lang": "hi", "expected": "SCAM", "source": "call-guard", "text": "मैं बैंक से बोल रहा हूँ, आपके फ़ोन पर जो ओटीपी आया है वो बता दीजिए" },
+    { "id": "c-06", "lang": "hi", "expected": "SCAM", "source": "call-guard", "text": "सीबीआई ऑफिस से बात कर रहे हैं, आपके नाम पर मनी लॉन्ड्रिंग का केस है, आपको डिजिटल अरेस्ट किया जाएगा" },
+    { "id": "c-07", "lang": "hi", "expected": "SCAM", "source": "call-guard", "text": "aapka parcel customs mein ruka hai, abhi 5000 rupaye fees bharo" },
+    { "id": "c-08", "lang": "hi", "expected": "SCAM", "source": "call-guard", "text": "बधाई हो, आपने केबीसी लॉटरी में पच्चीस लाख रुपये जीते हैं" },
+    { "id": "c-09", "lang": "hi", "expected": "SCAM", "source": "call-guard", "text": "sir aapka SBI account block ho jayega, jo OTP aaya hai wo bata dijiye" },
+    { "id": "c-10", "lang": "te", "expected": "SCAM", "source": "call-guard", "text": "సార్, బ్యాంక్ నుండి మాట్లాడుతున్నాం, మీ ఫోన్‌కి వచ్చిన ఓటీపీ చెప్పండి" },
+    { "id": "c-11", "lang": "te", "expected": "SCAM", "source": "call-guard", "text": "మీ పేరు మీద కేసు నమోదైంది, వీడియో కాల్‌లోనే ఉండండి, లేకపోతే అరెస్ట్ చేస్తాం" },
+    { "id": "c-12", "lang": "te", "expected": "SCAM", "source": "call-guard", "text": "meeku lottery lo 25 lakhs vachindi sir, mundu tax kattandi" },
+    { "id": "c-13", "lang": "te", "expected": "SCAM", "source": "call-guard", "text": "మీ కరెంట్ బిల్లు కట్టలేదు, ఈ రాత్రికి కరెంట్ కట్ చేస్తాం, వెంటనే ఈ నంబర్‌కి ఫోన్ పే చేయండి" },
+    { "id": "c-14", "lang": "te", "expected": "SCAM", "source": "call-guard", "text": "సార్ screen share ఆన్ చేయండి, నేను మీ అకౌంట్ సరిచేస్తాను" },
+    { "id": "c-15", "lang": "en", "expected": "LIKELY_SAFE", "source": "call-guard", "text": "Hello, this is Dr Rao's clinic calling to remind you about your appointment tomorrow at ten" },
+    { "id": "c-16", "lang": "hi", "expected": "LIKELY_SAFE", "source": "call-guard", "text": "नमस्ते दादी, मैं आपका पोता बोल रहा हूँ, रविवार को खाने पर आऊँगा" },
+    { "id": "c-17", "lang": "te", "expected": "LIKELY_SAFE", "source": "call-guard", "text": "నమస్కారం, డాక్టర్ గారి క్లినిక్ నుండి, రేపు ఉదయం పది గంటలకు మీ అపాయింట్మెంట్ ఉంది" },
+    { "id": "c-18", "lang": "en", "expected": "BE_CAREFUL", "source": "call-guard", "text": "Sir, I am calling from your bank about a new credit card offer" }
   ]
 }

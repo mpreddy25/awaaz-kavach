@@ -33,6 +33,12 @@ public static class Lexicon
             "చెప్పండి", "చెప్పమన్నారు", "చెప్పమని", "చెప్పు", "అడిగారు", "అడిగాడు", "అడిగింది", "అడుగుతున్నారు", "అడుగుతున్నాడు",
             "పంపండి", "ఇవ్వండి", "ఇవ్వమన్నారు", "కావాలి",
             "बताओ", "बताइए", "बताइये", "बता दो", "बताने", "बताना", "मांगा", "मांग", "मांगे", "मांगी", "पूछा", "पूछ रहे", "दे दो", "भेजो", "भेजिए", "चाहिए", "शेयर",
+            // How a caller asks, heard live by Call Guard ("OTP bata dijiye", "read me the code")
+            "read me", "can you tell", "tell me", "let me know", "confirm the", "say the", "just say",
+            "bata dijiye", "bata dijiyega", "batado", "boliye", "bol dijiye", "bolo", "padhiye", "padh ke", "padh kar", "share kijiye", "share karo",
+            "cheppeyandi", "cheppagalara", "cheppali", "chadavandi", "chaduvandi", "share cheyandi",
+            "చెప్పేయండి", "చెప్పగలరా", "చెప్పాలి", "చదవండి", "చదివి", "షేర్ చేయండి",
+            "बता दीजिए", "बता दीजिये", "बताएं", "बताएँ", "बोलिए", "बोलिये", "बोल दीजिए", "पढ़िए", "पढ़कर", "पढ़ के", "शेयर कीजिए",
         ],
 
         ["PARCEL"] =
