@@ -22,6 +22,13 @@ Record each decision with the reason and who made it. Newest at the bottom.
 | 2026-11-28 | Family alert becomes real but stays free: WhatsApp (`wa.me`) and SMS (`sms:`) links prefilled with the verdict, the flagged words and the advice; family number spoken or typed once and remembered on the device | Owner approved. Replaces the simulated alert in CLAUDE.md. No accounts, keys or paid messaging; the elder presses Send in their own app, so the app never sends anything by itself. | Owner |
 | 2026-11-28 | Deck slide "Why not just ask ChatGPT or Gemini?" | Owner's question. Answer: one button in their language, a fixed verdict with the words that gave it away, read-back before judging, the complaint draft, family alert, no account or per-question cost. Honest limit stated: the elder still has to open the app. | Owner and Claude |
 
+| 2026-12-05 (revised 12-07) | Finale headline feature: "Call Guard" (listen to a scam call on speaker, warn the moment the caller asks for an OTP or threatens arrest), built 8 to 11 Dec, fallback "Check a message", go/no-go on Fri 11 Dec with a last check in the hall at 1:00 PM on the day | Reuses the rules engine; moves the product from after the call to during it; the gate stops an unreliable feature from reaching the demo | Claude. Proposed; owner to mark Final |
+| 2026-12-05 | No LLM, accounts, keys or paid services at the finale | Same reasons as Round 2; nothing visible to gain in a short live demo | Claude. Proposed; owner to mark Final |
+| 2026-12-07 | Feature work goes on main before 13 Dec; the day is for finishing, mentor feedback and the pitch. Replaces the 12-05 proposal to keep main frozen until the day | The 7 Dec finalist mail says Round 3 keeps building the Round 2 prototype into a finished product | Claude. Proposed; owner to mark Final |
+| 2026-12-05 | Finale demo uses a headset mic and the owner's phone hotspot, never venue Wi-Fi alone | Chrome speech recognition needs the internet; a crowded hall defeats the laptop mic | Claude. Proposed; owner to mark Final |
+| 2026-12-07 | Finale demo gives the business case a fixed 30 seconds (who pays, first 10,000 families, why now); failure handling moves to Q&A | 5 of 8 jurors are investors or founders | Claude. Proposed; owner to mark Final |
+| 2026-12-07 | Do not use the finalist Emergent AI credits for the finale | Needs a new account and adds an AI model to a product whose strength is working with no keys | Claude. Proposed; owner to mark Final |
+
 ## Still open
 
 1. Owner: mark the proposed decisions above Final (or push back).
