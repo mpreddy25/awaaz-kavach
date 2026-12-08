@@ -206,12 +206,14 @@ public partial class CallGuard : IAsyncDisposable
         _latest = j;
         if (j.Verdict != Verdict.Scam) return false;
 
-        // Takeover. Close the microphone before speaking so the warning is not heard as the caller.
-        await StopMic();
+        // Takeover. Change state first: callbacks that arrive during the awaits below must see it and stop.
+        _state = GuardState.Warning;
         _warning = j;
         _warnedAfter = Math.Max(1, (int)Math.Round((DateTime.Now - _startedAt).TotalSeconds));
-        _state = GuardState.Warning;
         _focused = false;
+        // Close the microphone before speaking so the warning is not heard as the caller,
+        // but keep the screen awake until the elder dismisses the warning.
+        await StopMic(keepAwake: true);
         History.Add(j);
         StateHasChanged();
         if (token == _flow) await Voice.SpeakAsync(_lang, L(GuardCopy.Warning(j.PrimaryRule)), "guard_" + j.PrimaryRule);
@@ -248,9 +250,9 @@ public partial class CallGuard : IAsyncDisposable
         _notice = null;
     }
 
-    private async Task StopMic()
+    private async Task StopMic(bool keepAwake = false)
     {
-        try { await JS.InvokeVoidAsync("awaaz.guardStop"); } catch (JSException) { }
+        try { await JS.InvokeVoidAsync("awaaz.guardStop", keepAwake); } catch (JSException) { }
     }
 
     private async Task<int> NewFlow()

@@ -155,6 +155,7 @@
   function guardOpen() {
     if (!guard.on || guard.paused) return;
     const my = ++guard.gen;
+    guard.lastError = ""; // judge each session on its own errors, not an older one's
     let r;
     try {
       r = new SR();
@@ -194,11 +195,11 @@
       guard.restarts.push(now);
       if (guard.restarts.length > MAX_RESTARTS) { guardHalt(guard.lastError === "network" ? "network" : "loop"); return; }
       guardNotify("OnGuardRestart");
-      setTimeout(guardOpen, 300); // Chrome needs a moment before start() works again
+      setTimeout(guardOpen, 600); // Chrome needs a moment to release the microphone before start() works again
     };
 
     try { r.start(); }
-    catch { setTimeout(() => { if (my === guard.gen) { try { r.start(); } catch { guardHalt("error"); } } }, 300); }
+    catch { setTimeout(() => { if (my === guard.gen) { try { r.start(); } catch { guardHalt("error"); } } }, 700); }
   }
 
   function guardClose() {
@@ -209,12 +210,13 @@
   }
 
   // Stop for good and tell .NET why ("" when the user stopped it).
-  function guardHalt(reason) {
+  // keepAwake: the takeover keeps the screen on until the elder dismisses it.
+  function guardHalt(reason, keepAwake) {
     const was = guard.on;
     guard.on = false;
     guard.paused = false;
     guardClose();
-    wakeLock(false);
+    if (!keepAwake) wakeLock(false);
     if (was && reason) guardNotify("OnGuardStopped", reason);
   }
 
@@ -227,7 +229,7 @@
     guardOpen();
   }
 
-  function guardStop() { guardHalt(""); }
+  function guardStop(keepAwake) { guardHalt("", !!keepAwake); }
 
   function guardPause() { if (guard.on && !guard.paused) { guard.paused = true; guardClose(); } }
   function guardResume() {
