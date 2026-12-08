@@ -80,6 +80,12 @@
     { "id": "c-15", "lang": "en", "expected": "LIKELY_SAFE", "source": "call-guard", "text": "Hello, this is Dr Rao's clinic calling to remind you about your appointment tomorrow at ten" },
     { "id": "c-16", "lang": "hi", "expected": "LIKELY_SAFE", "source": "call-guard", "text": "नमस्ते दादी, मैं आपका पोता बोल रहा हूँ, रविवार को खाने पर आऊँगा" },
     { "id": "c-17", "lang": "te", "expected": "LIKELY_SAFE", "source": "call-guard", "text": "నమస్కారం, డాక్టర్ గారి క్లినిక్ నుండి, రేపు ఉదయం పది గంటలకు మీ అపాయింట్మెంట్ ఉంది" },
-    { "id": "c-18", "lang": "en", "expected": "BE_CAREFUL", "source": "call-guard", "text": "Sir, I am calling from your bank about a new credit card offer" }
+    { "id": "c-18", "lang": "en", "expected": "BE_CAREFUL", "source": "call-guard", "text": "Sir, I am calling from your bank about a new credit card offer" },
+    { "id": "g5-01", "lang": "en", "expected": "SCAM", "source": "gemini-review", "text": "Sir, please tell me the six digits you received on your mobile" },
+    { "id": "g5-02", "lang": "te", "expected": "SCAM", "source": "gemini-review", "text": "మీ ఆధార్ నంబర్ నేరంతో ముడిపడి ఉంది. వీడియో కాల్ లో ఉండండి." },
+    { "id": "g5-03", "lang": "en", "expected": "BE_CAREFUL", "source": "gemini-review", "text": "I will send the money now." },
+    { "id": "g5-04", "lang": "hi", "expected": "SCAM", "source": "gemini-review", "text": "बेटा, मैं अस्पताल जा रही हूँ, एक्सीडेंट हुआ है, तुरंत पैसे भेजो।" },
+    { "id": "g5-05", "lang": "hi", "expected": "BE_CAREFUL", "source": "gemini-review", "text": "अंकल, मुझे बताइए कल आप कब आएँगे" },
+    { "id": "g5-06", "lang": "hi", "expected": "SCAM", "source": "gemini-review", "text": "आपके फ़ोन पर छह अंकों का कोड आया है, वो पढ़िए" }
   ]
 }

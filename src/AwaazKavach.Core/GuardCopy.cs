@@ -12,7 +12,7 @@ public static class GuardCopy
 
     // REVIEW (te, hi)
     public static readonly Tri EntryHint = new(
-        "కాల్‌ని స్పీకర్‌లో పెట్టండి. మోసం మాటలు వినిపిస్తే వెంటనే హెచ్చరిస్తాను.",
+        "కాల్‌ని స్పీకర్‌లో పెట్టండి. మోసపూరిత మాటలు వినిపిస్తే వెంటనే హెచ్చరిస్తాను.",
         "कॉल को स्पीकर पर रखिए। धोखे की बात सुनते ही हम आपको सावधान करेंगे।",
         "Put the call on speaker. I warn you the moment I hear a scam.");
 
@@ -21,7 +21,7 @@ public static class GuardCopy
     // REVIEW (te, hi): spoken before listening starts, so the app never hears itself.
     public static readonly Tri StartPrompt = new(
         "కాల్‌ని స్పీకర్‌లో పెట్టి, ఫోన్‌ని దగ్గరగా ఉంచండి. నేను వింటున్నాను.",
-        "कॉल को स्पीकर पर डालिए और फ़ोन पास रखिए। हम सुन रहे हैं।",
+        "फ़ोन का स्पीकर ऑन कीजिए और फ़ोन पास रखिए। हम सुन रहे हैं।",
         "Put the call on speaker and keep the phone close. I am listening.");
 
     public static readonly Tri Start = new("వినడం మొదలుపెట్టండి", "सुनना शुरू करें", "Start listening");
@@ -58,7 +58,7 @@ public static class GuardCopy
 
     // REVIEW (te, hi)
     public static readonly Tri RestartLoop = new(
-        "వినడం మళ్ళీ మళ్ళీ ఆగిపోతోంది. 'వినడం మొదలుపెట్టండి' నొక్కండి.",
+        "వినడం మాటిమాటికీ ఆగిపోతోంది. 'వినడం మొదలుపెట్టండి' నొక్కండి.",
         "सुनना बार-बार रुक रहा है। 'सुनना शुरू करें' दबाइए।",
         "Listening keeps stopping. Tap Start listening to try again.");
 
@@ -77,7 +77,7 @@ public static class GuardCopy
         "This browser cannot listen to a call. Use Chrome or Edge.");
 
     public static readonly Tri Privacy = new(
-        "ఏదీ రికార్డ్ చేయము, దాచము. మాటను అక్షరాలుగా మార్చడానికి బ్రౌజర్ స్పీచ్ సేవ వాడుతుంది; తనిఖీ ఈ పరికరంలోనే.",
+        "ఏదీ రికార్డ్ చేయము, దాచము. మాటను రాతగా మార్చడానికి బ్రౌజర్ స్పీచ్ సేవ వాడుతుంది; తనిఖీ ఈ పరికరంలోనే.",
         "कुछ भी रिकॉर्ड या सेव नहीं होता। बोली को शब्दों में बदलने के लिए ब्राउज़र की स्पीच सेवा लगती है; जाँच इसी डिवाइस पर होती है।",
         "Nothing is recorded or saved. The browser's speech service turns speech into text; the check runs on this device.");
 

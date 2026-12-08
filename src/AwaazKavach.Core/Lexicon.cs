@@ -17,6 +17,9 @@ public static class Lexicon
         [
             "otp", "o t p", "one time password", "pin", "pin number", "atm pin", "upi pin", "mpin", "m pin",
             "cvv", "c v v", "password", "passcode", "verification code", "otp code", "card number", "card details",
+            // Callers avoid the word OTP ("tell me the six digits"); found in the Gemini review of Call Guard
+            "digits", "six digit", "6 digit", "four digit", "4 digit", "the code", "code number", "chhe ankon", "aaru ankelu",
+            "అంకెలు", "కోడ్", "अंकों", "अंक वाला", "कोड", // not bare "अंक": it would match "अंकल" (uncle)
             "ఓటీపీ", "ఓటిపి", "ఓ టి పి", "ఓటీపి", "పిన్", "పాస్వర్డ్", "సీవీవీ", "కార్డు నంబర్", "కార్డ్ నంబర్",
             "ओटीपी", "ओ टी पी", "पिन", "पासवर्ड", "सीवीवी", "कार्ड नंबर",
         ],
@@ -66,6 +69,7 @@ public static class Lexicon
         ["POLICE"] =
         [
             "police", "officer", "cbi", "crime branch", "cyber cell", "court", "case", "fir", "trai", "customs officer",
+            "crime", "criminal", "నేరం", "నేరంతో", "నేరస్థ", "अपराध", "अपराधी",
             "పోలీస్", "పోలీసు", "పోలీసులు", "ఆఫీసర్", "కేసు", "కోర్టు", "సీబీఐ",
             "पुलिस", "अफसर", "ऑफिसर", "अधिकारी", "केस", "कोर्ट", "सीबीआई",
         ],
