@@ -1,0 +1,19 @@
+{
+  "name": "Awaaz Kavach · Scam Guard",
+  "short_name": "Awaaz Kavach",
+  "description": "A voice-first scam shield for India's elders. Speak what happened in Telugu, Hindi or English and hear what to do.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7fc",
+  "theme_color": "#0b3d91",
+  "lang": "te",
+  "categories": ["utilities", "security"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

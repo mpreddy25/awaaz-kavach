@@ -348,8 +348,56 @@
   function focus(id) { const el = document.getElementById(id); if (el) el.focus(); }
   function setLang(code) { document.documentElement.lang = code; }
 
+  // ---------- installable app (PWA) and connectivity ----------
+
+  let installEvent = null;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; });
+  window.addEventListener("appinstalled", () => { installEvent = null; });
+
+  function installState() {
+    const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    return standalone ? "installed" : installEvent ? "prompt" : "manual";
+  }
+
+  async function install() {
+    if (!installEvent) return installState();
+    const e = installEvent;
+    installEvent = null;
+    try { e.prompt(); const choice = await e.userChoice; return choice && choice.outcome === "accepted" ? "installed" : "manual"; }
+    catch { return "manual"; }
+  }
+
+  // Calls dotnet.OnConnectivity(online) now and whenever it changes. Returns an id for unwatch.
+  const watchers = new Map();
+  let watchId = 0;
+  function watchOnline(dotnet) {
+    const id = ++watchId;
+    const send = () => { try { dotnet.invokeMethodAsync("OnConnectivity", navigator.onLine !== false); } catch { } };
+    window.addEventListener("online", send);
+    window.addEventListener("offline", send);
+    watchers.set(id, send);
+    send();
+    return id;
+  }
+  function unwatchOnline(id) {
+    const send = watchers.get(id);
+    if (!send) return;
+    window.removeEventListener("online", send);
+    window.removeEventListener("offline", send);
+    watchers.delete(id);
+  }
+
+  // The service worker caches the app shell so screens open offline. It is registered relative
+  // to the page's base href, so it also works under the GitHub Pages sub-path.
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register(new URL("service-worker.js", document.baseURI), { updateViaCache: "none" }).catch(() => { });
+    });
+  }
+
   window.awaaz = {
     supported, listen, stopListening, speak, cancelSpeech, hasVoice, getPref, setPref, copyText, print, focus, setLang,
     guardStart, guardStop, guardPause, guardResume,
+    installState, install, watchOnline, unwatchOnline,
   };
 })();
