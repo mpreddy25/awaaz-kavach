@@ -1,0 +1,130 @@
+@page "/setup"
+@inject VoiceService Voice
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>Setup · Awaaz Kavach</PageTitle>
+
+<header class="topbar">
+    <a class="brand" href="" aria-label="Awaaz Kavach, main screen">
+        <ShieldMark Size="44" />
+        <span class="brand-text"><span class="brand-name">Awaaz Kavach</span></span>
+    </a>
+</header>
+
+<main id="main" class="stage" tabindex="-1">
+    <section class="panel setup-panel" aria-labelledby="setup-title">
+        <h1 id="setup-title" class="prompt">👋 @L(AppCopy.SetupTitle)</h1>
+        <p class="guard-hint">@L(AppCopy.SetupIntro)</p>
+
+        <fieldset class="setup-step">
+            <legend>@L(AppCopy.SetupStepLanguage)</legend>
+            <div class="setup-langs" role="radiogroup" aria-label="@L(Copy.ChooseLanguage)">
+                @foreach (var lang in LangInfo.All)
+                {
+                    var selected = lang == _lang;
+                    <button type="button" role="radio" aria-checked="@(selected ? "true" : "false")"
+                            class="setup-lang @(selected ? "selected" : "")" lang="@lang.Code()"
+                            @onclick="() => SelectLanguage(lang)">
+                        @lang.NativeName()
+                    </button>
+                }
+            </div>
+        </fieldset>
+
+        <fieldset class="setup-step">
+            <legend>@L(AppCopy.SetupStepFamily)</legend>
+            <p class="setup-hint">@L(AppCopy.SetupFamilyHint)</p>
+            <div class="family-edit plain">
+                <label for="setup-phone">@L(Copy.FamilySetNumber)</label>
+                <input id="setup-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="98765 43210"
+                       aria-describedby="@(_phoneError ? "phone-error" : null)"
+                       value="@_phone" @oninput="e => { _phone = e.Value?.ToString() ?? string.Empty; _phoneError = false; }" />
+                @if (_phoneError)
+                {
+                    <p id="phone-error" class="field-error" role="alert">@L(AppCopy.NumberNotValid)</p>
+                }
+                <label for="setup-name">@L(Copy.FamilyNameLabel)</label>
+                <input id="setup-name" type="text" autocomplete="off"
+                       value="@_name" @oninput="e => _name = e.Value?.ToString() ?? string.Empty" />
+            </div>
+        </fieldset>
+
+        <fieldset class="setup-step">
+            <legend>@L(AppCopy.SetupStepInstall)</legend>
+            <p class="setup-hint">@L(AppCopy.SetupInstallHint)</p>
+            @switch (_install)
+            {
+                case "installed":
+                    <p class="banner info" role="status">✔ @L(AppCopy.Installed)</p>
+                    break;
+                case "prompt":
+                    <button type="button" class="btn secondary wide" @onclick="Install">📲 @L(AppCopy.Install)</button>
+                    break;
+                default:
+                    <p class="banner info">📲 @L(AppCopy.InstallManual)</p>
+                    break;
+            }
+        </fieldset>
+
+        <button type="button" class="btn primary wide" @onclick="Finish">✔ @L(AppCopy.SetupDone)</button>
+        <button type="button" class="link-btn" @onclick="Skip">@L(AppCopy.Skip)</button>
+    </section>
+</main>
+
+@code {
+    private const string LangPrefKey = "awaaz.lang";
+    private const string FamilyNameKey = "awaaz.familyName";
+    private const string FamilyPhoneKey = "awaaz.familyPhone";
+
+    private Lang _lang = Lang.Te;
+    private string _phone = "";
+    private string _name = "";
+    private bool _phoneError;
+    private string _install = "manual";
+
+    private string L(Tri t) => t[_lang];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _lang = LangInfo.Parse(await Voice.GetPrefAsync(LangPrefKey));
+        _phone = await Voice.GetPrefAsync(FamilyPhoneKey) ?? "";
+        _name = await Voice.GetPrefAsync(FamilyNameKey) ?? "";
+        await Voice.SetDocumentLangAsync(_lang);
+        try { _install = await JS.InvokeAsync<string>("awaaz.installState"); } catch (JSException) { }
+        StateHasChanged();
+    }
+
+    private async Task SelectLanguage(Lang lang)
+    {
+        _lang = lang;
+        await Voice.SetPrefAsync(LangPrefKey, lang.Code());
+        await Voice.SetDocumentLangAsync(lang);
+    }
+
+    private async Task Install()
+    {
+        try { _install = await JS.InvokeAsync<string>("awaaz.install"); } catch (JSException) { _install = "manual"; }
+    }
+
+    private async Task Finish()
+    {
+        if (!string.IsNullOrWhiteSpace(_phone))
+        {
+            // Same parser as the spoken family number, so "98765 43210" and "+91 9876543210" both work.
+            var phone = ReportExtractor.FindPhoneInSpeech(_phone);
+            if (phone is null) { _phoneError = true; return; }
+            await Voice.SetPrefAsync(FamilyPhoneKey, phone);
+            if (!string.IsNullOrWhiteSpace(_name)) await Voice.SetPrefAsync(FamilyNameKey, _name.Trim());
+        }
+        await Voice.SetPrefAsync(Home.SetupDoneKey, "done");
+        Nav.NavigateTo("");
+    }
+
+    private async Task Skip()
+    {
+        await Voice.SetPrefAsync(Home.SetupDoneKey, "skipped");
+        Nav.NavigateTo("");
+    }
+}

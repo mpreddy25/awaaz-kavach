@@ -37,6 +37,21 @@
 
 <main id="main" class="stage" tabindex="-1">
 
+    <OfflineBanner Lang="_lang" />
+
+    @if (_showWelcome && _step == Step.Ready)
+    {
+        @* First visit: the main screen still shows; setup is one tap away and never forced. *@
+        <section class="welcome" aria-labelledby="welcome-title">
+            <p id="welcome-title" class="welcome-title">👋 @L(AppCopy.SetupTitle)</p>
+            <p class="welcome-text">@L(AppCopy.SetupIntro)</p>
+            <div class="welcome-actions">
+                <a class="btn primary" href="setup">@L(AppCopy.StartSetup)</a>
+                <button type="button" class="btn secondary" @onclick="DismissWelcome">@L(AppCopy.Skip)</button>
+            </div>
+        </section>
+    }
+
     @if (_noVoice)
     {
         <p class="banner info" role="status">@L(Copy.NoVoice)</p>
@@ -56,21 +71,42 @@
                     <p class="banner warn" role="alert">@L(_notice)</p>
                 }
 
-                <div class="mic-wrap">
-                    <button type="button" class="mic @(_step == Step.Listening ? "on" : "")"
-                            aria-pressed="@(_step == Step.Listening ? "true" : "false")"
-                            aria-label="@(_step == Step.Listening ? L(Copy.TapToStop) : L(Copy.TapToSpeak))"
-                            disabled="@(!_ready)"
-                            @onclick="OnMicPressed">
-                        <span class="ring r1" aria-hidden="true"></span>
-                        <span class="ring r2" aria-hidden="true"></span>
-                        <svg viewBox="0 0 24 24" width="56" height="56" aria-hidden="true" focusable="false">
-                            <rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor" />
-                            <path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" />
-                        </svg>
-                    </button>
-                    <p class="mic-label">@(_step == Step.Listening ? L(Copy.TapToStop) : L(Copy.TapToSpeak))</p>
-                </div>
+                @if (_step == Step.Ready)
+                {
+                    @* Home: two big choices and the helpline. One obvious action each. *@
+                    <div class="home-actions">
+                        <button type="button" class="home-tile check" disabled="@(!_ready)" @onclick="OnMicPressed">
+                            <span class="tile-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="48" height="48" focusable="false">
+                                    <rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor" />
+                                    <path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" />
+                                </svg>
+                            </span>
+                            <span class="tile-title">@L(AppCopy.CheckWhatHappened)</span>
+                            <span class="tile-hint">@L(AppCopy.CheckHint)</span>
+                        </button>
+                        <a class="home-tile guard" href="guard">
+                            <span class="tile-icon" aria-hidden="true">📞</span>
+                            <span class="tile-title">@L(GuardCopy.Entry)</span>
+                            <span class="tile-hint">@L(GuardCopy.EntryHint)</span>
+                        </a>
+                    </div>
+                    <a class="btn danger wide call-1930" href="tel:1930">📞 @L(Copy.Call1930)</a>
+                }
+                else
+                {
+                    <div class="mic-wrap">
+                        <button type="button" class="mic on" aria-pressed="true" aria-label="@L(Copy.TapToStop)" @onclick="OnMicPressed">
+                            <span class="ring r1" aria-hidden="true"></span>
+                            <span class="ring r2" aria-hidden="true"></span>
+                            <svg viewBox="0 0 24 24" width="56" height="56" aria-hidden="true" focusable="false">
+                                <rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor" />
+                                <path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" />
+                            </svg>
+                        </button>
+                        <p class="mic-label">@L(Copy.TapToStop)</p>
+                    </div>
+                }
 
                 @if (_step == Step.Listening)
                 {
@@ -102,15 +138,6 @@
 
                 @if (_step == Step.Ready)
                 {
-                    <a class="guard-entry" href="guard">
-                        <span class="guard-entry-icon" aria-hidden="true">📞</span>
-                        <span class="guard-entry-text">
-                            <span class="guard-entry-title">@L(GuardCopy.Entry)</span>
-                            <span class="guard-entry-hint">@L(GuardCopy.EntryHint)</span>
-                        </span>
-                        <span class="guard-entry-arrow" aria-hidden="true">›</span>
-                    </a>
-
                     <div class="examples">
                         <p class="examples-title">@L(Copy.TryExample)</p>
                         <div class="example-row">
@@ -121,23 +148,6 @@
                             <button type="button" class="chip quiet" @onclick="() => TryExample(Copy.SampleOwnOtp)">@L(Copy.SampleOwnOtp)</button>
                         </div>
                     </div>
-
-                    @if (History.Items.Any())
-                    {
-                        <section class="history" aria-labelledby="history-title">
-                            <h2 id="history-title">@L(Copy.History)</h2>
-                            <ul>
-                                @foreach (var h in History.Items)
-                                {
-                                    <li class="history-item @VerdictClassFor(h.Verdict)">
-                                        <VerdictIcon Verdict="h.Verdict" Size="22" />
-                                        <span class="history-verdict">@L(h.Headline)</span>
-                                        <span class="history-text">@h.Transcript</span>
-                                    </li>
-                                }
-                            </ul>
-                        </section>
-                    }
                 }
             </section>
             break;
@@ -296,11 +306,6 @@
 </main>
 
 <footer class="foot">
-    <p>🔒 @L(Copy.FooterPrivacy)
-        @if (_accuracy is not null)
-        {
-            <text> · </text><a href="accuracy">✅ @_accuracy.Passed/@_accuracy.Total test sentences correct, @_accuracy.DangerousMisses scams called safe</a>
-        }
-    </p>
+    <p>🔒 @L(Copy.FooterPrivacy) · <a href="about">ℹ️ @L(AppCopy.AboutLink)</a></p>
     <p>☎ @L(Copy.FooterPhone)</p>
 </footer>

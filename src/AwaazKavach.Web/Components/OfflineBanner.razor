@@ -1,0 +1,31 @@
+@* Shown only while the device is offline: screens still work from the cache, listening does not. *@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@if (!_online)
+{
+    <p class="banner offline" role="status">📶 @AppCopy.Offline[Lang]</p>
+}
+
+@code {
+    [Parameter] public Lang Lang { get; set; }
+    private bool _online = true;
+    private int _watchId;
+    private DotNetObjectReference<OfflineBanner>? _ref;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _ref = DotNetObjectReference.Create(this);
+        try { _watchId = await JS.InvokeAsync<int>("awaaz.watchOnline", _ref); } catch (JSException) { }
+    }
+
+    [JSInvokable]
+    public Task OnConnectivity(bool online) => InvokeAsync(() => { _online = online; StateHasChanged(); });
+
+    public async ValueTask DisposeAsync()
+    {
+        try { if (_watchId > 0) await JS.InvokeVoidAsync("awaaz.unwatchOnline", _watchId); } catch (JSException) { } catch (JSDisconnectedException) { }
+        _ref?.Dispose();
+    }
+}

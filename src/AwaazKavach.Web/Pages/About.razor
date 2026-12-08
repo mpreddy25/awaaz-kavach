@@ -1,0 +1,96 @@
+@page "/about"
+@inject VoiceService Voice
+@inject RulesEngine Engine
+@inject CheckHistory History
+
+<PageTitle>About and privacy · Awaaz Kavach</PageTitle>
+
+<header class="topbar">
+    <a class="brand" href="" aria-label="Awaaz Kavach, main screen">
+        <ShieldMark Size="44" />
+        <span class="brand-text"><span class="brand-name">Awaaz Kavach</span></span>
+    </a>
+    <div class="lang-switch" role="radiogroup" aria-label="@L(Copy.ChooseLanguage)">
+        @foreach (var lang in LangInfo.All)
+        {
+            var selected = lang == _lang;
+            <button type="button" role="radio" aria-checked="@(selected ? "true" : "false")"
+                    class="lang-btn @(selected ? "selected" : "")" lang="@lang.Code()"
+                    @onclick="() => SelectLanguage(lang)">
+                @lang.NativeName()
+            </button>
+        }
+    </div>
+</header>
+
+<main id="main" class="stage" tabindex="-1">
+    <section class="panel about-panel" aria-labelledby="about-title">
+        <p><a href="">@L(AppCopy.Back)</a></p>
+        <h1 id="about-title" class="prompt left">@L(AppCopy.AboutTitle)</h1>
+        <p>@L(AppCopy.AboutWhat)</p>
+
+        <h2>🔒 @L(AppCopy.PrivacyTitle)</h2>
+        <ul class="about-list">
+            <li>@L(AppCopy.PrivacyServer)</li>
+            <li>@L(AppCopy.PrivacySpeech)</li>
+            <li>@L(AppCopy.PrivacyDevice)</li>
+            <li>@L(AppCopy.PrivacySend)</li>
+        </ul>
+
+        <h2>✅ @L(AppCopy.AccuracyTitle)</h2>
+        @if (_report is not null)
+        {
+            <p>@string.Format(L(AppCopy.AccuracyLine), _report.Passed, _report.Total, _report.DangerousMisses)</p>
+        }
+        <p><a href="accuracy">@L(AppCopy.AccuracyOpen) →</a></p>
+
+        <h2>☎ @L(AppCopy.HelpTitle)</h2>
+        <p>@L(AppCopy.HelpLine)</p>
+        <a class="btn danger wide" href="tel:1930">📞 @L(Copy.Call1930)</a>
+
+        <h2>🕘 @L(Copy.History)</h2>
+        @if (History.Items.Any())
+        {
+            <ul class="history-list">
+                @foreach (var h in History.Items)
+                {
+                    <li class="history-item @(h.Verdict switch { Verdict.Scam => "scam", Verdict.BeCareful => "careful", _ => "safe" })">
+                        <VerdictIcon Verdict="h.Verdict" Size="22" />
+                        <span class="history-verdict">@L(h.Headline)</span>
+                        <span class="history-text">@h.Transcript</span>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="note">@L(AppCopy.NoChecksYet)</p>
+        }
+
+        <p class="about-setup"><a class="btn secondary wide" href="setup">⚙️ @L(AppCopy.ChangeSetup)</a></p>
+        <p class="note">☎ @L(Copy.FooterPhone)</p>
+    </section>
+</main>
+
+@code {
+    private Lang _lang = Lang.Te;
+    private TestReport? _report;
+
+    private string L(Tri t) => t[_lang];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _lang = LangInfo.Parse(await Voice.GetPrefAsync("awaaz.lang"));
+        await Voice.SetDocumentLangAsync(_lang);
+        _report = TestSet.Run(Engine); // judged live by the same engine the main screen uses
+        StateHasChanged();
+    }
+
+    private async Task SelectLanguage(Lang lang)
+    {
+        _lang = lang;
+        await Voice.SetPrefAsync("awaaz.lang", lang.Code());
+        await Voice.SetDocumentLangAsync(lang);
+    }
+}

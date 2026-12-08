@@ -47,7 +47,8 @@ public partial class Home : IAsyncDisposable
     private ComplaintDraft? _draft;
     private bool _copied;
 
-    private TestReport? _accuracy;
+    private bool _showWelcome;          // first visit: offer the setup screen (never forced)
+    public const string SetupDoneKey = "awaaz.setupDone";
 
     // Each user action starts a new "flow"; async chains from an older flow stop quietly.
     private int _flow;
@@ -60,7 +61,7 @@ public partial class Home : IAsyncDisposable
         _support = await Voice.GetSupportAsync();
         _lang = LangInfo.Parse(await Voice.GetPrefAsync(LangPrefKey));
         await Voice.SetDocumentLangAsync(_lang);
-        _accuracy = TestSet.Run(Engine);
+        _showWelcome = string.IsNullOrEmpty(await Voice.GetPrefAsync(SetupDoneKey));
         if (!_support.Recognition)
         {
             _notice = Copy.Unsupported;
@@ -69,6 +70,12 @@ public partial class Home : IAsyncDisposable
         }
         _ready = true;
         StateHasChanged();
+    }
+
+    private async Task DismissWelcome()
+    {
+        _showWelcome = false;
+        await Voice.SetPrefAsync(SetupDoneKey, "skipped");
     }
 
     // ---------- language ----------
