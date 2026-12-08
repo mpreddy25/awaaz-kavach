@@ -30,7 +30,7 @@ This table is the source of truth. "Done" means it works in a local build; the D
 |---|---|
 | Docker one-command start, no keys needed | Done: verified locally and by CI on every push |
 | Voice in (Telugu, Hindi, English) with confirm-before-judging and spoken yes/no | Built |
-| Rules engine (no keys, runs in the browser) plus 77-sentence test set (18 in a caller's voice for Call Guard) | Built: 77/77, 0 scams marked safe (`/accuracy` in the app) |
+| Rules engine (no keys, runs in the browser) plus 83-sentence test set (18 in a caller's voice for Call Guard, 6 from the Gemini review) | Built: 83/83, 0 scams marked safe (`/accuracy` in the app) |
 | Spoken and on-screen verdict cards with highlighted reasons | Built |
 | Failure handling: silence retries, "No" retries, choice buttons, mic denied, unsupported browser, missing voice, typed input | Built |
 | Voice fraud-report draft (date, channel, number, amount, description) | Built |

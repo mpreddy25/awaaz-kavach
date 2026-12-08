@@ -14,9 +14,11 @@ Updated by Claude at every milestone. The owner reads this to follow along. Newe
 | M5 Polish and proof, live link | Not started | |
 | M6 Media: demo and deck | Not started | |
 | M7 Buffer and submit | Not started | |
-| F1 Finale: Call Guard | Built (local, not pushed) | Sample call verified in browser; 77/77 tests, 0 scams safe; live speaker-phone pickup to be tested Fri 11 Dec |
+| F1 Finale: Call Guard | Built (local, not pushed) | Sample call verified in browser; Gemini-reviewed (round 5); 83/83 tests, 0 scams safe; live speaker-phone pickup to be tested Fri 11 Dec |
 
 ## Log
+
+- 2026-12-08: Gemini (real, CLI 0.72.1) reviewed Call Guard and answered the jury/product questions (`docs/GEMINI-REVIEW.md` round 5). Fixed: takeover race, wake lock now held through the warning, stale stop reason, slower restart, two missed scam phrasings ("six digits", crime + video call), four Telugu/Hindi lines. Test set 77 -> 83, 83/83, 0 scams called safe. Docker rebuilt with no .env; English sample call still reaches the takeover. Still not pushed.
 
 - 2026-12-07 (finale build, day 0): Call Guard built on main, local commits only (not pushed). Gemini CLI is not installed on this laptop, so the finale-plan review was a labelled self-critique (`docs/GEMINI-REVIEW.md`, round 4); it kept Call Guard as the headline and added a "caller speaks" language switch, caller-side request phrasing, a sample call with no microphone and a screen wake lock. Built: "Listen to my call" entry on the main screen, `/guard` screen, continuous recognition with auto-restart (stops after 5 restarts in 15 s), no listening while the app speaks, rolling 30 s window (`CallWindow`) judged on interim and final words, full-screen red takeover with highlighted words, spoken "Hang up" warning, Call 1930 and WhatsApp family alert. Test set 59 -> 77 sentences (18 caller-voice), 77/77, 0 scams called safe; Call Guard self-checks pass, including that each sample call fires on the OTP request when streamed word by word. Verified in the browser: entry card (desktop and phone width), English and Telugu sample calls reach the red takeover, "Done" returns home, mic-blocked path shows the friendly message, main flow OTP example -> Yes -> SCAM still works. **Not verified: live microphone pickup of a phone on speaker** (the test browser blocks the mic); that is the Fri 11 Dec two-phone test. Laptop check: Docker Desktop installed (started it), no .NET SDK, Node.js or Gemini CLI; builds and tests ran inside the .NET SDK container.
 

@@ -112,3 +112,45 @@ Brief: score the deck text as the Round 3 shortlisting reviewer would, against t
 | Name a concrete first buyer in the pitch | **Accept; owner to decide** | Content for the owner; no partner may be claimed. |
 | Time-to-warning number on screen | **Partly accept** | The screen shows how long it had been listening when it warned. True word-to-warning latency needs a stopwatch on Friday. |
 | Shrink the report segment of the demo | **Accept; pitch change** | Proposed in DECISIONS; owner to approve. |
+
+## Round 5: Gemini review of Call Guard, and the finale product questions (8 Dec 2026)
+
+Real Gemini this time: Gemini CLI 0.72.1, run by Claude from the repo root in read-only plan mode (`--approval-mode plan`, folder trust skipped for the run only). The brief asked it to read the 4 unpushed Call Guard commits; the diff file sat in a git-ignored folder that Gemini refused to read, so it reviewed the changed source files directly (`voice.js`, `CallGuard.razor(.cs)`, `CallWindow.cs`, `GuardCopy.cs`, `Lexicon.cs`, `RulesEngine.cs`, `README.md`).
+
+### Brief 1 (code)
+
+> You are a hard-nosed senior engineer and hackathon judge. Review the Call Guard feature [...]. 1. Bugs, stuck states and race conditions in the Call Guard listening loop: auto-restart (onend), the restart-loop cap, the app hearing itself while speaking, the screen wake lock, mic denied, the takeover while JS callbacks are still arriving, the sample-call loop. 2. Scam-call utterances in Telugu, Hindi, English and Roman script that Call Guard would miss or false-alarm on, with exact sentences. 3. Telugu or Hindi lines in GuardCopy.cs that sound unnatural, with better versions. 4. Anything claimed in README.md that the build does not do. Do not suggest adding an LLM to the verdict.
+
+### Code findings and decisions
+
+| Gemini finding | Decision | What changed |
+|---|---|---|
+| Takeover race: `Evaluate` awaits `StopMic()` before setting the Warning state, so a second callback can pass the check and trigger a second takeover | **Accept** | State is set before any await; later callbacks see Warning and stop. |
+| Wake lock is released the moment the takeover starts, so the screen may dim while the elder reads "Hang up" | **Accept** | `guardStop(keepAwake)`: the takeover keeps the screen on until Done, Listen again or leaving the page. |
+| `lastError` can carry over from an older recognition session and give the wrong stop reason | **Accept** | Cleared at the start of each session. |
+| 300 ms restart delay is often too short for Chrome to release the microphone | **Accept** | 600 ms restart, 700 ms retry. Real effect only measurable on Friday. |
+| Miss: "Sir, please tell me the six digits you received on your mobile" (no "OTP" said) | **Accept** | CRED learns "digits", "six digit", "the code", "కోడ్", "అంకెలు", "कोड", "अंकों". Test g5-01, g5-06. Bare "अंक" deliberately not added: it would match "अंकल" (uncle); test g5-05 guards that. |
+| Miss: "మీ ఆధార్ నంబర్ నేరంతో ముడిపడి ఉంది. వీడియో కాల్ లో ఉండండి." | **Accept** | POLICE learns "crime", "నేరం", "अपराध", so crime + video call is POLICE_VIDEO. Test g5-02. |
+| False alarm: "बेटा, मैं अस्पताल जा रही हूँ, एक्सीडेंट हुआ है, तुरंत पैसे भेजो" reaches SCAM | **Reject** | Deliberate. An urgent money request tied to an accident is the classic relative-in-trouble script; the advice (hang up, call the relative back on their known number) is right even when the call is real. Test g5-04 pins it as SCAM. |
+| False alarm: "I will send the money now." reaches SCAM | **Reject (checked, wrong)** | URGENT has "right now", not bare "now"; the runner gives BE_CAREFUL. Test g5-03 pins it. |
+| Telugu "మోసం మాటలు" sounds childish | **Accept** | "మోసపూరిత మాటలు". Native-speaker check still wanted. |
+| Telugu "మళ్ళీ మళ్ళీ ఆగిపోతోంది" is clumsy | **Accept** | "మాటిమాటికీ ఆగిపోతోంది". |
+| Hindi "स्पीकर पर डालिए" | **Accept, own wording** | "फ़ोन का स्पीकर ऑन कीजिए" (Gemini's suggestion had stray Telugu letters in it). |
+| Telugu "అక్షరాలుగా" (into letters) | **Accept** | "రాతగా" (into writing). |
+| README: "speaker-phone pickup not yet tested (Fri 11 Dec)" is a future claim | **Reject** | It says the opposite: not tested yet, test planned. |
+| README: recordings missing | **Reject** | README already says "recordings not added yet". |
+| README: Docker cannot prove mic behaviour | **Reject as a README fault** | True, and the README row already says live pickup is untested. |
+
+Result: 83/83 test sentences (6 added from this review), 0 scams called safe, all Call Guard self-checks pass; Docker build with no .env starts; sample call still reaches the takeover in the browser.
+
+### Brief 2 (product, jury)
+
+> Finale jury: [the eight jurors]. Read CLAUDE.md, docs/FINALE-PLAN.md, docs/DECK.md and README.md. (a) Web app/PWA now versus a native Android app now, for a 13 Dec demo by one developer in 4 days; (b) the 4 to 6 screens the finished product should have, and what to cut; (c) the 5 hardest questions this jury will ask, with the best honest answer; (d) how it is clearly different from Truecaller, Google's scam detection in Phone by Google, and bank/UPI fraud alerts, fairly; (e) a credible 12-month roadmap and first paying customer, no invented partnerships or numbers.
+
+### Gemini's answer, summarised, with Claude's view
+
+- **(a) Platform:** PWA now; native Android in about 6 months. *Agree on PWA now.* **Disagree** with Gemini's reason for native later ("true background call screening, listening without speaker mode"): Android does not let ordinary third-party apps hear call audio (call-recording access was closed to them in Android 10 and the accessibility workaround is barred by Play policy). A native app could add an incoming-call overlay and number checks, not in-call listening. In-call protection without a second device needs the dial-in or call-merge number (telephony, a partner, per-minute cost).
+- **(b) Screens:** Home with language and mic; confirm; verdict card; Call Guard; an action hub (1930, family, report); an accuracy "proof" page. Cut history, settings and "about". *Mostly agree;* keep history (built, costs nothing) and add a first-run setup (language and family number) from the finale plan.
+- **(c) Hardest questions:** Pratik Poddar: what stops Google or Truecaller adding this? Chandra Ranganathan: cost of a false alarm that makes an elder ignore a real bank or police call. Suhas Motwani: why open an app instead of calling their child? Amar Srivastava: noise and the silence timeout in a loud home. Gajendra Jangid: who pays, since elders will not? Gemini's answers: Indic mixed-language scam patterns as the moat; SCAM only on hard patterns plus family alert; elders do not want to bother children; retries and choice buttons; banks or insurers license it for senior customers. *Agree on the questions.* The moat answer is weak as written; the honest one is that Google could build it, and the defensible parts are distribution through families and banks, Indic scam-script data from real elders, and the no-smartphone dial-in path.
+- **(d) Differences:** Truecaller judges the number, Awaaz Kavach judges what is being asked; Phone by Google screening is strongest on Pixels and in English; bank and UPI alerts come after a payment starts, Awaaz Kavach acts during the conversation. *Agree in substance;* soften "Truecaller misses WhatsApp scams" to "a number's reputation cannot judge a new number's request", and check Google's current India coverage before saying it in the pitch.
+- **(e) Roadmap:** 0 to 3 months a 100-family pilot in Hyderabad and human-voice prompts; 3 to 6 months native Android; 6 to 12 months Bhashini for more languages. First customer: a mid-sized private bank's senior-citizen savings segment, B2B licence at Rs 50 to 100 per active senior per year. *Plausible as a target,* but the price and Gemini's "20% fewer fraud claims" are assumptions, must be labelled so, and no bank may be named as a partner.

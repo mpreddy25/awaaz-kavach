@@ -36,6 +36,9 @@ Record each decision with the reason and who made it. Newest at the bottom.
 | 2026-12-07 | Add an in-app "Play a sample scam call" that streams a scripted call through the same detector | The demo must work with no microphone, no internet and a noisy hall (CLAUDE.md "Try an example" rule) | Claude. Proposed |
 | 2026-12-07 | Demo: shorten the report-by-voice segment to about 15 s; owner records a 20 s scam call on a second phone to play from speaker | Three minutes holds five segments only if one shrinks; a recording is steadier than a judge reading a script | Claude. Proposed; owner to approve |
 
+| 2026-12-08 | Gemini round 5: accept 10 of 15 code findings (takeover race, wake lock kept during the warning, stale error, slower restart, "six digits" and crime + video misses, 4 copy fixes); reject 5 with evidence | Details in `docs/GEMINI-REVIEW.md` round 5. 83/83 tests, 0 scams called safe | Claude, from Gemini review |
+| 2026-12-08 | Finale platform: PWA now; no native app before 13 Dec. A native app later adds an incoming-call overlay and number checks, not in-call listening (Android blocks call audio for ordinary apps) | Gemini and Claude agree on PWA now; Claude rejects Gemini's claim that native would allow background call listening | Claude. Proposed; owner to mark Final |
+
 ## Still open
 
 1. Owner: mark the proposed decisions above Final (or push back).
