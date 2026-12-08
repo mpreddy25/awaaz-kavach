@@ -15,8 +15,11 @@ Updated by Claude at every milestone. The owner reads this to follow along. Newe
 | M6 Media: demo and deck | Not started | |
 | M7 Buffer and submit | Not started | |
 | F1 Finale: Call Guard | Built (local, not pushed) | Sample call verified in browser; Gemini-reviewed (round 5); 83/83 tests, 0 scams safe; live speaker-phone pickup to be tested Fri 11 Dec |
+| F2 Finale: setup, simpler Home, PWA, About | Built (local, not pushed) | Examples, confirm and typed fallback pass; offline app shell verified in headless Chrome; phone install and Pages sub-path not yet checked |
 
 ## Log
+
+- 2026-12-08 (later): Finale screens built, local commits only. First-run setup at `/setup` (language, family number with validation, add-to-home-screen button or manual hint; offered on first visit by a card on Home, skippable, changeable from About). Home now shows two big buttons ("Check what happened", "Listen to my call") and Call 1930; history moved to the new About and privacy page, which also carries the live accuracy numbers, the 1930 helpline and a link to `/accuracy`. PWA: web manifest, PNG icons drawn from the shield mark, service worker that caches the app shell (paths resolved from the worker's scope so the Pages sub-path works; index.html skips the integrity check because Pages rewrites its base href), offline notice on Home and Call Guard. Results: 83/83, 0 scams called safe; Docker with no .env; OTP, parcel and prize examples give SCAM after Yes; typed "OTP for my own login, nobody called" gives BE CAREFUL; headless Chrome shows the worker active with 52 files cached and `/guard` opening offline with the notice. The in-app test browser refuses service workers, so the offline check used the laptop's Chrome in headless mode. Not verified: installing on a real phone, and the worker under the GitHub Pages sub-path (needs a push).
 
 - 2026-12-08: Gemini (real, CLI 0.72.1) reviewed Call Guard and answered the jury/product questions (`docs/GEMINI-REVIEW.md` round 5). Fixed: takeover race, wake lock now held through the warning, stale stop reason, slower restart, two missed scam phrasings ("six digits", crime + video call), four Telugu/Hindi lines. Test set 77 -> 83, 83/83, 0 scams called safe. Docker rebuilt with no .env; English sample call still reaches the takeover. Still not pushed.
 
@@ -32,6 +35,7 @@ Updated by Claude at every milestone. The owner reads this to follow along. Newe
 
 Record each run: date, machine, result, anything that failed.
 
+- 2026-12-08, build laptop (Docker, no .env): `docker compose up --build -d` OK, `/healthz` ok; main screen loads; OTP, parcel and prize examples -> Yes -> SCAM; typed fallback -> BE CAREFUL; `/setup`, `/about`, `/guard` load; 83/83, 0 scams called safe. Not covered: live microphone. **PASS.**
 - 2026-12-07, build laptop (Windows 11, Docker 29.9.3, no .env, no local .NET SDK): `docker compose up --build -d` OK, `/healthz` ok, main screen and `/guard` deep link load. Telugu OTP example -> Yes -> SCAM. Call Guard sample call (English, Telugu) -> red takeover. Accuracy runner in the .NET SDK container: 77/77, 0 scams called safe, all self-checks pass. Not covered: live microphone. **PASS.**
 - 2026-11-28, build laptop (Windows 11, Docker 29.9.3, no .env): `docker compose up --build -d` OK, container healthy, http://localhost:8080 shows the main screen. Examples: OTP call SCAM, parcel fee SCAM, prize SCAM, digital arrest SCAM. Confirm step (Yes) works. Typed fallback ("OTP for my own login, nobody called") gives BE CAREFUL. /accuracy deep link loads: 54/54, 0 scams called safe. Not covered: live microphone (blocked in the test browser). **PASS.**
 - 2026-11-27, GitHub Actions (ubuntu-latest): accuracy runner, `docker compose build`, no-.env start and main-screen check. **PASS.**

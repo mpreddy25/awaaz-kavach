@@ -45,6 +45,8 @@ Record each decision with the reason and who made it. Newest at the bottom.
 | 2026-12-08 | The pitch says up front that Call Guard needs a second device today, and that the dial-in phone line is the roadmap answer | Android does not let ordinary apps hear call audio; owning the limit beats being caught by it | Claude, from the product plan. Proposed; owner to mark Final |
 | 2026-12-08 | Business: free for families; paid by banks, insurers or telecoms; the price is an estimate and no bank is named as a partner | Nothing is signed; a judge from MoneyControl or a VC will test any number or name | Claude, from the product plan. Proposed; owner to mark Final |
 
+| 2026-12-08 | First-run setup is offered by a card on Home on the first visit, not forced as the first screen | The organiser's check is that the app opens on its main screen; a grader must not land on a form. Setup stays one tap away and can be changed later from About | Claude. Proposed |
+
 ## Still open
 
 1. Owner: mark the proposed decisions above Final (or push back).
