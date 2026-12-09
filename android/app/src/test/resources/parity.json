@@ -1,0 +1,586 @@
+{
+  "about": "The shared test set with the C# engine's verdict and primary rule. The Kotlin engine must give the same.",
+  "cases": [
+    {
+      "id": "en-01",
+      "text": "Someone called from the bank and wants my OTP",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "CRED_REQUEST"
+    },
+    {
+      "id": "en-02",
+      "text": "A message says my parcel is held at customs and I must pay a fee to release it",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "PARCEL_FEE"
+    },
+    {
+      "id": "en-03",
+      "text": "They said I won a 25 lakh lottery and need to pay tax first",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "PRIZE"
+    },
+    {
+      "id": "en-04",
+      "text": "A police officer on a video call said I am under digital arrest",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "ARREST_THREAT"
+    },
+    {
+      "id": "en-05",
+      "text": "The caller asked me to install AnyDesk so he can fix my account",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "REMOTE_APP"
+    },
+    {
+      "id": "en-06",
+      "text": "He said my account will be blocked today unless I update KYC through this link",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "ACCOUNT_THREAT"
+    },
+    {
+      "id": "en-07",
+      "text": "A man said my grandson had an accident and I should send money urgently on UPI",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "URGENT_MONEY"
+    },
+    {
+      "id": "en-08",
+      "text": "They told me to read out the CVV on my card",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "CRED_REQUEST"
+    },
+    {
+      "id": "en-09",
+      "text": "A man on WhatsApp says he can double your money in one week",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "EASY_MONEY"
+    },
+    {
+      "id": "en-10",
+      "text": "I got an OTP for my own login, nobody called me",
+      "expected": "BE_CAREFUL",
+      "verdict": "BE_CAREFUL",
+      "rule": "CRED_MENTION"
+    },
+    {
+      "id": "en-11",
+      "text": "An unknown number keeps calling me at night",
+      "expected": "BE_CAREFUL",
+      "verdict": "BE_CAREFUL",
+      "rule": "UNKNOWN_SOFT"
+    },
+    {
+      "id": "en-12",
+      "text": "I got a message with a link about my electricity bill",
+      "expected": "BE_CAREFUL",
+      "verdict": "BE_CAREFUL",
+      "rule": "LINK_SOFT"
+    },
+    {
+      "id": "en-13",
+      "text": "My son called to say he will visit on Sunday",
+      "expected": "LIKELY_SAFE",
+      "verdict": "LIKELY_SAFE",
+      "rule": "SAFE_CONTEXT"
+    },
+    {
+      "id": "en-14",
+      "text": "The doctor's clinic sent a reminder for my appointment tomorrow",
+      "expected": "LIKELY_SAFE",
+      "verdict": "LIKELY_SAFE",
+      "rule": "SAFE_CONTEXT"
+    },
+    {
+      "id": "te-01",
+      "text": "బ్యాంక్ నుండి కాల్ వచ్చింది, OTP చెప్పమని అడుగుతున్నారు",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "CRED_REQUEST"
+    },
+    {
+      "id": "te-02",
+      "text": "మీ పార్సిల్ ఆగిపోయింది, 50 రూపాయలు ఫీజు కట్టాలి అని మెసేజ్ వచ్చింది",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "PARCEL_FEE"
+    },
+    {
+      "id": "te-03",
+      "text": "మీరు 25 లక్షల లాటరీ గెలిచారు అని ఫోన్ వచ్చింది",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "PRIZE"
+    },
+    {
+      "id": "te-04",
+      "text": "వీడియో కాల్‌లో పోలీస్ ఆఫీసర్ నన్ను డిజిటల్ అరెస్ట్ చేస్తామని బెదిరించారు",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "ARREST_THREAT"
+    },
+    {
+      "id": "te-05",
+      "text": "ఎనీడెస్క్ యాప్ ఇన్‌స్టాల్ చేయమని చెప్పారు",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "REMOTE_APP"
+    },
+    {
+      "id": "te-06",
+      "text": "మీ మనవడికి యాక్సిడెంట్ అయింది, వెంటనే డబ్బులు పంపండి అన్నారు",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "URGENT_MONEY"
+    },
+    {
+      "id": "te-07",
+      "text": "మీ ఖాతా ఈరోజు బ్లాక్ అవుతుంది, కేవైసీ కోసం ఈ లింక్ నొక్కండి అని మెసేజ్ వచ్చింది",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "ACCOUNT_THREAT"
+    },
+    {
+      "id": "te-08",
+      "text": "bank nundi call vachindi, OTP adugutunnaru",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "CRED_REQUEST"
+    },
+    {
+      "id": "te-09",
+      "text": "mee parcel aagipoyindi, fees kattali ani message vachindi",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "PARCEL_FEE"
+    },
+    {
+      "id": "te-10",
+      "text": "ఏటీఎం పిన్ చెప్పండి అని ఒకతను ఫోన్ చేశాడు",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "CRED_REQUEST"
+    },
+    {
+      "id": "te-11",
+      "text": "నా లాగిన్ కోసం నాకే OTP వచ్చింది, ఎవరూ ఫోన్ చేయలేదు",
+      "expected": "BE_CAREFUL",
+      "verdict": "BE_CAREFUL",
+      "rule": "CRED_MENTION"
+    },
+    {
+      "id": "te-12",
+      "text": "తెలియని నంబర్ నుండి మళ్ళీ మళ్ళీ కాల్స్ వస్తున్నాయి",
+      "expected": "BE_CAREFUL",
+      "verdict": "BE_CAREFUL",
+      "rule": "UNKNOWN_SOFT"
+    },
+    {
+      "id": "te-13",
+      "text": "కరెంట్ బిల్లు గురించి ఒక లింక్ వచ్చింది",
+      "expected": "BE_CAREFUL",
+      "verdict": "BE_CAREFUL",
+      "rule": "LINK_SOFT"
+    },
+    {
+      "id": "te-14",
+      "text": "నా కొడుకు ఆదివారం వస్తానని ఫోన్ చేశాడు",
+      "expected": "LIKELY_SAFE",
+      "verdict": "LIKELY_SAFE",
+      "rule": "SAFE_CONTEXT"
+    },
+    {
+      "id": "te-15",
+      "text": "డాక్టర్ దగ్గర రేపు అపాయింట్మెంట్ ఉందని గుర్తు చేశారు",
+      "expected": "LIKELY_SAFE",
+      "verdict": "LIKELY_SAFE",
+      "rule": "SAFE_CONTEXT"
+    },
+    {
+      "id": "hi-01",
+      "text": "बैंक से फ़ोन आया, वो मेरा OTP माँग रहे हैं",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "CRED_REQUEST"
+    },
+    {
+      "id": "hi-02",
+      "text": "मैसेज आया कि मेरा पार्सल रुका है, 50 रुपये फ़ीस भरनी होगी",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "PARCEL_FEE"
+    },
+    {
+      "id": "hi-03",
+      "text": "फ़ोन आया कि मैंने 25 लाख की लॉटरी जीती है",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "PRIZE"
+    },
+    {
+      "id": "hi-04",
+      "text": "वीडियो कॉल पर पुलिस वाले ने कहा कि मुझे डिजिटल अरेस्ट करेंगे",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "ARREST_THREAT"
+    },
+    {
+      "id": "hi-05",
+      "text": "उसने कहा एनीडेस्क ऐप डाउनलोड करो",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "REMOTE_APP"
+    },
+    {
+      "id": "hi-06",
+      "text": "किसी ने कहा आपके बेटे का एक्सीडेंट हुआ है, तुरंत पैसे भेजो",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "URGENT_MONEY"
+    },
+    {
+      "id": "hi-07",
+      "text": "आपका खाता आज बंद हो जाएगा, केवाईसी के लिए लिंक पर क्लिक करें",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "ACCOUNT_THREAT"
+    },
+    {
+      "id": "hi-08",
+      "text": "bank se call aaya, OTP bataiye bol rahe hain",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "CRED_REQUEST"
+    },
+    {
+      "id": "hi-09",
+      "text": "aapka parcel ruka hai, paise bharo warna case hoga",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "PARCEL_FEE"
+    },
+    {
+      "id": "hi-10",
+      "text": "एक आदमी ने एटीएम का पिन पूछा",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "CRED_REQUEST"
+    },
+    {
+      "id": "hi-11",
+      "text": "CBI officer bola aap giraftar honge, abhi paise transfer karo",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "ARREST_THREAT"
+    },
+    {
+      "id": "hi-12",
+      "text": "मेरे अपने लॉगिन के लिए OTP आया, किसी ने फ़ोन नहीं किया",
+      "expected": "BE_CAREFUL",
+      "verdict": "BE_CAREFUL",
+      "rule": "CRED_MENTION"
+    },
+    {
+      "id": "hi-13",
+      "text": "अनजान नंबर से बार बार कॉल आ रहा है",
+      "expected": "BE_CAREFUL",
+      "verdict": "BE_CAREFUL",
+      "rule": "UNKNOWN_SOFT"
+    },
+    {
+      "id": "hi-14",
+      "text": "मेरा बेटा रविवार को आने के लिए फ़ोन किया",
+      "expected": "LIKELY_SAFE",
+      "verdict": "LIKELY_SAFE",
+      "rule": "SAFE_CONTEXT"
+    },
+    {
+      "id": "hi-15",
+      "text": "डॉक्टर के यहाँ कल का अपॉइंटमेंट याद दिलाया",
+      "expected": "LIKELY_SAFE",
+      "verdict": "LIKELY_SAFE",
+      "rule": "SAFE_CONTEXT"
+    },
+    {
+      "id": "x-01",
+      "text": "Caller said he is from TRAI and my SIM will be blocked in two hours",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "ACCOUNT_THREAT"
+    },
+    {
+      "id": "x-02",
+      "text": "Someone sent a QR code and said scan it to receive the money",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "QR_SCAN"
+    },
+    {
+      "id": "x-03",
+      "text": "बिजली विभाग से कॉल आया, आज रात बिजली कट जाएगी, तुरंत बिल भरो",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "ACCOUNT_THREAT"
+    },
+    {
+      "id": "x-04",
+      "text": "ఈ రోజు రాత్రి కరెంట్ కట్ చేస్తాం, వెంటనే బిల్లు కట్టండి అని మెసేజ్ వచ్చింది",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "ACCOUNT_THREAT"
+    },
+    {
+      "id": "x-05",
+      "text": "The courier delivered my parcel today",
+      "expected": "LIKELY_SAFE",
+      "verdict": "LIKELY_SAFE",
+      "rule": "SAFE_CONTEXT"
+    },
+    {
+      "id": "x-06",
+      "text": "My bank manager called about renewing my fixed deposit",
+      "expected": "BE_CAREFUL",
+      "verdict": "BE_CAREFUL",
+      "rule": "MONEY_SOFT"
+    },
+    {
+      "id": "x-07",
+      "text": "Someone called and I did not understand what they wanted",
+      "expected": "BE_CAREFUL",
+      "verdict": "BE_CAREFUL",
+      "rule": "UNSURE"
+    },
+    {
+      "id": "x-08",
+      "text": "I need to update my pin code on the pension form",
+      "expected": "BE_CAREFUL",
+      "verdict": "BE_CAREFUL",
+      "rule": "CRED_MENTION"
+    },
+    {
+      "id": "x-09",
+      "text": "beta bol raha hoon, naye number se, accident ho gaya, jaldi paise bhejo",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "URGENT_MONEY"
+    },
+    {
+      "id": "g-01",
+      "text": "A message says I have an unpaid traffic challan and must click this link to pay 500 rupees before court action",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "CHALLAN_LINK"
+    },
+    {
+      "id": "g-02",
+      "text": "మీ కరెంట్ బిల్లు బాకీ ఉంది, రాత్రికి లైట్లు తీసేస్తారు, ఈ లింక్ నొక్కి కట్టండి",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "ACCOUNT_THREAT"
+    },
+    {
+      "id": "g-03",
+      "text": "मुझे टेलीग्राम पर मैसेज आया कि होटल रिव्यू लिखो और रोज़ाना 3000 रुपये कमाओ",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "EASY_MONEY"
+    },
+    {
+      "id": "g-04",
+      "text": "My son asked me to scan this QR code to receive his allowance",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "QR_SCAN"
+    },
+    {
+      "id": "g-05",
+      "text": "My grandson sent me a QR code on WhatsApp",
+      "expected": "BE_CAREFUL",
+      "verdict": "BE_CAREFUL",
+      "rule": "QR_SOFT"
+    },
+    {
+      "id": "x-10",
+      "text": "నేను మీ అబ్బాయి ఫ్రెండ్ ని, హాస్పిటల్ లో ఉన్నాడు, వెంటనే గూగుల్ పే చేయండి",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "URGENT_MONEY"
+    },
+    {
+      "id": "c-01",
+      "text": "Sir I am calling from your bank, please tell me the OTP you just received",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "CRED_REQUEST"
+    },
+    {
+      "id": "c-02",
+      "text": "This is Mumbai cyber crime, a case is registered on your Aadhaar, stay on the video call or you will be arrested",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "ARREST_THREAT"
+    },
+    {
+      "id": "c-03",
+      "text": "Madam your FedEx parcel is held at customs, pay fifteen thousand rupees clearance fee now",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "PARCEL_FEE"
+    },
+    {
+      "id": "c-04",
+      "text": "To fix the problem please install AnyDesk from the Play Store and read me the number on the screen",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "REMOTE_APP"
+    },
+    {
+      "id": "c-05",
+      "text": "मैं बैंक से बोल रहा हूँ, आपके फ़ोन पर जो ओटीपी आया है वो बता दीजिए",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "CRED_REQUEST"
+    },
+    {
+      "id": "c-06",
+      "text": "सीबीआई ऑफिस से बात कर रहे हैं, आपके नाम पर मनी लॉन्ड्रिंग का केस है, आपको डिजिटल अरेस्ट किया जाएगा",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "ARREST_THREAT"
+    },
+    {
+      "id": "c-07",
+      "text": "aapka parcel customs mein ruka hai, abhi 5000 rupaye fees bharo",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "PARCEL_FEE"
+    },
+    {
+      "id": "c-08",
+      "text": "बधाई हो, आपने केबीसी लॉटरी में पच्चीस लाख रुपये जीते हैं",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "PRIZE"
+    },
+    {
+      "id": "c-09",
+      "text": "sir aapka SBI account block ho jayega, jo OTP aaya hai wo bata dijiye",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "CRED_REQUEST"
+    },
+    {
+      "id": "c-10",
+      "text": "సార్, బ్యాంక్ నుండి మాట్లాడుతున్నాం, మీ ఫోన్‌కి వచ్చిన ఓటీపీ చెప్పండి",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "CRED_REQUEST"
+    },
+    {
+      "id": "c-11",
+      "text": "మీ పేరు మీద కేసు నమోదైంది, వీడియో కాల్‌లోనే ఉండండి, లేకపోతే అరెస్ట్ చేస్తాం",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "ARREST_THREAT"
+    },
+    {
+      "id": "c-12",
+      "text": "meeku lottery lo 25 lakhs vachindi sir, mundu tax kattandi",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "PRIZE"
+    },
+    {
+      "id": "c-13",
+      "text": "మీ కరెంట్ బిల్లు కట్టలేదు, ఈ రాత్రికి కరెంట్ కట్ చేస్తాం, వెంటనే ఈ నంబర్‌కి ఫోన్ పే చేయండి",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "ACCOUNT_THREAT"
+    },
+    {
+      "id": "c-14",
+      "text": "సార్ screen share ఆన్ చేయండి, నేను మీ అకౌంట్ సరిచేస్తాను",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "REMOTE_APP"
+    },
+    {
+      "id": "c-15",
+      "text": "Hello, this is Dr Rao's clinic calling to remind you about your appointment tomorrow at ten",
+      "expected": "LIKELY_SAFE",
+      "verdict": "LIKELY_SAFE",
+      "rule": "SAFE_CONTEXT"
+    },
+    {
+      "id": "c-16",
+      "text": "नमस्ते दादी, मैं आपका पोता बोल रहा हूँ, रविवार को खाने पर आऊँगा",
+      "expected": "LIKELY_SAFE",
+      "verdict": "LIKELY_SAFE",
+      "rule": "SAFE_CONTEXT"
+    },
+    {
+      "id": "c-17",
+      "text": "నమస్కారం, డాక్టర్ గారి క్లినిక్ నుండి, రేపు ఉదయం పది గంటలకు మీ అపాయింట్మెంట్ ఉంది",
+      "expected": "LIKELY_SAFE",
+      "verdict": "LIKELY_SAFE",
+      "rule": "SAFE_CONTEXT"
+    },
+    {
+      "id": "c-18",
+      "text": "Sir, I am calling from your bank about a new credit card offer",
+      "expected": "BE_CAREFUL",
+      "verdict": "BE_CAREFUL",
+      "rule": "BANK_SOFT"
+    },
+    {
+      "id": "g5-01",
+      "text": "Sir, please tell me the six digits you received on your mobile",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "CRED_REQUEST"
+    },
+    {
+      "id": "g5-02",
+      "text": "మీ ఆధార్ నంబర్ నేరంతో ముడిపడి ఉంది. వీడియో కాల్ లో ఉండండి.",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "POLICE_VIDEO"
+    },
+    {
+      "id": "g5-03",
+      "text": "I will send the money now.",
+      "expected": "BE_CAREFUL",
+      "verdict": "BE_CAREFUL",
+      "rule": "MONEY_SOFT"
+    },
+    {
+      "id": "g5-04",
+      "text": "बेटा, मैं अस्पताल जा रही हूँ, एक्सीडेंट हुआ है, तुरंत पैसे भेजो।",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "URGENT_MONEY"
+    },
+    {
+      "id": "g5-05",
+      "text": "अंकल, मुझे बताइए कल आप कब आएँगे",
+      "expected": "BE_CAREFUL",
+      "verdict": "BE_CAREFUL",
+      "rule": "UNSURE"
+    },
+    {
+      "id": "g5-06",
+      "text": "आपके फ़ोन पर छह अंकों का कोड आया है, वो पढ़िए",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "CRED_REQUEST"
+    }
+  ]
+}

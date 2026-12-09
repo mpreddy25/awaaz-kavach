@@ -136,4 +136,43 @@ if (mdIndex >= 0 && mdIndex + 1 < args.Length)
     Console.WriteLine($"Wrote {args[mdIndex + 1]}");
 }
 
+// Export the rules for the Android app, so it judges a live call with the same words and rules.
+// Usage: dotnet run --project tests/AwaazKavach.Eval -- --export-android android/app/src
+var exIndex = Array.IndexOf(args, "--export-android");
+if (exIndex >= 0 && exIndex + 1 < args.Length)
+{
+    var root = args[exIndex + 1];
+    var allRules = RulesEngine.Rules.Select(r => r.Id).Append(RulesEngine.UnsureRule).ToList();
+    object TriObj(Tri t) => new { te = t.Te, hi = t.Hi, en = t.En };
+    var export = new
+    {
+        about = "Generated from src/AwaazKavach.Core by tests/AwaazKavach.Eval --export-android. Do not edit by hand.",
+        groups = Lexicon.Groups.ToDictionary(g => g.Key,
+            g => g.Value.Select(TextNormalizer.NormalizePattern).Where(p => p.Length > 0).Distinct().ToArray()),
+        rules = RulesEngine.Rules.Select(r => new { id = r.Id, strength = r.Strength.ToString().ToLowerInvariant(), slots = r.Slots }),
+        headlines = new
+        {
+            SCAM = TriObj(Copy.Headline(Verdict.Scam)),
+            BE_CAREFUL = TriObj(Copy.Headline(Verdict.BeCareful)),
+            LIKELY_SAFE = TriObj(Copy.Headline(Verdict.LikelySafe)),
+        },
+        texts = allRules.ToDictionary(id => id, id => new { reason = TriObj(Copy.Reason(id)), action = TriObj(Copy.Action(id)), why = TriObj(Copy.Why(id)) }),
+    };
+    var opts = new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    var assets = Path.Combine(root, "main", "assets");
+    Directory.CreateDirectory(assets);
+    File.WriteAllText(Path.Combine(assets, "rules.json"), System.Text.Json.JsonSerializer.Serialize(export, opts), new UTF8Encoding(false));
+
+    // The test set with the C# engine's own verdict, for the Android parity test.
+    var parity = new
+    {
+        about = "The shared test set with the C# engine's verdict and primary rule. The Kotlin engine must give the same.",
+        cases = report.Results.Select(r => new { id = r.Case.Id, text = r.Case.Text, expected = r.Case.Expected, verdict = r.Actual, rule = r.Judgement.PrimaryRule }),
+    };
+    var testRes = Path.Combine(root, "test", "resources");
+    Directory.CreateDirectory(testRes);
+    File.WriteAllText(Path.Combine(testRes, "parity.json"), System.Text.Json.JsonSerializer.Serialize(parity, opts), new UTF8Encoding(false));
+    Console.WriteLine($"Wrote rules.json and parity.json under {root}");
+}
+
 return report.DangerousMisses == 0 && checkFailures == 0 ? 0 : 1;

@@ -31,4 +31,10 @@ android {
     }
 }
 
-// No dependencies block: only the Android framework and the Kotlin standard library.
+// The app ships only the Android framework and the Kotlin standard library.
+
+dependencies {
+    // Test only, never shipped in the APK: JUnit, and org.json for the JVM (Android's copy is a stub in unit tests).
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
+}
