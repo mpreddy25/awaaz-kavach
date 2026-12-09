@@ -16,6 +16,11 @@ public partial class Home : IAsyncDisposable
     private const string LangPrefKey = "awaaz.lang";
 
     [Inject] private RulesEngine Engine { get; set; } = default!;
+
+    // Links from the Android companion: ?lang=te&from=call opens Home in that language,
+    // straight on the check (no first-run card), after a call from an unknown number.
+    [SupplyParameterFromQuery(Name = "lang")] public string? QueryLang { get; set; }
+    [SupplyParameterFromQuery(Name = "from")] public string? QueryFrom { get; set; }
     [Inject] private VoiceService Voice { get; set; } = default!;
     [Inject] private CheckHistory History { get; set; } = default!;
 
@@ -60,8 +65,13 @@ public partial class Home : IAsyncDisposable
         if (!firstRender) return;
         _support = await Voice.GetSupportAsync();
         _lang = LangInfo.Parse(await Voice.GetPrefAsync(LangPrefKey));
+        if (!string.IsNullOrWhiteSpace(QueryLang))
+        {
+            _lang = LangInfo.Parse(QueryLang);
+            await Voice.SetPrefAsync(LangPrefKey, _lang.Code());
+        }
         await Voice.SetDocumentLangAsync(_lang);
-        _showWelcome = string.IsNullOrEmpty(await Voice.GetPrefAsync(SetupDoneKey));
+        _showWelcome = QueryFrom != "call" && string.IsNullOrEmpty(await Voice.GetPrefAsync(SetupDoneKey));
         if (!_support.Recognition)
         {
             _notice = _support.InApp ? GuardCopy.OpenInChrome : Copy.Unsupported;
