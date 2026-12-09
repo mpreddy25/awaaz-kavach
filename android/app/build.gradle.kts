@@ -6,6 +6,7 @@ plugins {
 android {
     namespace = "app.awaazkavach.companion"
     compileSdk = 35
+    buildToolsVersion = "34.0.0"  // the version this Android Gradle plugin expects; preinstalled in the build image
 
     defaultConfig {
         applicationId = "app.awaazkavach.companion"

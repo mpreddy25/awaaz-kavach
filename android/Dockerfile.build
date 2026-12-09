@@ -26,7 +26,7 @@ RUN mkdir -p $ANDROID_HOME/cmdline-tools \
 RUN test "$ACCEPT_ANDROID_SDK_LICENSE" = "yes" \
       || (echo "Build with --build-arg ACCEPT_ANDROID_SDK_LICENSE=yes once you accept the Android SDK License Agreement." && exit 1) \
     && yes | sdkmanager --licenses > /dev/null \
-    && sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools" > /dev/null
+    && sdkmanager --install "platforms;android-35" "build-tools;34.0.0" "platform-tools" > /dev/null
 
 RUN wget -q https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip -O /tmp/gradle.zip \
     && unzip -q /tmp/gradle.zip -d /opt \
