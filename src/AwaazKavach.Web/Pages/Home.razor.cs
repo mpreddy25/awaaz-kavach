@@ -64,7 +64,7 @@ public partial class Home : IAsyncDisposable
         _showWelcome = string.IsNullOrEmpty(await Voice.GetPrefAsync(SetupDoneKey));
         if (!_support.Recognition)
         {
-            _notice = Copy.Unsupported;
+            _notice = _support.InApp ? GuardCopy.OpenInChrome : Copy.Unsupported;
             _showChoices = true;
             _showTyped = true;
         }

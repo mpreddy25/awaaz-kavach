@@ -317,6 +317,7 @@ tr.fail td { background: var(--scam-bg); }
 /* ---------- Call Guard ---------- */
 .guard-badge { display: inline-block; margin-right: 4px; }
 .guard-hint { text-align: center; color: var(--ink-2); font-size: 1.25rem; margin: 0 0 8px; }
+.guard-phone-hint { margin: 4px 0 12px; padding: 12px 16px; border-radius: 14px; background: var(--brand-50); color: var(--ink); font-size: 1.25rem; line-height: 1.5; }
 .caller-lang { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; margin: 8px 0 0; }
 .caller-lang-label { font-size: 1.1rem; font-weight: 700; color: var(--ink-2); }
 .chip.selected { background: var(--brand-800); color: #fff; border-color: var(--brand-800); }

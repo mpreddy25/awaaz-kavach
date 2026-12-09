@@ -14,6 +14,8 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Rules engine accuracy (fails if any scam is marked LIKELY_SAFE)
         run: dotnet run --project tests/AwaazKavach.Eval -c Release
+      - name: Browser voice layer tests (support check, Call Guard restarts)
+        run: node --test tests/js
       - name: Docker build
         run: docker compose build
       - name: Docker start and main screen check (no .env)

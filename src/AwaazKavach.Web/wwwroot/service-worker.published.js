@@ -54,5 +54,22 @@ async function onFetch(request) {
         } catch { }
         return (await cache.match(key)) || fetch(request);
     }
+    if (isOwnScript(url)) {
+        // js/voice.js and css/app.css keep the same name in every build. Cache-first would hand a
+        // new build the old file from the previous worker's cache (a new Call Guard page then found
+        // no awaaz.guardStart and said "this browser cannot listen"). Network first, no HTTP cache;
+        // the cached copy only when offline.
+        try {
+            const res = await fetch(request, { cache: "no-cache" });
+            if (res.ok) { cache.put(key, res.clone()); return res; }
+        } catch { }
+        return (await cache.match(key)) || fetch(request);
+    }
     return (await cache.match(key)) || fetch(request);
+}
+
+// Our own unfingerprinted files. Everything under _framework/ has a content hash in its name.
+function isOwnScript(url) {
+    const path = url.pathname.slice(scope.pathname.length);
+    return /^(js|css)\/[^/]+\.(js|css)$/.test(path);
 }

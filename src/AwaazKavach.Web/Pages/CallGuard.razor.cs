@@ -30,6 +30,8 @@ public partial class CallGuard : IAsyncDisposable
     private bool _ready;
     private bool _sample;                // a scripted call, no microphone
     private Tri? _notice;
+    private bool _needsReload;           // the page is newer than the cached voice.js
+    private VoiceSupport _support = new(true, true, true, false);
 
     private CallWindow _window = default!;
     private Judgement? _latest;          // the window's current judgement while listening
@@ -53,8 +55,8 @@ public partial class CallGuard : IAsyncDisposable
         _callerLang = _lang;
         _familyPhone = await Voice.GetPrefAsync(FamilyPhoneKey) ?? "";
         await Voice.SetDocumentLangAsync(_lang);
-        var support = await Voice.GetSupportAsync();
-        if (!support.Recognition) _notice = GuardCopy.NoBrowserSupport;
+        _support = await Voice.GetSupportAsync();
+        if (!_support.Recognition) _notice = _support.InApp ? GuardCopy.OpenInChrome : GuardCopy.NoBrowserSupport;
         _ready = true;
         StateHasChanged();
     }
@@ -99,8 +101,25 @@ public partial class CallGuard : IAsyncDisposable
         _startedAt = DateTime.Now;
         StateHasChanged();
         try { await JS.InvokeVoidAsync("awaaz.guardStart", _ref, _callerLang.SpeechTag()); }
-        catch (JSException) { await OnGuardStopped("unsupported"); }
+        catch (JSException)
+        {
+            // The browser can listen (checked on load), so a missing awaaz.guardStart means an old,
+            // cached voice.js under a newer page. Say so and offer a reload, never "use Chrome".
+            if (_support.Recognition) await ShowReload();
+            else await OnGuardStopped("unsupported");
+        }
     }
+
+    private async Task ShowReload()
+    {
+        _state = GuardState.Idle;
+        _needsReload = true;
+        _notice = GuardCopy.Updated;
+        StateHasChanged();
+        await Voice.SpeakAsync(_lang, L(_notice));
+    }
+
+    private void ReloadPage() => Nav.NavigateTo(Nav.Uri, forceLoad: true);
 
     private async Task PlaySample()
     {
@@ -187,7 +206,7 @@ public partial class CallGuard : IAsyncDisposable
         _notice = reason switch
         {
             "denied" or "nomic" => GuardCopy.MicProblem,
-            "unsupported" => GuardCopy.NoBrowserSupport,
+            "unsupported" => _support.InApp ? GuardCopy.OpenInChrome : GuardCopy.NoBrowserSupport,
             "network" or "language" => GuardCopy.NoService,
             _ => GuardCopy.RestartLoop,
         };
@@ -248,6 +267,7 @@ public partial class CallGuard : IAsyncDisposable
         _latest = null;
         _warning = null;
         _notice = null;
+        _needsReload = false;
     }
 
     private async Task StopMic(bool keepAwake = false)

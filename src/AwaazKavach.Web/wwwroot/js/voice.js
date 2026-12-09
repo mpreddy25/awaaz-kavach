@@ -13,9 +13,15 @@
 
   const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 
+  // mobile: a phone or tablet, where the call itself is on this device.
+  // inApp: an in-app browser (Android WebView, Facebook, Instagram...). These usually have no
+  // speech recognition even on Android, so the elder is told to open the page in Chrome.
   function supported() {
+    const ua = navigator.userAgent || "";
     return {
       recognition: !!SR,
+      mobile: /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua)),
+      inApp: /; wv\)|FBAN|FBAV|Instagram|Line\//.test(ua),
       synthesis: "speechSynthesis" in window,
       secure: window.isSecureContext === true,
       reducedMotion: window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -135,10 +141,12 @@
 
   // ---------- Call Guard: continuous listening to a call on speaker ----------
   // Chrome ends a continuous session after silence, about a minute of audio, or a network
-  // blip. While the guard is on we restart it, but never in a tight loop: more than
-  // MAX_RESTARTS restarts inside RESTART_WINDOW_MS stops the guard and reports "loop".
+  // blip; Chrome on Android often ignores continuous=true and ends after every phrase.
+  // While the guard is on we reopen it. Only a session that ended within QUICK_END_MS with
+  // no result counts as a failure; more than MAX_RESTARTS of those inside RESTART_WINDOW_MS
+  // stop the guard and report "loop" (or "network"). Normal phrase-by-phrase endings never do.
   // While the app itself speaks, the guard is paused so it never judges its own voice.
-  const MAX_RESTARTS = 5, RESTART_WINDOW_MS = 15000;
+  const MAX_RESTARTS = 5, RESTART_WINDOW_MS = 15000, QUICK_END_MS = 1000;
   const guard = { on: false, paused: false, dotnet: null, lang: "", rec: null, gen: 0, restarts: [], wake: null };
 
   async function wakeLock(on) {
@@ -165,10 +173,13 @@
       r.maxAlternatives = 1;
     } catch { guardHalt("unsupported"); return; }
     guard.rec = r;
-    let sent = 0; // results already passed on as final
+    let sent = 0;        // results already passed on as final
+    let heard = false;   // any result in this session
+    let started = Date.now();
 
     r.onresult = (ev) => {
       if (my !== guard.gen) return;
+      heard = true;
       let interim = "";
       for (let i = sent; i < ev.results.length; i++) {
         const res = ev.results[i];
@@ -192,15 +203,19 @@
       if (!guard.on || guard.paused) return;
       const now = Date.now();
       guard.restarts = guard.restarts.filter((t) => now - t < RESTART_WINDOW_MS);
-      guard.restarts.push(now);
+      if (isQuickFailure(now - started, heard)) guard.restarts.push(now);
       if (guard.restarts.length > MAX_RESTARTS) { guardHalt(guard.lastError === "network" ? "network" : "loop"); return; }
       guardNotify("OnGuardRestart");
       setTimeout(guardOpen, 600); // Chrome needs a moment to release the microphone before start() works again
     };
 
     try { r.start(); }
-    catch { setTimeout(() => { if (my === guard.gen) { try { r.start(); } catch { guardHalt("error"); } } }, 700); }
+    catch { setTimeout(() => { if (my === guard.gen) { started = Date.now(); try { r.start(); } catch { guardHalt("error"); } } }, 700); }
   }
+
+  // A session that ended almost at once and heard nothing is a failure; anything longer, or
+  // one that heard words, is Chrome's normal end of a phrase or a silence.
+  function isQuickFailure(ms, heard) { return !heard && ms < QUICK_END_MS; }
 
   function guardClose() {
     guard.gen++;
@@ -397,7 +412,7 @@
 
   window.awaaz = {
     supported, listen, stopListening, speak, cancelSpeech, hasVoice, getPref, setPref, copyText, print, focus, setLang,
-    guardStart, guardStop, guardPause, guardResume,
+    guardStart, guardStop, guardPause, guardResume, isQuickFailure,
     installState, install, watchOnline, unwatchOnline,
   };
 })();

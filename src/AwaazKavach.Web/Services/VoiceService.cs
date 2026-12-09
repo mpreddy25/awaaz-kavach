@@ -10,7 +10,8 @@ public sealed record ListenResult(string Text, double Confidence, string Error)
     public bool IsLowConfidence => Confidence >= 0 && Confidence < 0.6;
 }
 
-public sealed record VoiceSupport(bool Recognition, bool Synthesis, bool Secure, bool ReducedMotion);
+/// <summary>Mobile: a phone or tablet. InApp: an in-app browser (Android WebView, Facebook...), which usually has no speech recognition.</summary>
+public sealed record VoiceSupport(bool Recognition, bool Synthesis, bool Secure, bool ReducedMotion, bool Mobile = false, bool InApp = false);
 
 public enum SpeakOutcome { Clip, Tts, NoVoice, Off }
 

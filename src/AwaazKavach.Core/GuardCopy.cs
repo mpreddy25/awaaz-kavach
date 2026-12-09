@@ -76,6 +76,26 @@ public static class GuardCopy
         "यह ब्राउज़र कॉल नहीं सुन सकता। Chrome या Edge इस्तेमाल कीजिए।",
         "This browser cannot listen to a call. Use Chrome or Edge.");
 
+    // REVIEW (te, hi): shown when the page runs inside another app's browser (WhatsApp, Facebook...).
+    public static readonly Tri OpenInChrome = new(
+        "ఈ పేజీ వేరే యాప్ లోపల తెరిచింది, ఇక్కడ వినలేను. ⋮ నొక్కి 'Chrome లో తెరవండి' ఎంచుకోండి.",
+        "यह पेज किसी दूसरे ऐप के अंदर खुला है, यहाँ मैं सुन नहीं सकता। ⋮ दबाकर 'Chrome में खोलें' चुनिए।",
+        "This page opened inside another app, so it cannot listen here. Tap ⋮ and choose Open in Chrome.");
+
+    // REVIEW (te, hi): the page is newer than the cached voice script; a reload fixes it.
+    public static readonly Tri Updated = new(
+        "కవచ్ ఇప్పుడే కొత్తగా అయింది. 'మళ్ళీ తెరవండి' నొక్కండి.",
+        "कवच अभी अपडेट हुआ है। 'फिर से खोलें' दबाइए।",
+        "Kavach was just updated. Tap Reload.");
+    public static readonly Tri Reload = new("మళ్ళీ తెరవండి", "फिर से खोलें", "Reload");
+
+    // REVIEW (te, hi): on a phone the call is on this same phone, so point to the second-device use
+    // and to the after-call check. The quoted name matches Home's "Check what happened" tile.
+    public static readonly Tri PhoneHint = new(
+        "కాల్ స్పీకర్‌లో ఉన్నప్పుడు దీన్ని దగ్గర్లోని వేరే ఫోన్ లేదా టాబ్లెట్‌లో వాడండి. ఈ ఫోన్‌లో అయితే, కాల్ అయిపోయాక 'ఏమి జరిగిందో చెప్పండి' నొక్కండి.",
+        "कॉल स्पीकर पर हो तो इसे पास रखे दूसरे फ़ोन या टैबलेट पर चलाइए। इसी फ़ोन पर हों तो कॉल के बाद 'क्या हुआ, बताइए' दबाइए।",
+        "Use this on another phone or tablet near the call on speaker. On this phone, after the call, tap Check what happened.");
+
     public static readonly Tri Privacy = new(
         "ఏదీ రికార్డ్ చేయము, దాచము. మాటను రాతగా మార్చడానికి బ్రౌజర్ స్పీచ్ సేవ వాడుతుంది; తనిఖీ ఈ పరికరంలోనే.",
         "कुछ भी रिकॉर्ड या सेव नहीं होता। बोली को शब्दों में बदलने के लिए ब्राउज़र की स्पीच सेवा लगती है; जाँच इसी डिवाइस पर होती है।",

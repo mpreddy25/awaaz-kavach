@@ -31,10 +31,18 @@
             <span class="guard-badge" aria-hidden="true">📞</span> @L(GuardCopy.Title)
         </h1>
         <p class="guard-hint">@L(GuardCopy.EntryHint)</p>
+        @if (_support.Mobile && _state == GuardState.Idle)
+        {
+            <p class="guard-phone-hint">📱 @L(GuardCopy.PhoneHint)</p>
+        }
 
         @if (_notice is not null)
         {
             <p class="banner warn" role="alert">@L(_notice)</p>
+            @if (_needsReload)
+            {
+                <button type="button" class="btn primary wide" @onclick="ReloadPage">↻ @L(GuardCopy.Reload)</button>
+            }
         }
 
         <div class="caller-lang" role="radiogroup" aria-label="@L(GuardCopy.CallerSpeaks)">
@@ -123,7 +131,10 @@
             </div>
         }
 
-        <p class="guard-foot">📱 @L(GuardCopy.SecondDevice)</p>
+        @if (!_support.Mobile)
+        {
+            <p class="guard-foot">📱 @L(GuardCopy.SecondDevice)</p>
+        }
         <p class="guard-foot">🔒 @L(GuardCopy.Privacy)</p>
     </section>
 </main>
