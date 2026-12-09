@@ -1,0 +1,10 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "SPAM_STORAGE": "UseDevelopmentStorage=true",
+    "SPAM_SALT": "local-test-salt-change-me-0123456789"
+  },
+  "Host": { "CORS": "http://localhost:8080" }
+}

@@ -1,0 +1,21 @@
+# Local test of the spam server's Table Storage code against Azurite (Microsoft's storage emulator).
+# Run from the repo folder:  docker compose -f server/docker-compose.azurite.yml up --abort-on-container-exit --exit-code-from tests
+services:
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    command: azurite-table --tableHost 0.0.0.0 --skipApiVersionCheck --loose
+  tests:
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    depends_on: [azurite]
+    working_dir: /tmp/w
+    volumes:
+      - ./:/src:ro
+      - ak-nuget:/root/.nuget/packages
+    environment:
+      DOTNET_NOLOGO: "1"
+      # Azurite's well-known public development account (not a secret).
+      AZURITE_TABLES: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;TableEndpoint=http://azurite:10002/devstoreaccount1;"
+    command: sh -c "sleep 3 && cp -r /src server && cd server && dotnet test AwaazKavach.Spam.Tests -c Release --filter AzuriteTests -v q"
+volumes:
+  ak-nuget:
+    external: true

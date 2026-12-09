@@ -31,3 +31,6 @@ Thumbs.db
 
 # Private owner notes
 docs/CONTEXT.md
+
+# Azure Functions local settings (may hold a storage connection string)
+local.settings.json
