@@ -226,6 +226,7 @@ class MainActivity : Activity() {
         setupCard()?.let { col.addView(it, lp()) }
         if (!PhoneData.granted(this, Manifest.permission.READ_CALL_LOG)) {
             col.addView(text(Copy.needCallLog[lang], 19f, K.INK_2, center = true), lp(top = dp(24)))
+            col.addView(pill(Copy.allow[lang], Pill.PRIMARY) { requestPermissions(arrayOf(Manifest.permission.READ_CALL_LOG, Manifest.permission.CALL_PHONE), 3) }, lp(top = dp(12)))
             return ScrollView(this).apply { addView(col) }
         }
         val calls = PhoneData.recents(this)

@@ -15,4 +15,8 @@ if ($LASTEXITCODE -ne 0) { throw "APK build failed" }
 
 New-Item -ItemType Directory -Force "$here\dist" | Out-Null
 Copy-Item "$here\app\build\outputs\apk\debug\app-debug.apk" "$here\dist\awaaz-kavach-companion-debug.apk" -Force
-Write-Host "APK: $here\dist\awaaz-kavach-companion-debug.apk"
+# The website's "Get the Android app" download (goes live only when main is pushed).
+$web = Join-Path (Split-Path -Parent $here) "src\AwaazKavach.Web\wwwroot\downloads"
+New-Item -ItemType Directory -Force $web | Out-Null
+Copy-Item "$here\app\build\outputs\apk\debug\app-debug.apk" "$web\awaaz-kavach.apk" -Force
+Write-Host "APK: $here\dist\awaaz-kavach-companion-debug.apk and $web\awaaz-kavach.apk"
