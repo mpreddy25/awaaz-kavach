@@ -17,7 +17,7 @@ const UA = {
 };
 
 /** Loads voice.js in a fresh fake browser. SR: the constructor to expose, or null. */
-function load({ ua, SR = null, prefixed = true }) {
+function load({ ua, SR = null, prefixed = true, native = null }) {
   const clock = { now: 0, timers: [] };
   const win = {
     navigator: { userAgent: ua, maxTouchPoints: 0 },
@@ -30,6 +30,7 @@ function load({ ua, SR = null, prefixed = true }) {
     Promise, Math, JSON, URL, Object, Array, String, RegExp, Error,
   };
   if (SR) win[prefixed ? "webkitSpeechRecognition" : "SpeechRecognition"] = SR;
+  if (native) win.KavachNative = native;
   win.window = win;
   vm.createContext(win);
   vm.runInContext(source, win);
@@ -46,7 +47,7 @@ function load({ ua, SR = null, prefixed = true }) {
     }
     clock.now = end;
   };
-  return { awaaz: win.awaaz, clock };
+  return { awaaz: win.awaaz, clock, win };
 }
 
 class FakeSR {
@@ -133,4 +134,51 @@ test("instant failures stop the guard instead of looping", () => {
     clock.advance(700);
   }
   assert.deepEqual(calls.filter(([m]) => m === "OnGuardStopped"), [["OnGuardStopped", "network"]]);
+});
+
+/** A fake Android app bridge that records calls. */
+function fakeNative() {
+  const calls = [];
+  return {
+    calls,
+    startListening: (id, lang, cont) => calls.push(["start", id, lang, cont]),
+    stopListening: (id) => calls.push(["stop", id]),
+    abortListening: (id) => calls.push(["abort", id]),
+    canSpeak: (lang) => lang !== "xx-IN",
+    speak: (id, lang, text) => calls.push(["speak", id, lang, text]),
+    stopSpeaking: () => calls.push(["stopSpeaking"]),
+  };
+}
+
+test("inside the Android app (WebView) the native bridge is used and nothing says open in Chrome", () => {
+  const { awaaz } = load({ ua: UA.androidWebView, native: fakeNative() });
+  const s = awaaz.supported();
+  assert.equal(s.recognition, true);
+  assert.equal(s.inApp, false);
+  assert.equal(s.nativeApp, true);
+  assert.equal(s.synthesis, true);
+});
+
+test("Call Guard runs on the native recogniser and gets its words", () => {
+  const native = fakeNative();
+  const { awaaz, win } = load({ ua: UA.androidWebView, native });
+  const got = [];
+  const dotnet = { invokeMethodAsync: (m, ...a) => { got.push([m, ...a]); return Promise.resolve(); } };
+  awaaz.guardStart(dotnet, "te-IN");
+  const start = native.calls.find((c) => c[0] === "start");
+  assert.deepEqual(start.slice(2), ["te-IN", true]);
+  win.KavachBridge.event(start[1], "result", JSON.stringify({ results: [{ transcript: "tell me the OTP", isFinal: true }] }));
+  assert.deepEqual(got.find(([m]) => m === "OnGuardFinal"), ["OnGuardFinal", "tell me the OTP"]);
+});
+
+test("speech goes to the app's text-to-speech and resolves when the app says it finished", async () => {
+  const native = fakeNative();
+  const { awaaz, win } = load({ ua: UA.androidWebView, native });
+  const p = awaaz.speak("hi-IN", "नमस्ते");
+  for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
+  const sp = native.calls.find((c) => c[0] === "speak");
+  assert.ok(sp, "speak was called");
+  win.KavachBridge.event(sp[1], "spoken", "");
+  assert.equal(await p, "tts");
+  assert.equal(await awaaz.speak("xx-IN", "x"), "novoice");
 });

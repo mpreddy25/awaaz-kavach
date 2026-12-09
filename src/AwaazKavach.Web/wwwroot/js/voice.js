@@ -4,7 +4,46 @@
 (() => {
   "use strict";
 
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // Inside the Awaaz Kavach Android app the page runs in a WebView, where the Web Speech API
+  // is missing or unreliable. The app then exposes window.KavachNative (Android's own speech
+  // recogniser and text-to-speech), and NativeRecognition below gives it the same shape as
+  // SpeechRecognition, so the rest of this file does not change.
+  const native = window.KavachNative || null;
+  const nativeSessions = {};
+  const speakWaiters = {};
+  let nativeSeq = 0;
+
+  class NativeRecognition {
+    constructor() {
+      this.lang = "en-IN"; this.continuous = false; this.interimResults = true; this.maxAlternatives = 1;
+      this.onresult = null; this.onerror = null; this.onend = null; this.onstart = null;
+      this._id = "r" + (++nativeSeq);
+    }
+    start() {
+      nativeSessions[this._id] = this;
+      native.startListening(this._id, this.lang, !!this.continuous);
+    }
+    stop() { native.stopListening(this._id); }
+    abort() { native.abortListening(this._id); }
+  }
+
+  // Called by the app: KavachBridge.event(id, type, json). type: start | result | error | end | spoken.
+  window.KavachBridge = {
+    event(id, type, json) {
+      if (type === "spoken") { const done = speakWaiters[id]; delete speakWaiters[id]; if (done) done("tts"); return; }
+      const r = nativeSessions[id];
+      if (!r) return;
+      const data = json ? JSON.parse(json) : {};
+      if (type === "start") { if (r.onstart) r.onstart({}); }
+      else if (type === "result") {
+        const results = (data.results || []).map((x) => Object.assign([{ transcript: x.transcript, confidence: x.confidence || 0 }], { isFinal: !!x.isFinal }));
+        if (r.onresult) r.onresult({ results, resultIndex: 0 });
+      } else if (type === "error") { if (r.onerror) r.onerror({ error: data.error || "error" }); }
+      else if (type === "end") { delete nativeSessions[id]; if (r.onend) r.onend({}); }
+    },
+  };
+
+  const SR = native ? NativeRecognition : (window.SpeechRecognition || window.webkitSpeechRecognition);
   let rec = null;          // active SpeechRecognition
   let session = 0;         // increments on every start, so stale events are ignored
   let timers = [];
@@ -21,8 +60,9 @@
     return {
       recognition: !!SR,
       mobile: /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua)),
-      inApp: /; wv\)|FBAN|FBAV|Instagram|Line\//.test(ua),
-      synthesis: "speechSynthesis" in window,
+      inApp: !native && /; wv\)|FBAN|FBAV|Instagram|Line\//.test(ua),
+      synthesis: !!native || "speechSynthesis" in window,
+      nativeApp: !!native,
       secure: window.isSecureContext === true,
       reducedMotion: window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     };
@@ -278,6 +318,7 @@
   }
 
   async function hasVoice(lang) {
+    if (native) return !!native.canSpeak(lang);
     const voices = await voicesReady();
     return !!pickVoice(voices, lang);
   }
@@ -323,6 +364,7 @@
       if (file && await playClip("audio/" + file)) return "clip";
     }
 
+    if (native) return speakNative(lang, text, rate);
     if (!("speechSynthesis" in window)) return "off";
     const voices = await voicesReady();
     const voice = pickVoice(voices, lang);
@@ -347,7 +389,19 @@
     });
   }
 
+  // Android's text-to-speech, inside the app. Resolves when the app says it has finished.
+  function speakNative(lang, text, rate) {
+    if (!native.canSpeak(lang)) return Promise.resolve("novoice");
+    const id = "s" + (++nativeSeq);
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => { delete speakWaiters[id]; resolve("tts"); }, Math.min(20000, 2500 + text.length * 110));
+      speakWaiters[id] = (r) => { clearTimeout(timer); resolve(r); };
+      native.speak(id, lang, text, rate || 0.92);
+    });
+  }
+
   function cancelSpeech() {
+    try { if (native) native.stopSpeaking(); } catch { }
     try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch { }
     try { if (currentAudio) { currentAudio.pause(); currentAudio = null; } } catch { }
   }
