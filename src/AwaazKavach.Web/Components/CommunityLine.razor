@@ -1,0 +1,32 @@
+@* What other Awaaz Kavach users reported about a number, when community reports are set up. Shows nothing otherwise. *@
+@inject CommunityReports Community
+
+@if (_result is { protectedSeries: true })
+{
+    <p class="community info" role="status">ℹ @Lang1(AppCopy.Community1600)</p>
+}
+else if (_result is { distinctReporters: > 0 } r)
+{
+    <p class="community @(r.verdict == "likely_spam" ? "danger" : "careful")" role="status">
+        ⚠ @if (r.verdict == "likely_spam") { <strong>@Lang1(AppCopy.CommunityLikelySpam). </strong> }
+        @string.Format(Lang1(AppCopy.CommunityReported), r.distinctReporters,
+            string.Join(", ", (r.topReasons ?? []).Select(x => $"{Lang1(AppCopy.ReasonLabel(x.reason))} ({x.count})")),
+            DateTimeOffset.TryParse(r.lastReported, out var d) ? d.ToLocalTime().ToString("d MMM") : "")
+    </p>
+}
+
+@code {
+    [Parameter] public string? Number { get; set; }
+    [Parameter] public Lang Lang { get; set; }
+    private CommunityReports.Result? _result;
+    private string? _asked;
+
+    private string Lang1(Tri t) => t[Lang];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Number == _asked) return;
+        _asked = Number;
+        _result = await Community.LookupAsync(Number);
+    }
+}

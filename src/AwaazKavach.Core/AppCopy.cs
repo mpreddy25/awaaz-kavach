@@ -95,9 +95,9 @@ public static class AppCopy
     public static readonly Tri PrivacyTitle = new("మీ గోప్యత", "आपकी गोपनीयता", "Your privacy");
     // REVIEW (te, hi)
     public static readonly Tri PrivacyServer = new(
-        "మీ మాటలు మాకు చేరవు: సమాచారం అందుకునే సర్వర్ మాకు లేదు. తనిఖీలు ఎక్కడా దాచము. మోసం తనిఖీ ఈ ఫోన్‌లోనే జరుగుతుంది.",
-        "आपकी बातें हम तक नहीं पहुँचतीं: डेटा लेने वाला हमारा कोई सर्वर नहीं है। जाँचें कहीं सेव नहीं होतीं। धोखे की जाँच इसी फ़ोन पर होती है।",
-        "Nothing you say reaches us: we run no server that receives data, and no check is stored anywhere. The scam check runs on this phone.");
+        "మీ మాటలు మాకు చేరవు. తనిఖీలు ఎక్కడా దాచము. మోసం తనిఖీ ఈ ఫోన్‌లోనే జరుగుతుంది.",
+        "आपकी बातें हम तक नहीं पहुँचतीं। जाँचें कहीं सेव नहीं होतीं। धोखे की जाँच इसी फ़ोन पर होती है।",
+        "Nothing you say reaches us, and no check is stored anywhere. The scam check runs on this phone.");
     public static readonly Tri PrivacySpeech = new(
         "మాటను రాతగా మార్చడం బ్రౌజర్ చేస్తుంది: Chrome లో అది Google సేవకు, Edge లో Microsoft సేవకు వెళ్తుంది. అందుకే వినడానికి ఇంటర్నెట్ కావాలి.",
         "बोली को शब्दों में बदलने का काम ब्राउज़र करता है: Chrome में यह Google की सेवा को, Edge में Microsoft की सेवा को जाती है। इसलिए सुनने के लिए इंटरनेट चाहिए।",
@@ -106,6 +106,28 @@ public static class AppCopy
         "మీ భాష, కుటుంబ నంబర్ ఈ ఫోన్‌లోనే ఉంటాయి. ఇటీవలి తనిఖీలు యాప్ మూసేస్తే పోతాయి.",
         "आपकी भाषा और परिवार का नंबर इसी फ़ोन में रहते हैं। हाल की जाँचें ऐप बंद करने पर मिट जाती हैं।",
         "Your language and family number stay on this phone. Recent checks disappear when you close the app.");
+    // ---------- Community reports (optional server) ----------
+    // REVIEW (te, hi)
+    public static readonly Tri PrivacyCommunity = new(
+        "కమ్యూనిటీ రిపోర్టులు ఆన్‌లో ఉంటే: మీరు తనిఖీ చేసే మాటల్లో ఫోన్ నంబర్ ఉంటే, ఆ నంబర్‌ను ఎంత మంది రిపోర్ట్ చేశారో అడగడానికి ఆ నంబర్ ఒక్కటే మా సర్వర్‌కు వెళ్తుంది. ఆండ్రాయిడ్ యాప్‌లో మీరు \"ఇతరులను హెచ్చరించండి\" ఎంచుకుంటేనే నంబర్, కారణం పంపుతాం; మీ పేరు, మీ నంబర్ ఎప్పుడూ కాదు. సర్వర్ నంబర్లను హాష్ చేసి మాత్రమే ఉంచుతుంది.",
+        "कम्युनिटी रिपोर्ट चालू हों तो: आप जो जाँचते हैं उसमें फ़ोन नंबर हो, तो कितने लोगों ने उसे रिपोर्ट किया यह पूछने के लिए सिर्फ़ वही नंबर हमारे सर्वर पर जाता है। Android ऐप में आप \"दूसरों को चेताएँ\" चुनें तभी नंबर और कारण भेजे जाते हैं; आपका नाम या नंबर कभी नहीं। सर्वर नंबर सिर्फ़ हैश करके रखता है।",
+        "If community reports are on: when what you check mentions a phone number, only that number goes to our server, to ask how many people reported it. In the Android app, the number and the reason are sent only when you tick \"Warn other users\"; never your name or your number. The server keeps numbers only as salted hashes.");
+    // REVIEW (te, hi)
+    public static readonly Tri CommunityReported = new("{0} మంది ఈ నంబర్‌ను రిపోర్ట్ చేశారు: {1}. చివరి రిపోర్ట్ {2}.", "{0} लोगों ने यह नंबर रिपोर्ट किया: {1}। आख़िरी रिपोर्ट {2}।", "{0} people reported this number: {1}. Last report {2}.");
+    // REVIEW (te, hi)
+    public static readonly Tri CommunityLikelySpam = new("మోసం అయ్యే అవకాశం ఎక్కువ", "धोखा होने की संभावना ज़्यादा", "Likely spam");
+    // REVIEW (te, hi)
+    public static readonly Tri Community1600 = new("1600 నంబర్: బ్యాంక్ లేదా ప్రభుత్వ సేవా కాల్ (TRAI). అయినా OTP, PIN ఎప్పుడూ చెప్పకండి.", "1600 नंबर: बैंक या सरकारी सेवा कॉल (TRAI)। फिर भी OTP, PIN कभी न बताइए।", "1600 number: a bank or government service line (TRAI). Still, never share an OTP or PIN.");
+    public static Tri ReasonLabel(string reason) => reason switch
+    {
+        "otp_bank" => new("OTP/బ్యాంక్", "OTP/बैंक", "OTP/bank"),
+        "digital_arrest" => new("డిజిటల్ అరెస్ట్/పోలీస్", "डिजिटल अरेस्ट/पुलिस", "digital arrest/police"),
+        "parcel" => new("పార్సెల్/కొరియర్", "पार्सल/कूरियर", "parcel/courier"),
+        "prize" => new("బహుమతి/లాటరీ", "इनाम/लॉटरी", "prize/lottery"),
+        "loan_investment" => new("లోన్/పెట్టుబడి", "लोन/निवेश", "loan/investment"),
+        _ => new("ఇతర", "अन्य", "other"),
+    };
+
     public static readonly Tri PrivacySend = new(
         "యాప్ ఏదీ తనంతట తాను పంపదు. కుటుంబానికి మెసేజ్ మీరు పంపు నొక్కితేనే వెళ్తుంది.",
         "ऐप अपने आप कुछ नहीं भेजता। परिवार को मैसेज तभी जाता है जब आप भेजें दबाते हैं।",

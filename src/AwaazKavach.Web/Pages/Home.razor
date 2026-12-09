@@ -195,6 +195,7 @@
                         <p class="evidence-text"><HighlightedText Text="@_judgement.Transcript" Matches="_judgement.Matches" MarkClass="@VerdictClass" /></p>
                         <p class="evidence-why"><span class="why-chip @VerdictClass">@L(Copy.WhyLabel): @L(_judgement.Why)</span></p>
                     </div>
+                    <CommunityLine Number="@ReportExtractor.FindPhoneInSpeech(_judgement.Transcript)" Lang="_lang" />
 
                     @if (_familyAsked)
                     {
@@ -293,6 +294,7 @@
                         <DraftField Label="@L(Copy.FieldAmount)" @bind-Value="_draft.AmountLost" Placeholder="@L(Copy.NotMentioned)" />
                         <DraftField Label="@L(Copy.FieldWhat)" @bind-Value="_draft.Description" Placeholder="@L(Copy.NotMentioned)" Multiline="true" />
                     </form>
+                    <CommunityLine Number="@_draft.SuspectNumber" Lang="_lang" />
                     <div class="draft-actions">
                         <button type="button" class="btn secondary" @onclick="CopyDraft">📋 @(_copied ? L(Copy.Copied) : L(Copy.Copy_))</button>
                         <button type="button" class="btn secondary" @onclick="PrintDraft">🖨 @L(Copy.Print)</button>
