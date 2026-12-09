@@ -180,3 +180,27 @@ Real Gemini (CLI 0.72.1, plan mode, read-only), asked to answer as a senior Andr
 | Native recognition plus a JavaScript bridge for the WebView | **Accept** | The in-app web screens get text from Android's recogniser; the browser path stays for the website. |
 | Pre-warm Telugu and Hindi on-device models; know the restricted-settings path | **Accept** | Both go into `android/README.md` and the demo checklist. |
 | Airplane-mode demo | **Reject for the call demo** | A call needs the network; the claim we can show is "the app has no internet permission". |
+
+## Round 7 (10 Dec 2026): after the owner's Redmi Turbo 5 test of Android 0.2
+
+Gemini CLI (`gemini-3-flash`; the Pro model's free-tier quota was used up). Brief: `.review/brief7.txt`. Inputs were the owner's findings: the phone-app role refused by HyperOS restricted settings, the header under the status bar, misaligned tabs, Recent and Contacts too thin, the wish to compete with Truecaller, the owner's Azure spam-server choice, and the question of preloading Truecaller, Airtel or Jio data. We also gave Gemini the TRAI 1600/140 rule we had verified.
+
+**Gemini's view, in short:**
+- A sideloaded APK cannot skip restricted settings. Only `adb install` avoids it. Guide the elder to App info › ⋮ › Allow restricted settings, and fall back to the call-screening role.
+- Priorities: the insets fix; Telugu tabs with one line and auto-size; the 1600/140 badge; a Recent detail card; contact and SMS through the system intents (do not build editors); a cached cloud lookup; local block plus 1930 after the call.
+- Do not auto-block on cloud flags. Do not scrape or sync contact books.
+- Animations: a listening pulse, a red "curtain" on a scam with strong haptics, and a spring on important taps, all off with reduced motion.
+- Server: plain SHA-256 of a phone number is reversible (the number space is small), so use a keyed HMAC with a server secret. Rate-limit installs, and watch for vengeance reports.
+- Preloading Truecaller, Airtel or Jio data: not realistic and not legal (terms of service, IT Act). Use TRAI series and known spoof prefixes instead.
+
+| Point | Decision | Why |
+|---|---|---|
+| Guided fix for restricted settings, plus fallback | **Accept** (built) | Settings shows the 3 steps with Open app info, Try again and Open default apps. The 0.1 warning (call-screening role) keeps working when the phone-app role is refused. `adb install` is noted in android/README.md as the developer route |
+| Insets, Telugu tabs, Recent card, delegated contact and SMS intents | **Accept** (built) | Exactly the owner's findings. We use the phone's own editor and messaging app |
+| 1600 shown as "Verified Bank/Govt" in green | **Reject the wording** | Caller ID can be spoofed and TRAI bars tagging. We show a neutral blue "1600 number: bank or government service line (TRAI). Still, never share an OTP or PIN." |
+| No auto-blocking from cloud reports | **Accept** | Only the elder's own block list blocks a call |
+| Keyed hash (HMAC) with a server secret | **Accept** (already the design) | The server never sees or stores a number in clear beyond the request itself |
+| Rate limit 3 an hour | **Partly accept** | Tightened from 10 to 5 an hour and from 30 to 20 a day |
+| Thresholds: grey for 1–2 reporters, amber from 3, red from 6 | **Reject for now** | The owner's brief sets caution from 1 and likely spam from 3. We show counts and reasons in words, and one device counts once. Revisit with real traffic |
+| Seed the server with "top 50 scam numbers" from public complaints | **Reject** | No verified source. Labelling a real person's number as a scammer without evidence is a harm and a legal risk |
+| Demo: inject a fake incoming call with `addNewIncomingCall` | **Reject** | That needs a self-managed ConnectionService. Kavach's "Demo: unknown call" already plays the screen without a call. scrcpy screen mirroring for the judges is a good idea (owner's choice) |
