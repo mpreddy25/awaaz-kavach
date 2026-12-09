@@ -16,10 +16,13 @@ import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
 
-/** Contacts, the call log, and placing calls. Reads only; Kavach never edits contacts or the log. */
+/**
+ * Contacts, the call log, and placing calls. Kavach only reads them; adding or editing a contact
+ * opens the phone's own Contacts editor, and a message opens the phone's own messaging app.
+ */
 object PhoneData {
 
-    data class Contact(val name: String, val number: String)
+    data class Contact(val id: Long, val lookupKey: String?, val name: String, val numbers: List<String>)
     data class RecentCall(val number: String, val name: String?, val type: Int, val date: Long, val seconds: Long)
 
     fun granted(ctx: Context, p: String) = ctx.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
@@ -42,35 +45,72 @@ object PhoneData {
         val base = ContactsContract.CommonDataKinds.Phone.CONTENT_URI
         val uri = if (filter.isBlank()) base
         else Uri.withAppendedPath(ContactsContract.CommonDataKinds.Phone.CONTENT_FILTER_URI, Uri.encode(filter.trim()))
-        val out = LinkedHashMap<String, Contact>()
+        // One card per person, with all their numbers (the same number saved twice shows once).
+        val out = LinkedHashMap<Long, Triple<String?, String, LinkedHashMap<String, String>>>()
         try {
             ctx.contentResolver.query(uri,
-                arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER),
+                arrayOf(ContactsContract.CommonDataKinds.Phone.CONTACT_ID, ContactsContract.CommonDataKinds.Phone.LOOKUP_KEY,
+                    ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER),
                 null, null, ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " COLLATE NOCASE ASC")?.use { c ->
                 while (c.moveToNext() && out.size < 400) {
-                    val name = c.getString(0) ?: continue
-                    val number = c.getString(1) ?: continue
-                    val key = name + "|" + number.filter { it.isDigit() }.takeLast(10)
-                    out.putIfAbsent(key, Contact(name, number))
+                    val id = c.getLong(0)
+                    val name = c.getString(2) ?: continue
+                    val number = c.getString(3) ?: continue
+                    val entry = out.getOrPut(id) { Triple(c.getString(1), name, LinkedHashMap()) }
+                    entry.third.putIfAbsent(number.filter { it.isDigit() }.takeLast(10), number)
                 }
             }
         } catch (e: Exception) { }
-        return out.values.toList()
+        return out.map { (id, e) -> Contact(id, e.first, e.second, e.third.values.toList()) }
     }
 
-    fun recents(ctx: Context): List<RecentCall> {
+    fun recents(ctx: Context, limit: Int = 100): List<RecentCall> {
         if (!granted(ctx, Manifest.permission.READ_CALL_LOG)) return emptyList()
         val out = mutableListOf<RecentCall>()
         try {
             ctx.contentResolver.query(CallLog.Calls.CONTENT_URI,
                 arrayOf(CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NAME, CallLog.Calls.TYPE, CallLog.Calls.DATE, CallLog.Calls.DURATION),
                 null, null, CallLog.Calls.DATE + " DESC")?.use { c ->
-                while (c.moveToNext() && out.size < 100) {
+                while (c.moveToNext() && out.size < limit) {
                     out += RecentCall(c.getString(0) ?: "", c.getString(1)?.takeIf { it.isNotBlank() }, c.getInt(2), c.getLong(3), c.getLong(4))
                 }
             }
         } catch (e: Exception) { }
         return out
+    }
+
+    /** Every call with one number, newest first (for the number's card). */
+    fun history(ctx: Context, number: String): List<RecentCall> {
+        val k = Shield.key(number)
+        return recents(ctx, 500).filter { Shield.key(it.number) == k }.take(30)
+    }
+
+    /** The contact saved for a number, if any (for "Edit"). */
+    fun contactFor(ctx: Context, number: String?): Contact? {
+        if (number.isNullOrBlank() || !granted(ctx, Manifest.permission.READ_CONTACTS)) return null
+        val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number))
+        return try {
+            ctx.contentResolver.query(uri, arrayOf(ContactsContract.PhoneLookup.CONTACT_ID, ContactsContract.PhoneLookup.LOOKUP_KEY,
+                ContactsContract.PhoneLookup.DISPLAY_NAME), null, null, null)
+                ?.use { if (it.moveToFirst()) Contact(it.getLong(0), it.getString(1), it.getString(2) ?: number, listOf(number)) else null }
+        } catch (e: Exception) { null }
+    }
+
+    /** Opens the phone's messaging app with the number filled in. Nothing is sent by Kavach. */
+    fun sms(act: Activity, number: String) = CallManager.safe("sms") {
+        act.startActivity(Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", number, null)))
+    }
+
+    /** The phone's own "new contact" screen, with the number filled in when there is one. */
+    fun newContactIntent(number: String?) = Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI).apply {
+        if (!number.isNullOrBlank()) putExtra(ContactsContract.Intents.Insert.PHONE, number)
+        putExtra("finishActivityOnSaveCompleted", true)
+    }
+
+    /** The phone's own contact editor for this person. */
+    fun editContactIntent(c: Contact) = Intent(Intent.ACTION_EDIT).apply {
+        setDataAndType(ContactsContract.Contacts.getLookupUri(c.id, c.lookupKey ?: ""), ContactsContract.Contacts.CONTENT_ITEM_TYPE)
+        putExtra("finishActivityOnSaveCompleted", true)
     }
 
     /** Emergency and helpline numbers: always placed straight away, never with a Kavach step in between. */

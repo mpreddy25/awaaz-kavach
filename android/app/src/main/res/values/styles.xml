@@ -6,5 +6,16 @@
         <item name="android:colorAccent">#1D4FD8</item>
         <item name="android:windowBackground">#F4F7FC</item>
         <item name="android:statusBarColor">#0A2A63</item>
+        <item name="android:windowAnimationStyle">@style/KavachAnim</item>
+    </style>
+    <!-- Smooth, short screen changes. The system skips them when animations are turned off. -->
+    <style name="KavachAnim" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/back_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/back_exit</item>
+    </style>
+    <style name="KavachCallTheme" parent="KavachTheme">
+        <item name="android:windowBackground">#071633</item>
     </style>
 </resources>

@@ -22,6 +22,10 @@ object Prefs {
     /** The web app inside Kavach's own screen. */
     fun appUrl(ctx: Context): String = "${WEB_APP}?lang=${lang(ctx)}&from=app"
 
+    /** Android refused the phone-app role without asking (restricted settings): show the steps. */
+    fun roleDenied(ctx: Context): Boolean = p(ctx).getBoolean("roleDenied", false)
+    fun setRoleDenied(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("roleDenied", v).apply()
+
     // A warned call in progress: when it was warned, and whether it was answered.
     fun warnedAt(ctx: Context): Long = p(ctx).getLong("warnedAt", 0L)
     fun answered(ctx: Context): Boolean = p(ctx).getBoolean("answered", false)

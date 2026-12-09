@@ -192,4 +192,71 @@ object Copy {
     val micForKavach = Tri("కవచ్ మీ మాట వినడానికి మైక్ అనుమతి ఇవ్వండి", "कवच आपकी बात सुन सके, इसके लिए माइक की अनुमति दें", "Allow the microphone so Kavach can hear you")
     val offline = Tri("ఇంటర్నెట్ లేదు. ఒకసారి ఇంటర్నెట్‌తో తెరిస్తే, తర్వాత ఆఫ్‌లైన్‌లోనూ పనిచేస్తుంది.", "इंटरनेट नहीं है। एक बार इंटरनेट से खोलने पर बाद में ऑफ़लाइन भी चलेगा।", "No internet. Open this once online; after that it also works offline.")
     val retry = Tri("మళ్ళీ ప్రయత్నించండి", "फिर से कोशिश करें", "Try again")
+    // ---------- 0.3: phone-app fix on Xiaomi/HyperOS and other phones (REVIEW te, hi) ----------
+    val back = Tri("వెనక్కి", "वापस", "Back")
+    val roleDeniedTitle = Tri("ఫోన్ ఒక అనుమతి ఆపింది", "फ़ोन ने एक अनुमति रोकी है", "Your phone blocked one setting")
+    val roleDeniedBody = Tri(
+        "ప్లే స్టోర్ బయటి నుండి వచ్చిన యాప్‌లకు ఆండ్రాయిడ్ కొన్ని సెట్టింగ్స్ మొదట ఆపుతుంది. ఒక్కసారి ఇలా అనుమతించండి:",
+        "Play Store के बाहर से आए ऐप के लिए Android कुछ सेटिंग पहले रोकता है। एक बार ऐसे अनुमति दीजिए:",
+        "Android holds back some settings for apps that did not come from the Play Store. Allow it once like this:")
+    val roleStep1 = Tri("1. కింద \"యాప్ వివరాలు తెరవండి\" నొక్కండి.", "1. नीचे \"ऐप जानकारी खोलें\" दबाइए।", "1. Tap \"Open app info\" below.")
+    val roleStep2 = Tri(
+        "2. పైన కుడివైపు ⋮ (మూడు చుక్కలు) నొక్కి \"Allow restricted settings\" ఎంచుకోండి. స్క్రీన్ లాక్‌తో నిర్ధారించండి.",
+        "2. ऊपर दाईं ओर ⋮ (तीन बिंदु) दबाकर \"Allow restricted settings\" चुनिए। स्क्रीन लॉक से पुष्टि कीजिए।",
+        "2. Tap ⋮ (three dots, top right) and choose \"Allow restricted settings\". Confirm with your screen lock.")
+    val roleStep3 = Tri("3. ఇక్కడికి తిరిగి వచ్చి \"మళ్ళీ ప్రయత్నించండి\" నొక్కండి.", "3. यहाँ लौटकर \"फिर से कोशिश करें\" दबाइए।", "3. Come back here and tap \"Try again\".")
+    val roleNoDots = Tri(
+        "⋮ కనిపించకపోతే: సెట్టింగ్స్ › యాప్స్ › డిఫాల్ట్ యాప్స్ › ఫోన్ యాప్ › అవాజ్ కవచ్.",
+        "⋮ न दिखे तो: सेटिंग्स › ऐप्स › डिफ़ॉल्ट ऐप्स › फ़ोन ऐप › आवाज़ कवच।",
+        "No ⋮ there? Settings › Apps › Default apps › Phone app › Awaaz Kavach.")
+    val openAppInfo = Tri("యాప్ వివరాలు తెరవండి", "ऐप जानकारी खोलें", "Open app info")
+    val openDefaultApps = Tri("డిఫాల్ట్ యాప్స్ తెరవండి", "डिफ़ॉल्ट ऐप्स खोलें", "Open default apps")
+
+    // ---------- 0.3: a person's card, blocking, spam signs (REVIEW te, hi) ----------
+    val message = Tri("మెసేజ్", "मैसेज", "Message")
+    val addContact = Tri("కాంటాక్ట్‌లో చేర్చండి", "संपर्क में जोड़ें", "Add contact")
+    val editContact = Tri("మార్చండి", "बदलें", "Edit")
+    val newContact = Tri("కొత్త కాంటాక్ట్", "नया संपर्क", "New contact")
+    val block = Tri("బ్లాక్", "ब्लॉक", "Block")
+    val unblock = Tri("అన్‌బ్లాక్", "अनब्लॉक", "Unblock")
+    val copyNumber = Tri("కాపీ", "कॉपी", "Copy")
+    val copied = Tri("✓ నంబర్ కాపీ అయింది", "✓ नंबर कॉपी हुआ", "✓ Number copied")
+    val reportNumber = Tri("రిపోర్ట్", "रिपोर्ट", "Report")
+    val callHistory = Tri("ఈ నంబర్‌తో కాల్స్", "इस नंबर से कॉल", "Calls with this number")
+    val noHistory = Tri("ఈ నంబర్‌తో కాల్స్ లేవు", "इस नंबर से कोई कॉल नहीं", "No calls with this number")
+    val blockedNumbers = Tri("బ్లాక్ చేసిన నంబర్లు", "ब्लॉक किए नंबर", "Blocked numbers")
+    val noBlocked = Tri("ఏ నంబర్ బ్లాక్ చేయలేదు", "कोई नंबर ब्लॉक नहीं", "No blocked numbers")
+    val blockedCalls = Tri("ఆపిన కాల్స్", "रोकी गई कॉल", "Calls stopped")
+    val blockDone = Tri("✓ బ్లాక్ చేశాం. ఈ నంబర్ నుండి కాల్స్ మోగవు.", "✓ ब्लॉक किया। इस नंबर की कॉल नहीं बजेंगी।", "✓ Blocked. Calls from this number will not ring.")
+    val unblockDone = Tri("✓ అన్‌బ్లాక్ చేశాం", "✓ अनब्लॉक किया", "✓ Unblocked")
+    val blockConfirm = Tri("ఈ నంబర్‌ను బ్లాక్ చేయాలా? దీని నుండి కాల్స్ మోగవు; మీరు ఎప్పుడైనా అన్‌బ్లాక్ చేయవచ్చు.",
+        "इस नंबर को ब्लॉक करें? इसकी कॉल नहीं बजेंगी; आप कभी भी अनब्लॉक कर सकते हैं।",
+        "Block this number? Its calls will not ring; you can unblock it any time.")
+    val cannotBlock1600 = Tri("1600 నంబర్లు బ్యాంకులు, ప్రభుత్వం సేవా కాల్స్ కోసం. TRAI నియమం ప్రకారం యాప్‌లు వీటిని బ్లాక్ చేయకూడదు.",
+        "1600 नंबर बैंकों और सरकार की सेवा कॉल के लिए हैं। TRAI के नियम से ऐप इन्हें ब्लॉक नहीं कर सकते।",
+        "1600 numbers are for bank and government service calls. TRAI rules do not let apps block them.")
+    val cannotBlock140 = Tri("140 నంబర్లు ప్రచార కాల్స్. వీటిని ఆపడానికి TRAI DND యాప్‌లో లేదా 1909కి SMS చేయండి.",
+        "140 नंबर प्रचार कॉल हैं। इन्हें रोकने के लिए TRAI DND ऐप या 1909 पर SMS करें।",
+        "140 numbers are promotional calls. To stop them, use TRAI's DND app or SMS 1909.")
+    val sig1600 = Tri("1600 నంబర్: బ్యాంక్ లేదా ప్రభుత్వ సేవా కాల్ (TRAI). అయినా OTP, PIN ఎప్పుడూ చెప్పకండి.",
+        "1600 नंबर: बैंक या सरकारी सेवा कॉल (TRAI)। फिर भी OTP, PIN कभी न बताइए।",
+        "1600 number: a bank or government service line (TRAI). Still, never share an OTP or PIN.")
+    val sig140 = Tri("140 నంబర్: ప్రచార (అమ్మకాల) కాల్", "140 नंबर: प्रचार (बिक्री) कॉल", "140 number: a promotional (sales) call")
+    val sigBlocked = Tri("మీరు ఈ నంబర్‌ను బ్లాక్ చేశారు", "आपने यह नंबर ब्लॉक किया है", "You blocked this number")
+    val sigReported = Tri("మీరు ఈ నంబర్‌ను %s న రిపోర్ట్ చేశారు", "आपने यह नंबर %s को रिपोर्ट किया", "You reported this number on %s")
+    val sigInternational = Tri("విదేశీ నంబర్: మోసగాళ్ళు ఇలాంటివి ఎక్కువగా వాడతారు", "विदेशी नंबर: ठग अक्सर ऐसे नंबर इस्तेमाल करते हैं", "International number: scammers often use these")
+    val sigCommunity = Tri("%d మంది రిపోర్ట్ చేశారు: %s. చివరి రిపోర్ట్ %s.", "%d लोगों ने रिपोर्ट किया: %s। आख़िरी रिपोर्ट %s।", "Reported by %d people: %s. Last report %s.")
+    val likelySpam = Tri("మోసం అయ్యే అవకాశం ఎక్కువ", "धोखा होने की संभावना ज़्यादा", "Likely spam")
+    val catOtp = Tri("OTP/బ్యాంక్", "OTP/बैंक", "OTP/bank")
+    val catArrest = Tri("డిజిటల్ అరెస్ట్/పోలీస్", "डिजिटल अरेस्ट/पुलिस", "digital arrest/police")
+    val catParcel = Tri("పార్సెల్/కొరియర్", "पार्सल/कूरियर", "parcel/courier")
+    val catPrize = Tri("బహుమతి/లాటరీ", "इनाम/लॉटरी", "prize/lottery")
+    val catLoan = Tri("లోన్/పెట్టుబడి", "लोन/निवेश", "loan/investment")
+    val catOther = Tri("ఇతర", "अन्य", "other")
+    val shareConsent = Tri("ఇతర అవాజ్ కవచ్ వాడుకరులను హెచ్చరించండి: నంబర్, కారణం మాత్రమే పంపుతాం; మీ పేరు, మీ నంబర్ ఎప్పుడూ కాదు.",
+        "दूसरे आवाज़ कवच उपयोगकर्ताओं को चेताएँ: सिर्फ़ नंबर और कारण जाता है; आपका नाम या नंबर कभी नहीं।",
+        "Warn other Awaaz Kavach users: shares the number and the reason, never your name or number.")
+    val whatKind = Tri("ఏ రకం మోసం?", "किस तरह का धोखा?", "What kind of scam?")
+    val sentToCommunity = Tri("✓ ఇతరులను హెచ్చరించడానికి పంపాం", "✓ दूसरों को चेताने के लिए भेजा", "✓ Sent to warn others")
+    val queuedForCommunity = Tri("ఇంటర్నెట్ వచ్చాక ఇతరులకు పంపుతాం", "इंटरनेट आने पर दूसरों को भेजेंगे", "Will be shared when you are online")
 }

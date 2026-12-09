@@ -85,6 +85,7 @@
         <activity android:name=".AfterCallActivity" android:exported="false" android:taskAffinity="app.awaazkavach.call" android:excludeFromRecents="true" />
         <activity android:name=".SettingsActivity" android:exported="false" />
         <activity android:name=".ReportsActivity" android:exported="false" />
+        <activity android:name=".NumberActivity" android:exported="false" />
 
         <!-- Kavach's calls, while it is the default phone app. Android keeps ringing the phone. -->
         <service

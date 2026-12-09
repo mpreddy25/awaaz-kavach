@@ -24,7 +24,6 @@ class SettingsActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = K.BLUE_DARK
         if (intent.getBooleanExtra(EXTRA_ASK_ROLE, false) && !PhoneData.isDefaultDialer(this)) requestRole(RoleManager.ROLE_DIALER)
     }
 
@@ -37,12 +36,16 @@ class SettingsActivity : Activity() {
     @Suppress("DEPRECATION")
     private fun requestRole(role: String) {
         val r = rm ?: return
-        if (r.isRoleAvailable(role) && !r.isRoleHeld(role)) startActivityForResult(r.createRequestRoleIntent(role), 1)
+        if (r.isRoleAvailable(role) && !r.isRoleHeld(role))
+            startActivityForResult(r.createRequestRoleIntent(role), if (role == RoleManager.ROLE_DIALER) 1 else 3)
     }
 
     @Deprecated("Activity result API without AndroidX")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        // Refused without the elder seeing a question: on Xiaomi/HyperOS and other Android 13+
+        // phones this is "restricted settings" for apps installed outside the Play Store.
+        if (requestCode == 1) Prefs.setRoleDenied(this, !held(RoleManager.ROLE_DIALER))
         render()
     }
 
@@ -53,8 +56,7 @@ class SettingsActivity : Activity() {
 
     private fun render() {
         val l = lang
-        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(24), dp(20), dp(40)); setBackgroundColor(K.BG) }
-        col.addView(heading(Copy.settings[l], 30f))
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(4), dp(20), dp(40)) }
 
         // Language
         col.addView(section(Copy.language[l]))
@@ -66,7 +68,10 @@ class SettingsActivity : Activity() {
             addView(text(if (dialer) Copy.phoneAppOn[l] else Copy.phoneAppOff[l], 22f, if (dialer) K.GREEN else K.INK, bold = true)
                 .apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE })
             addView(text(Copy.whyPhoneApp[l], 17f, K.INK), lp(top = dp(6)))
-            if (!dialer && available(RoleManager.ROLE_DIALER)) addView(pill(Copy.makePhoneApp[l], Pill.PRIMARY) { requestRole(RoleManager.ROLE_DIALER) }, lp(top = dp(12)))
+            if (!dialer && available(RoleManager.ROLE_DIALER)) {
+                if (Prefs.roleDenied(this@SettingsActivity)) addView(restrictedHelp(l), lp(top = dp(12)))
+                else addView(pill(Copy.makePhoneApp[l], Pill.PRIMARY) { requestRole(RoleManager.ROLE_DIALER) }, lp(top = dp(12)))
+            }
             if (dialer) {
                 addView(pill(Copy.useOriginalDialer[l]) { openDefaultApps() }, lp(top = dp(12)))
                 addView(text(Copy.useOriginalNote[l], 15f, K.INK_2), lp(top = dp(6)))
@@ -98,6 +103,20 @@ class SettingsActivity : Activity() {
             addView(pill(Copy.allow[l], Pill.PRIMARY) { requestPermissions(arrayOf(perm), 2) }, lp(top = dp(10)))
         }, lp(top = dp(12)))
 
+        // Blocked numbers (only ones the elder chose), with Unblock, and how many calls were stopped
+        col.addView(section("⛔ " + Copy.blockedNumbers[l]))
+        val blockedList = Shield.blocked(this)
+        if (blockedList.isEmpty()) col.addView(text(Copy.noBlocked[l], 17f, K.INK_2))
+        for ((n, _) in blockedList) col.addView(LinearLayout(this).apply {
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            background = rounded(K.WHITE, dpf(16f), dp(1), K.LINE); setPadding(dp(14), dp(8), dp(8), dp(8))
+            val name = PhoneData.nameFor(this@SettingsActivity, n)
+            addView(text(listOfNotNull(name, prettyNumber(n)).joinToString("  ·  "), 18f, K.INK, bold = true), lp(0, -2, weight = 1f))
+            addView(pill(Copy.unblock[l]) { Shield.unblock(this@SettingsActivity, n); toast(Copy.unblockDone[l]); render() })
+        }, lp(top = dp(8)))
+        val stopped = Shield.blockedLog(this).size
+        if (stopped > 0) col.addView(text(Copy.blockedCalls[l] + ": " + stopped, 16f, K.INK_2), lp(top = dp(8)))
+
         // Listen: the caller's language
         col.addView(section(Copy.listen[l] + " · " + "📞"))
         col.addView(text(Copy.listenHint[l], 17f, K.INK_2))
@@ -123,7 +142,24 @@ class SettingsActivity : Activity() {
         col.addView(text("ℹ " + Copy.cannotListen[l], 15f, K.INK_2), lp(top = dp(20)))
         col.addView(text("Awaaz Kavach ${packageManager.getPackageInfo(packageName, 0).versionName}", 13f, K.INK_2), lp(top = dp(12)))
 
-        setContentView(ScrollView(this).apply { addView(col); setBackgroundColor(K.BG) })
+        setContentView(screen(Copy.settings[l], col))
+    }
+
+    private fun toast(s: String) = android.widget.Toast.makeText(this, s, android.widget.Toast.LENGTH_SHORT).show()
+
+    /** Step-by-step help when Android refused the phone-app role ("restricted settings"). */
+    private fun restrictedHelp(l: String) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        background = rounded(K.AMBER_BG, dpf(18f), dp(1), K.AMBER_MARK); setPadding(dp(14), dp(12), dp(14), dp(14))
+        addView(text("⚠ " + Copy.roleDeniedTitle[l], 20f, K.AMBER, bold = true))
+        addView(text(Copy.roleDeniedBody[l], 17f, K.INK), lp(top = dp(6)))
+        for (step in listOf(Copy.roleStep1, Copy.roleStep2, Copy.roleStep3)) addView(text(step[l], 17f, K.INK, bold = true), lp(top = dp(6)))
+        addView(pill(Copy.openAppInfo[l], Pill.PRIMARY) {
+            CallManager.safe("appinfo") { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", packageName, null))) }
+        }, lp(top = dp(12)))
+        addView(pill(Copy.retry[l]) { Prefs.setRoleDenied(this@SettingsActivity, false); requestRole(RoleManager.ROLE_DIALER) }, lp(top = dp(8)))
+        addView(text(Copy.roleNoDots[l], 15f, K.INK_2), lp(top = dp(10)))
+        addView(pill(Copy.openDefaultApps[l]) { openDefaultApps() }, lp(top = dp(6)))
     }
 
     private fun section(s: String) = heading(s, 22f).apply { setPadding(0, dp(26), 0, dp(6)) }

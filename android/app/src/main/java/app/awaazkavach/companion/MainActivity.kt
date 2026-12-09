@@ -40,8 +40,9 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = K.BLUE_DARK
+        edgeToEdge(lightBars = false)
         Notifier.ensureChannels(this)
+        Shield.flush(this)
         Store.purgeOld(this)
         readIntent(intent)
         build()
@@ -81,8 +82,9 @@ class MainActivity : Activity() {
 
         val bar = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(K.BLUE_DARK)
-            setPadding(dp(16), dp(12), dp(8), dp(12))
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(K.BLUE_DARK, 0xFF1546B0.toInt()))
+            setPadding(dp(16), dp(10), dp(8), dp(10))
+            elevation = dpf(4f)
         }
         bar.addView(ImageView(this).apply { setImageResource(R.drawable.ic_launcher) }, LinearLayout.LayoutParams(dp(36), dp(36)))
         bar.addView(LinearLayout(this).apply {
@@ -93,6 +95,7 @@ class MainActivity : Activity() {
         }, lp(0, -2, weight = 1f))
         bar.addView(roundIcon(R.drawable.ic_report, Copy.reports[lang]) { startActivity(Intent(this, ReportsActivity::class.java)) })
         bar.addView(roundIcon(R.drawable.ic_settings, Copy.settings[lang]) { startActivity(Intent(this, SettingsActivity::class.java)) })
+        bar.padForBars(top = true)
         root.addView(bar)
 
         content = FrameLayout(this)
@@ -100,7 +103,8 @@ class MainActivity : Activity() {
 
         tabs = LinearLayout(this).apply {
             setBackgroundColor(K.WHITE); elevation = dpf(8f)
-            setPadding(0, dp(6), 0, dp(6))
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), dp(6), dp(4), dp(6))
         }
         for ((id, icon, label) in listOf(
             Triple(TAB_KEYPAD, R.drawable.ic_dialpad, Copy.tabKeypad[lang]),
@@ -108,6 +112,7 @@ class MainActivity : Activity() {
             Triple(TAB_CONTACTS, R.drawable.ic_person, Copy.tabContacts[lang]),
             Triple(TAB_KAVACH, R.drawable.ic_shield, Copy.tabKavach[lang]),
         )) tabs.addView(tabButton(id, icon, label), lp(0, -2, weight = 1f))
+        tabs.padForBars(bottom = true)
         root.addView(tabs)
 
         setContentView(root)
@@ -125,17 +130,25 @@ class MainActivity : Activity() {
     private fun tabButton(id: String, iconRes: Int, label: String): View {
         val on = id == tab
         return LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
             isClickable = true; isFocusable = true
             contentDescription = label + if (on) ", ${Copy.selected[lang]}" else ""
             minimumHeight = dp(64)
-            setOnClickListener { tab = id; build() }
+            background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(K.BLUE_100), null, rounded(K.WHITE, dpf(16f)))
+            setOnClickListener { if (tab != id) { tab = id; build() } }
             val pillBg = FrameLayout(context).apply {
                 background = if (on) rounded(K.BLUE_100, dpf(16f)) else null
-                addView(icon(iconRes, if (on) K.BLUE_DARK else K.INK_2, 26), FrameLayout.LayoutParams(dp(26), dp(26), Gravity.CENTER))
+                addView(icon(iconRes, if (on) K.BLUE_DARK else K.INK_2, 24), FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER))
             }
-            addView(pillBg, LinearLayout.LayoutParams(dp(64), dp(32)))
-            addView(text(label, 14f, if (on) K.BLUE_DARK else K.INK_2, bold = on).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO })
+            addView(pillBg, LinearLayout.LayoutParams(dp(60), dp(32)).apply { gravity = Gravity.CENTER_HORIZONTAL })
+            // One line, shrinks to fit (Telugu words are long), never cut off.
+            addView(TextView(context).apply {
+                text = label; setTextColor(if (on) K.BLUE_DARK else K.INK_2); gravity = Gravity.CENTER
+                maxLines = 1; includeFontPadding = false
+                if (on) typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+                setAutoSizeTextTypeUniformWithConfiguration(10, 14, 1, TypedValue.COMPLEX_UNIT_SP)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(-1, dp(24)).apply { topMargin = dp(4) })
         }
     }
 
@@ -231,7 +244,7 @@ class MainActivity : Activity() {
         }
         val calls = PhoneData.recents(this)
         if (calls.isEmpty()) col.addView(text(Copy.noRecent[lang], 20f, K.INK_2, center = true), lp(top = dp(32)))
-        for (c in calls) {
+        for ((i, c) in calls.withIndex()) {
             val name = c.name ?: PhoneData.nameFor(this, c.number)
             val (typeLabel, typeColor) = when (c.type) {
                 CallLog.Calls.MISSED_TYPE, CallLog.Calls.REJECTED_TYPE -> Copy.missed[lang] to K.RED
@@ -239,7 +252,7 @@ class MainActivity : Activity() {
                 else -> Copy.incomingType[lang] to K.INK_2
             }
             val sub = typeLabel + " · " + DateUtils.getRelativeTimeSpanString(c.date, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
-            col.addView(personRow(name, c.number, sub, typeColor), lp(top = dp(8)))
+            col.addView(personRow(name, c.number, sub, typeColor) { openNumber(c.number, name) }.also { it.reveal(minOf(i, 8) * 30L) }, lp(top = dp(8)))
         }
         return ScrollView(this).apply { addView(col) }
     }
@@ -263,7 +276,7 @@ class MainActivity : Activity() {
             list.removeAllViews()
             val found = PhoneData.contacts(this, search)
             if (found.isEmpty()) list.addView(text(Copy.noContacts[lang], 19f, K.INK_2, center = true), lp(top = dp(24)))
-            for (c in found) list.addView(personRow(c.name, c.number, prettyNumber(c.number), K.INK_2), lp(top = dp(8)))
+            for (c in found) list.addView(contactCard(c), lp(top = dp(8)))
         }
         field.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) { }
@@ -271,6 +284,7 @@ class MainActivity : Activity() {
             override fun afterTextChanged(s: Editable?) { search = s?.toString().orEmpty(); fill() }
         })
         col.addView(field)
+        col.addView(pill("＋  " + Copy.newContact[lang]) { CallManager.safe("new") { startActivity(PhoneData.newContactIntent(null)) } }, lp(top = dp(10)))
         col.addView(list, lp(top = dp(4)))
         fill()
         return ScrollView(this).apply { addView(col) }
@@ -282,17 +296,71 @@ class MainActivity : Activity() {
         build()
     }
 
-    /** One row: avatar, name (or "Unknown"), detail line, and a big green call button. */
-    private fun personRow(name: String?, number: String, sub: String, subColor: Int): View {
+    private fun openNumber(number: String, name: String?) =
+        startActivity(Intent(this, NumberActivity::class.java).putExtra(NumberActivity.EXTRA_NUMBER, number).putExtra(NumberActivity.EXTRA_NAME, name))
+
+    /** A contact: tap to open all their numbers with Call, Message and Edit. */
+    private val expanded = HashSet<Long>()
+    private fun contactCard(c: PhoneData.Contact): View {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = rounded(K.WHITE, dpf(18f), dp(1), K.LINE) }
+        val open = c.id in expanded
+        val head = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), dp(10), dp(10), dp(10))
+            isClickable = true; isFocusable = true
+            background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(K.BLUE_100), null, rounded(K.WHITE, dpf(18f)))
+            contentDescription = c.name + ", " + c.numbers.size
+            setOnClickListener { if (!expanded.remove(c.id)) expanded += c.id; val parent = box.parent as LinearLayout; val i = parent.indexOfChild(box); parent.removeViewAt(i); parent.addView(contactCard(c), i, lp(top = dp(8))) }
+        }
+        head.addView(avatar(c.name, 52), LinearLayout.LayoutParams(dp(52), dp(52)))
+        head.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, dp(8), 0)
+            addView(text(c.name, 20f, K.INK, bold = true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
+            addView(text(prettyNumber(c.numbers.first()) + if (c.numbers.size > 1) "  +${c.numbers.size - 1}" else "", 15f, K.INK_2))
+        }, lp(0, -2, weight = 1f))
+        head.addView(icon(R.drawable.ic_expand, K.INK_2, 28).apply { rotation = if (open) 180f else 0f })
+        box.addView(head)
+        if (open) {
+            val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), 0, dp(14), dp(14)) }
+            for (n in c.numbers) body.addView(LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(6), 0, dp(6))
+                addView(text(prettyNumber(n), 19f, K.INK), lp(0, -2, weight = 1f))
+                addView(roundMini(R.drawable.ic_message, Copy.message[lang] + " " + n, K.BLUE) { PhoneData.sms(this@MainActivity, n) })
+                addView(roundMini(R.drawable.ic_call, Copy.call[lang] + " " + n, K.GREEN_CALL) { PhoneData.placeCall(this@MainActivity, n) })
+            })
+            body.addView(LinearLayout(this).apply {
+                weightSum = 2f
+                addView(chipAction(R.drawable.ic_edit, Copy.editContact[lang]) { CallManager.safe("edit") { startActivity(PhoneData.editContactIntent(c)) } }, lp(0, -2, weight = 1f).apply { marginEnd = dp(6) })
+                addView(chipAction(R.drawable.ic_history, Copy.callHistory[lang]) { openNumber(c.numbers.first(), c.name) }, lp(0, -2, weight = 1f).apply { marginStart = dp(6) })
+            }, lp(top = dp(8)))
+            box.addView(body)
+            body.reveal()
+        }
+        return box
+    }
+
+    private fun roundMini(res: Int, label: String, bg: Int, onClick: () -> Unit) = FrameLayout(this).apply {
+        background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x44FFFFFF), oval(bg), null)
+        isClickable = true; isFocusable = true; contentDescription = label
+        setOnClickListener { onClick() }
+        addView(icon(res, K.WHITE, 24), FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER))
+        layoutParams = LinearLayout.LayoutParams(dp(52), dp(52)).apply { marginStart = dp(8) }
+    }
+
+    /** One row: avatar, name (or "Unknown"), any warning sign, detail line, and a big green call button. Tap the row for the number's card. */
+    private fun personRow(name: String?, number: String, sub: String, subColor: Int, onOpen: (() -> Unit)? = null): View {
         val row = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
-            background = rounded(K.WHITE, dpf(18f), dp(1), K.LINE)
+            background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(K.BLUE_100), rounded(K.WHITE, dpf(18f), dp(1), K.LINE), null)
             setPadding(dp(12), dp(10), dp(10), dp(10))
+            if (onOpen != null) { isClickable = true; isFocusable = true; setOnClickListener { onOpen() } }
         }
         row.addView(avatar(name, 52, if (name == null) K.RED_BG else K.BLUE_100, if (name == null) K.RED else K.BLUE_DARK), LinearLayout.LayoutParams(dp(52), dp(52)))
         val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, dp(8), 0) }
         texts.addView(text(name ?: prettyNumber(number).ifEmpty { Copy.hidden[lang] }, 20f, K.INK, bold = true).apply { maxLines = 1 })
-        if (name == null) texts.addView(text("⚠ " + Copy.unknown[lang], 15f, K.RED, bold = true))
+        val sign = Shield.signals(this, number).firstOrNull()
+        if (sign != null) texts.addView(text((if (sign.level == Shield.Level.INFO) "ℹ " else "⚠ ") + sign.text(lang), 14f,
+            if (sign.level == Shield.Level.INFO) K.BLUE_DARK else K.RED, bold = true).apply { maxLines = 2 })
+        else if (name == null) texts.addView(text("⚠ " + Copy.unknown[lang], 15f, K.RED, bold = true))
         texts.addView(text(sub, 15f, subColor).apply { maxLines = 1 })
         row.addView(texts, lp(0, -2, weight = 1f))
         row.addView(FrameLayout(this).apply {

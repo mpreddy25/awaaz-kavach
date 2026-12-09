@@ -25,13 +25,18 @@ class AfterCallActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = K.BLUE_DARK
         Notifier.cancelAfter(this)
         render()
     }
 
     private fun report(): Store.Report {
         val demo = intent.getBooleanExtra(EXTRA_DEMO, false)
+        // From a number's card ("Report"): no call just ended, only the number.
+        intent.getStringExtra(EXTRA_NUMBER)?.let { n ->
+            val now = System.currentTimeMillis()
+            return Store.Report(id = now, number = n, name = intent.getStringExtra(EXTRA_NAME), at = now, seconds = 0,
+                verdict = "BE_CAREFUL", rule = "", transcript = "", to1930 = false)
+        }
         val info = AfterCall.pending
         val heard = intent.getStringExtra(EXTRA_HEARD).orEmpty()
         val start = intent.getLongExtra(EXTRA_CALL_START, info?.addedAt ?: 0L)
@@ -50,10 +55,9 @@ class AfterCallActivity : Activity() {
         val r = saved ?: report()
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(28), dp(20), dp(32))
-            setBackgroundColor(K.BG)
+            setPadding(dp(20), dp(12), dp(20), dp(32))
         }
-        col.addView(text(Copy.ended[lang], 18f, K.INK_2, bold = true))
+        if (!intent.hasExtra(EXTRA_NUMBER)) col.addView(text(Copy.ended[lang], 18f, K.INK_2, bold = true))
         col.addView(heading(r.name ?: prettyNumber(r.number).ifEmpty { Copy.hidden[lang] }, 30f), lp(top = dp(4)))
         if (r.seconds > 0) col.addView(text("${Copy.duration[lang]}: ${formatDuration(r.seconds)}", 18f, K.INK_2))
 
@@ -79,7 +83,34 @@ class AfterCallActivity : Activity() {
             val helpline = CheckBox(this).apply { text = Copy.report1930[lang]; textSize = 20f; isChecked = r.verdict == "SCAM"; setTextColor(K.INK); minHeight = dp(56) }
             box.addView(kavach, lp(top = dp(6)))
             box.addView(helpline)
-            box.addView(pill("🛡  " + Copy.reportButton[lang], Pill.PRIMARY) { submit(r, kavach.isChecked, helpline.isChecked) }, lp(top = dp(12)))
+            // Optional: warn other users through the community server (only when it is set up).
+            var category = if (r.rule.isNotBlank()) Shield.categoryForRule(r.rule) else "other"
+            val community = CheckBox(this).apply { text = Copy.shareConsent[lang]; textSize = 18f; isChecked = false; setTextColor(K.INK); minHeight = dp(56) }
+            val canShare = Shield.serverOn() && r.number.isNotBlank() && !Shield.is1600(r.number) && !Shield.is140(r.number)
+            if (canShare) {
+                box.addView(community)
+                box.addView(text(Copy.whatKind[lang], 16f, K.INK_2, bold = true), lp(top = dp(6)))
+                val chips = android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
+                val row = LinearLayout(this)
+                fun paint() { for (i in 0 until row.childCount) (row.getChildAt(i) as android.widget.Button).let { b ->
+                    val on = b.tag == category
+                    b.background = rounded(if (on) K.BLUE else K.WHITE, dpf(22f), dp(2), K.BLUE); b.setTextColor(if (on) K.WHITE else K.BLUE_DARK)
+                    b.contentDescription = b.text.toString() + if (on) ", " + Copy.selected[lang] else "" } }
+                for (c in Shield.categories) row.addView(android.widget.Button(this).apply {
+                    tag = c; text = Shield.categoryLabel(c)[lang]; isAllCaps = false; textSize = 16f; stateListAnimator = null
+                    setPadding(dp(14), 0, dp(14), 0); minHeight = dp(48)
+                    setOnClickListener { category = c; community.isChecked = true; paint() }
+                }, LinearLayout.LayoutParams(-2, dp(48)).apply { marginEnd = dp(8) })
+                paint()
+                chips.addView(row)
+                box.addView(chips, lp(top = dp(4)))
+            }
+            box.addView(pill("🛡  " + Copy.reportButton[lang], Pill.PRIMARY) {
+                if (canShare && community.isChecked) Shield.share(this, r.number, category, "", lang) { sent ->
+                    Toast.makeText(this, if (sent) Copy.sentToCommunity[lang] else Copy.queuedForCommunity[lang], Toast.LENGTH_SHORT).show()
+                }
+                submit(r, kavach.isChecked, helpline.isChecked)
+            }, lp(top = dp(12)))
             col.addView(box, lp(top = dp(10)))
             col.addView(pill(Copy.notSuspicious[lang]) { finishToHome() }, lp(top = dp(12)))
             col.addView(pill("🎙  " + Copy.tellWhatHappened[lang]) { openCheck() }, lp(top = dp(10)))
@@ -91,7 +122,8 @@ class AfterCallActivity : Activity() {
             }
             col.addView(pill(Copy.done[lang]) { finishToHome() }, lp(top = dp(10)))
         }
-        setContentView(ScrollView(this).apply { addView(col); setBackgroundColor(K.BG) })
+        setContentView(screen(Copy.reportTitle[lang], col))
+        col.reveal()
     }
 
     private fun submit(r: Store.Report, toKavach: Boolean, to1930: Boolean) {
@@ -129,5 +161,7 @@ class AfterCallActivity : Activity() {
         const val EXTRA_HEARD = "heard"
         const val EXTRA_RULE = "rule"
         const val EXTRA_CALL_START = "start"
+        const val EXTRA_NUMBER = "number"
+        const val EXTRA_NAME = "name"
     }
 }

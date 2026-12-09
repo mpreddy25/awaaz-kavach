@@ -14,14 +14,12 @@ class ReportsActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = K.BLUE_DARK
     }
 
     override fun onResume() { super.onResume(); render() }
 
     private fun render() {
-        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(24), dp(16), dp(40)); setBackgroundColor(K.BG) }
-        col.addView(heading(Copy.reports[lang], 30f))
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(8), dp(16), dp(40)) }
         val all = Store.reports(this)
         if (all.isEmpty()) col.addView(text(Copy.noReports[lang], 20f, K.INK_2, center = true), lp(top = dp(40)))
         val rules = Kavach.rules(this)
@@ -40,7 +38,7 @@ class ReportsActivity : Activity() {
                 addView(row, lp(top = dp(10)))
             }, lp(top = dp(12)))
         }
-        setContentView(ScrollView(this).apply { addView(col); setBackgroundColor(K.BG) })
+        setContentView(screen(Copy.reports[lang], col))
     }
 
     /** Share the complaint draft (for example to a son or daughter on WhatsApp). Only when tapped. */

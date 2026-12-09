@@ -12,14 +12,24 @@ android {
         applicationId = "app.awaazkavach.companion"
         minSdk = 29          // Android 10: CallScreeningService with the call-screening role
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0-finale"
+        versionCode = 3
+        versionName = "0.3.0-finale"
+
+        // The community spam-report server (Azure Functions), e.g. https://<app>.azurewebsites.net/
+        // Not a secret. Set it in android/spam-api.txt (one line) or with -PspamApi=...; empty = off.
+        val spamApi = (project.findProperty("spamApi") as String?)
+            ?: rootProject.file("spam-api.txt").takeIf { it.exists() }?.readText()?.trim() ?: ""
+        buildConfigField("String", "SPAM_API", "\"$spamApi\"")
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
         }
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     compileOptions {

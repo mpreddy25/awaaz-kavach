@@ -73,8 +73,7 @@ class CallActivity : Activity(), ListenEngine.Events {
         setShowWhenLocked(true)
         setTurnScreenOn(true)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        window.statusBarColor = K.NAVY
-        window.navigationBarColor = K.NAVY
+        edgeToEdge(lightBars = false)
         demo = intent.getBooleanExtra(EXTRA_DEMO, false)
         root = FrameLayout(this).apply {
             background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(K.NAVY_2, K.NAVY))
@@ -156,6 +155,7 @@ class CallActivity : Activity(), ListenEngine.Events {
             setPadding(dp(20), dp(28), dp(20), dp(28))
         }
         scroll.addView(col)
+        scroll.padForBars(top = true, bottom = true)
         root.addView(scroll)
 
         // Brand row
@@ -171,12 +171,19 @@ class CallActivity : Activity(), ListenEngine.Events {
         col.addView(text(who, 34f, K.WHITE, bold = true, center = true).apply { isAccessibilityHeading = true }, lp(top = dp(14)))
         if (s.name != null && s.number.isNotBlank()) col.addView(text(prettyNumber(s.number), 20f, 0xFFB9D0FF.toInt(), center = true))
         if (s.unknown) col.addView(text(Copy.unknown[lang], 18f, 0xFFFFB4AB.toInt(), bold = true, center = true))
+        // What Kavach knows about this number: blocked, reported, community reports, 1600/140 series.
+        if (lookedUp != s.number) { lookedUp = s.number; community = null
+            if (!demo) Shield.lookup(s.number) { c -> if (c != null && lookedUp == s.number) { community = c; refresh() } } }
+        val signs = (if (demo) listOf(Shield.Signal(Shield.Kind.COMMUNITY, Shield.Level.DANGER) { Copy.sigCommunity[it].format(12, Copy.catOtp[it] + " (9), " + Copy.catArrest[it] + " (3)", "2 h") })
+            else Shield.signals(this, s.number)).toMutableList()
+        community?.let { c -> Shield.communitySignal(c)?.let { signs.add(0, it) } }
+        for (sig in signs.take(2)) col.addView(signalBadge(sig, lang, dark = true), lp(top = dp(8)))
 
         val status = text(statusText(s), 20f, 0xFFDBE7FF.toInt(), center = true).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
         timerView = status
         col.addView(status, lp(top = dp(8)))
 
-        if (s.unknown) col.addView(warningBanner(), lp(top = dp(18)))
+        if (s.unknown) col.addView(warningBanner().also { if (ringing && !bannerShown) { bannerShown = true; it.reveal(150) } }, lp(top = dp(18)))
 
         if (ringing && (demo || CallManager.calls.size <= 1)) {
             renderIncoming(col, s)
@@ -184,8 +191,13 @@ class CallActivity : Activity(), ListenEngine.Events {
             CallManager.waiting()?.let { col.addView(waitingCard(it), lp(top = dp(16))) }
             renderActive(col, s)
         }
-        if (alarmShown) root.addView(alarmView(), FrameLayout.LayoutParams(-1, -1))
+        if (alarmShown) root.addView(alarmView().also { it.padForBars(top = true, bottom = true); if (!alarmRevealed) { alarmRevealed = true; it.popIn() } }, FrameLayout.LayoutParams(-1, -1))
     }
+
+    private var bannerShown = false
+    private var lookedUp: String? = null
+    private var community: Shield.Community? = null
+    private var alarmRevealed = false
 
     private fun statusText(s: Shown): String = when (s.state) {
         Call.STATE_RINGING -> Copy.incomingCall[lang]
@@ -210,9 +222,18 @@ class CallActivity : Activity(), ListenEngine.Events {
     private fun renderIncoming(col: LinearLayout, s: Shown) {
         val row = LinearLayout(this).apply { gravity = Gravity.CENTER; weightSum = 2f }
         row.addView(roundAction(R.drawable.ic_call_end, Copy.decline[lang], K.RED_BRIGHT, size = 88) { onDecline() }, lp(0, -2, weight = 1f))
-        row.addView(roundAction(R.drawable.ic_call, Copy.answer[lang], K.GREEN_CALL, size = 88) { onAnswer() }, lp(0, -2, weight = 1f))
+        val answer = roundAction(R.drawable.ic_call, Copy.answer[lang], K.GREEN_CALL, size = 88) { onAnswer() }
+        answer.getChildAt(0).breathe()
+        row.addView(answer, lp(0, -2, weight = 1f))
         col.addView(View(this), lp(h = 0, weight = 1f))
         col.addView(row, lp(top = dp(40)))
+        // Truecaller-style: decline and block in one tap (never for 1600, 140 or emergency numbers).
+        if (s.unknown && (demo || Shield.canBlock(this, s.number).first))
+            col.addView(pill("⛔  " + Copy.decline[lang] + " + " + Copy.block[lang], Pill.GHOST_DARK) {
+                if (!demo) Shield.block(this, s.number)
+                android.widget.Toast.makeText(this, Copy.blockDone[lang], android.widget.Toast.LENGTH_SHORT).show()
+                onDecline()
+            }, lp(top = dp(18)))
     }
 
     private fun renderActive(col: LinearLayout, s: Shown) {

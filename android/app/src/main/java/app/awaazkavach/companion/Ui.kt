@@ -15,6 +15,7 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 
 /**
@@ -159,3 +160,136 @@ fun prettyNumber(raw: String?): String {
 }
 
 fun formatDuration(seconds: Long): String = "%d:%02d".format(seconds / 60, seconds % 60)
+
+// ---------- edge to edge (Android 15 draws apps under the status bar) ----------
+
+/**
+ * Draws behind the status and navigation bars on every Android version, the same way Android 15
+ * forces it, so each screen pads itself with [padForBars] and nothing hides under the clock or
+ * the battery icon. lightBars: dark icons on a light screen.
+ */
+fun android.app.Activity.edgeToEdge(lightBars: Boolean) {
+    if (android.os.Build.VERSION.SDK_INT >= 30) {
+        window.setDecorFitsSystemWindows(false)
+        val flag = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        window.insetsController?.setSystemBarsAppearance(if (lightBars) flag else 0, flag)
+    } else {
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or (if (lightBars) View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR else 0)
+    }
+    @Suppress("DEPRECATION")
+    window.statusBarColor = Color.TRANSPARENT
+    @Suppress("DEPRECATION")
+    window.navigationBarColor = Color.TRANSPARENT
+}
+
+/** Adds the status-bar height on top and/or the navigation-bar (and keyboard) height below. */
+fun View.padForBars(top: Boolean = false, bottom: Boolean = false) {
+    val l = paddingLeft; val t = paddingTop; val r = paddingRight; val b = paddingBottom
+    setOnApplyWindowInsetsListener { v, ins ->
+        val (it0, ib) = if (android.os.Build.VERSION.SDK_INT >= 30) {
+            val bars = ins.getInsets(android.view.WindowInsets.Type.systemBars())
+            val ime = ins.getInsets(android.view.WindowInsets.Type.ime())
+            bars.top to maxOf(bars.bottom, ime.bottom)
+        } else {
+            @Suppress("DEPRECATION")
+            ins.systemWindowInsetTop to ins.systemWindowInsetBottom
+        }
+        v.setPadding(l, t + if (top) it0 else 0, r, b + if (bottom) ib else 0)
+        ins
+    }
+    requestApplyInsets()
+}
+
+/**
+ * A full screen with a blue top bar (back arrow and title) and a scrolling body, padded for the
+ * status bar and the navigation bar. Used by every screen except the call screens.
+ */
+fun android.app.Activity.screen(title: String, body: View, scroll: Boolean = true, actions: List<View> = emptyList()): View {
+    edgeToEdge(lightBars = false)
+    val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(K.BG) }
+    val bar = LinearLayout(this).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(K.BLUE_DARK, 0xFF1546B0.toInt()))
+        setPadding(dp(4), dp(6), dp(8), dp(6))
+        elevation = dpf(4f)
+    }
+    bar.addView(iconButton(R.drawable.ic_arrow_back, Copy.back[Prefs.lang(this)], K.WHITE) { finish() })
+    bar.addView(text(title, 22f, K.WHITE, bold = true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; isAccessibilityHeading = true },
+        lp(0, -2, weight = 1f).apply { marginStart = dp(4) })
+    actions.forEach { bar.addView(it) }
+    bar.padForBars(top = true)
+    root.addView(bar)
+    val content: View = if (scroll) ScrollView(this).apply { isFillViewport = true; addView(body); clipToPadding = false } else body
+    content.padForBars(bottom = true)
+    root.addView(content, lp(h = 0, weight = 1f))
+    return root
+}
+
+/** A 52 dp round icon button (ripple), labelled for TalkBack. */
+fun Context.iconButton(res: Int, label: String, tint: Int, onClick: () -> Unit) = FrameLayout(this).apply {
+    contentDescription = label; isClickable = true; isFocusable = true
+    background = RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), null, oval(Color.WHITE))
+    setOnClickListener { onClick() }
+    addView(icon(res, tint, 26), FrameLayout.LayoutParams(dp(26), dp(26), Gravity.CENTER))
+    layoutParams = LinearLayout.LayoutParams(dp(52), dp(52))
+}
+
+/** A soft rounded chip with an icon and a label, for actions on a person's card. */
+fun Context.chipAction(res: Int, label: String, fg: Int = K.BLUE_DARK, bg: Int = K.BLUE_50, onClick: () -> Unit) = LinearLayout(this).apply {
+    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+    isClickable = true; isFocusable = true; contentDescription = label
+    background = RippleDrawable(ColorStateList.valueOf(0x22000000), rounded(bg, dpf(18f)), null)
+    setPadding(dp(4), dp(12), dp(4), dp(10))
+    minimumHeight = dp(76)
+    setOnClickListener { onClick() }
+    addView(icon(res, fg, 26), LinearLayout.LayoutParams(dp(26), dp(26)))
+    addView(text(label, 14f, fg, bold = true, center = true).apply {
+        maxLines = 2; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+}
+
+/** The coloured line that explains why a number is flagged: always words and an icon, never colour alone. */
+fun Context.signalBadge(s: Shield.Signal, lang: String, dark: Boolean = false): View {
+    val (bg, fg, mark) = when (s.level) {
+        Shield.Level.DANGER -> Triple(if (dark) 0x40E5372A else K.RED_BG, if (dark) K.WHITE else K.RED, "⚠")
+        Shield.Level.CAUTION -> Triple(if (dark) 0x40FFB020 else K.AMBER_BG, if (dark) K.WHITE else K.AMBER, "⚠")
+        Shield.Level.INFO -> Triple(if (dark) 0x332E6BFF else K.BLUE_50, if (dark) K.WHITE else K.BLUE_DARK, "ℹ")
+    }
+    return text("$mark  " + s.text(lang), 16f, fg, bold = true).apply {
+        background = rounded(bg, dpf(14f)); setPadding(dp(12), dp(8), dp(12), dp(8))
+    }
+}
+
+// ---------- motion (always skipped when the phone asks for no animations) ----------
+
+/** Fades and lifts a view in. */
+fun View.reveal(delay: Long = 0) {
+    if (context.reducedMotion()) return
+    alpha = 0f; translationY = context.dpf(16f)
+    animate().alpha(1f).translationY(0f).setStartDelay(delay).setDuration(260)
+        .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+}
+
+/** Pops a view in from slightly smaller (the red alarm, the verdict). */
+fun View.popIn() {
+    if (context.reducedMotion()) return
+    alpha = 0f; scaleX = 0.92f; scaleY = 0.92f
+    animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(280)
+        .setInterpolator(android.view.animation.OvershootInterpolator(1.2f)).start()
+}
+
+/** A gentle, endless breathing pulse (the Answer button while ringing). */
+fun View.breathe() {
+    if (context.reducedMotion()) return
+    val a = android.animation.ObjectAnimator.ofPropertyValuesHolder(this,
+        android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.08f),
+        android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.08f))
+    a.duration = 900; a.repeatCount = android.animation.ValueAnimator.INFINITE; a.repeatMode = android.animation.ValueAnimator.REVERSE
+    a.start()
+    addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+        override fun onViewAttachedToWindow(v: View) { }
+        override fun onViewDetachedFromWindow(v: View) { a.cancel() }
+    })
+}

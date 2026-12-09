@@ -10,17 +10,29 @@ import android.telecom.CallScreeningService
 
 /**
  * Bound by the phone app for each incoming call while Kavach holds the call-screening role.
- * It always lets the call ring as normal: it never blocks, rejects, silences or hides a call.
+ * It lets every call ring as normal, except numbers the elder blocked themselves.
  * For a number that is not a saved contact it shows the warning and starts watching for the end.
  */
 class KavachScreeningService : CallScreeningService() {
 
     override fun onScreenCall(details: Call.Details) {
-        // Answer the system first, with "allow", so nothing here can delay the call.
+        val number = details.handle?.schemeSpecificPart
+        val incoming = details.callDirection == Call.Details.DIRECTION_INCOMING
+
+        // The one exception to "never block": a number the elder blocked themselves. Never 1600,
+        // 140 or emergency numbers (Shield.block refuses those). The call still goes in the call
+        // log, and Kavach keeps its own list of stopped calls.
+        val blocked = incoming && try { Shield.isBlocked(this, number) && Shield.canBlock(this, number!!).first } catch (e: Exception) { false }
+        if (blocked) {
+            respondToCall(details, CallResponse.Builder().setDisallowCall(true).setRejectCall(true)
+                .setSkipCallLog(false).setSkipNotification(true).build())
+            try { Shield.logBlockedCall(this, number!!) } catch (e: Exception) { }
+            return
+        }
+        // Otherwise answer "allow" first, so nothing here can delay the call.
         respondToCall(details, CallResponse.Builder().build())
 
-        if (details.callDirection != Call.Details.DIRECTION_INCOMING) return
-        val number = details.handle?.schemeSpecificPart
+        if (!incoming) return
         if (!number.isNullOrBlank() && isSavedContact(this, number)) return
 
         // When Kavach is the phone app, its own incoming screen carries the warning.
