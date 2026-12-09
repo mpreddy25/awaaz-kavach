@@ -46,6 +46,7 @@ Record each decision with the reason and who made it. Newest at the bottom.
 | 2026-12-08 | Business: free for families; paid by banks, insurers or telecoms; the price is an estimate and no bank is named as a partner | Nothing is signed; a judge from MoneyControl or a VC will test any number or name | Claude, from the product plan. Final (owner, 2026-12-08) |
 
 | 2026-12-08 | First-run setup is offered by a card on Home on the first visit, not forced as the first screen | The organiser's check is that the app opens on its main screen; a grader must not land on a form. Setup stays one tap away and can be changed later from About | Claude. Final (owner, 2026-12-08) |
+| 2026-12-09 | Add a small native Android companion for the finale: automatic warning on calls from unknown numbers and a 'check this call?' prompt after they end; it does not listen to the call (Android gives ordinary apps silence during a call). Go/no-go Fri 11 Dec; the web app stays the fallback | Answers 'no time to open an app' | Owner (decision card), replaces the 8 Dec 'native Android after the finale' row only for this companion. Final (owner, 2026-12-09) |
 
 ## Still open
 
