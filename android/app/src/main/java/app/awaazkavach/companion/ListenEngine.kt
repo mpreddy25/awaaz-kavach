@@ -1,0 +1,180 @@
+package app.awaazkavach.companion
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.MediaRecorder
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.ParcelFileDescriptor
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import kotlin.math.log10
+import kotlin.math.sqrt
+
+/**
+ * Listen: hears the call on speaker and turns the caller's words into text, a phrase at a time.
+ * On Android 13+ Kavach opens the microphone itself and feeds that audio to the speech recogniser
+ * (EXTRA_AUDIO_SOURCE), so it can also tell whether Android is giving it real sound or the silence
+ * some phones give apps during a call. Older phones use the recogniser's own microphone.
+ * Only runs while the elder has it on; nothing is recorded as audio.
+ */
+class ListenEngine(private val ctx: Context, private val events: Events) {
+
+    interface Events {
+        fun onLevel(level01: Float)
+        fun onPartial(text: String)
+        fun onFinal(text: String)
+        /** Android gives this app silence during the call (seen on some phones). */
+        fun onBlocked()
+        fun onUnavailable()
+    }
+
+    private val main = Handler(Looper.getMainLooper())
+    private var lang = "te-IN"
+    @Volatile private var on = false
+    private var recognizer: SpeechRecognizer? = null
+    private var ownMic = Build.VERSION.SDK_INT < 33   // true: let the recogniser use its own microphone
+    private var pipeOut: ParcelFileDescriptor.AutoCloseOutputStream? = null
+    private var pipeIn: ParcelFileDescriptor? = null
+    private var capture: Thread? = null
+    private var sessionErrors = 0
+
+    val running get() = on
+
+    fun start(lang: String) {
+        if (on) return
+        if (!SpeechRecognizer.isRecognitionAvailable(ctx)) { events.onUnavailable(); return }
+        this.lang = lang
+        on = true
+        sessionErrors = 0
+        if (!ownMic) startCapture()
+        listenOnce()
+    }
+
+    fun stop() {
+        on = false
+        recognizer?.let { r -> CallManager.safe("rec") { r.cancel(); r.destroy() } }
+        recognizer = null
+        closePipe()
+        capture?.interrupt(); capture = null
+    }
+
+    // ---------- our own microphone (Android 13+) ----------
+
+    @SuppressLint("MissingPermission")
+    private fun startCapture() {
+        capture = Thread {
+            val rate = 16000
+            val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+            val rec = try {
+                AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, rate))
+            } catch (e: Exception) { null }
+            if (rec == null || rec.state != AudioRecord.STATE_INITIALIZED) {
+                rec?.release()
+                main.post { switchToOwnMic() }; return@Thread
+            }
+            rec.startRecording()
+            val buf = ShortArray(rate / 10)
+            val bytes = ByteArray(buf.size * 2)
+            var total = 0L; var nonZero = 0L; var judged = false
+            try {
+                while (on && !Thread.currentThread().isInterrupted) {
+                    val n = rec.read(buf, 0, buf.size)
+                    if (n <= 0) break
+                    var sum = 0.0
+                    for (i in 0 until n) {
+                        val s = buf[i].toInt()
+                        if (s != 0) nonZero++
+                        sum += (s * s).toDouble()
+                        bytes[2 * i] = (s and 0xff).toByte(); bytes[2 * i + 1] = (s shr 8 and 0xff).toByte()
+                    }
+                    total += n
+                    val db = if (sum <= 0) -90.0 else 20 * log10(sqrt(sum / n) / 32768.0)
+                    val level = ((db + 60) / 50).toFloat().coerceIn(0f, 1f)
+                    main.post { events.onLevel(level) }
+                    try { pipeOut?.write(bytes, 0, n * 2) } catch (e: Exception) { }
+                    // After 3 s: all-zero samples means Android is muting this app during the call.
+                    if (!judged && total > rate * 3) {
+                        judged = true
+                        if (nonZero * 100 < total) main.post { events.onBlocked(); switchToOwnMic() }  // still try the recogniser's own mic
+                    }
+                }
+            } finally {
+                CallManager.safe("rec") { rec.stop() }
+                rec.release()
+            }
+        }.apply { name = "kavach-listen"; start() }
+    }
+
+    private fun switchToOwnMic() {
+        if (ownMic || !on) return
+        ownMic = true
+        capture?.interrupt(); capture = null
+        closePipe()
+        listenOnce()
+    }
+
+    private fun closePipe() {
+        CallManager.safe("pipe") { pipeOut?.close() }
+        CallManager.safe("pipe") { pipeIn?.close() }
+        pipeOut = null; pipeIn = null
+    }
+
+    // ---------- the speech recogniser, restarted after each phrase ----------
+
+    private fun listenOnce() {
+        if (!on) return
+        recognizer?.let { r -> CallManager.safe("rec") { r.destroy() } }
+        val r = SpeechRecognizer.createSpeechRecognizer(ctx)
+        recognizer = r
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+            .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        if (!ownMic && Build.VERSION.SDK_INT >= 33) {
+            closePipe()
+            val p = ParcelFileDescriptor.createPipe()
+            pipeIn = p[0]; pipeOut = ParcelFileDescriptor.AutoCloseOutputStream(p[1])
+            intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, p[0])
+                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
+                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
+                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, 16000)
+        }
+        r.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) { }
+            override fun onBeginningOfSpeech() { }
+            override fun onRmsChanged(rmsdB: Float) { if (ownMic) events.onLevel(((rmsdB + 2) / 12).coerceIn(0f, 1f)) }
+            override fun onBufferReceived(buffer: ByteArray?) { }
+            override fun onEndOfSpeech() { }
+            override fun onEvent(eventType: Int, params: Bundle?) { }
+            override fun onPartialResults(b: Bundle?) {
+                b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.takeIf { it.isNotBlank() }?.let { events.onPartial(it) }
+            }
+            override fun onResults(b: Bundle?) {
+                sessionErrors = 0
+                b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.takeIf { it.isNotBlank() }?.let { events.onFinal(it) }
+                again(150)
+            }
+            override fun onError(error: Int) {
+                when (error) {
+                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS, SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED -> { stop(); events.onUnavailable() }
+                    SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> again(150)
+                    else -> {
+                        // The recogniser may not accept our audio: fall back to its own microphone once.
+                        if (++sessionErrors >= 3 && !ownMic) switchToOwnMic() else again(600)
+                    }
+                }
+            }
+        })
+        CallManager.safe("rec") { r.startListening(intent) }
+    }
+
+    private fun again(ms: Long) { if (on) main.postDelayed({ listenOnce() }, ms) }
+}

@@ -12,8 +12,8 @@ android {
         applicationId = "app.awaazkavach.companion"
         minSdk = 29          // Android 10: CallScreeningService with the call-screening role
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0-finale"
+        versionCode = 2
+        versionName = "0.2.0-finale"
     }
 
     buildTypes {

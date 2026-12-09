@@ -1,25 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Awaaz Kavach companion. It never blocks, rejects, records or listens to a call, and it makes
-  no network calls of its own: no INTERNET permission. The web app opens in the browser.
+  Awaaz Kavach for Android: the phone app (dialer and call screens), the unknown-call warning,
+  Listen, one-tap reports, and the web app inside the app. It never blocks, rejects or
+  auto-answers a call, and never records call audio. INTERNET is used only by the in-app web page
+  (the Awaaz Kavach site); Android's speech recogniser may use the network on its own.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- To tell a saved contact from an unknown number. If refused, every caller counts as unknown. -->
-    <uses-permission android:name="android.permission.READ_CONTACTS" />
-    <!-- To know when a call has ended, for the "Was that call suspicious?" prompt. Optional. -->
-    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
-    <!-- Android 13+: needed to show the warning at all. -->
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
-    <!-- Lets the app open the browser and the dialer on Android 11+ package visibility rules. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Saved contacts: names on calls, and no warning for people you saved. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Phone state: call end for the after-call question, and which SIMs can call. -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <!-- As the phone app: place calls, show recent calls. -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <!-- Listen and the in-app voice check: only while the elder has them on. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
         </intent>
         <intent>
-            <action android:name="android.intent.action.DIAL" />
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="text/plain" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
     </queries>
 
@@ -31,17 +49,57 @@
         android:supportsRtl="true"
         android:theme="@style/KavachTheme">
 
+        <!-- The phone app: keypad, recent calls, contacts, Kavach. Handles "dial" from other apps. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop">
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.DIAL" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.DIAL" />
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="tel" />
+            </intent-filter>
         </activity>
 
-        <!-- Bound by the phone app for each incoming call while Kavach holds the call-screening role. -->
+        <!-- Incoming and in-call screen. Shows on the lock screen like any phone app. -->
+        <activity
+            android:name=".CallActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true"
+            android:taskAffinity="app.awaazkavach.call"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
+
+        <activity android:name=".AfterCallActivity" android:exported="false" android:taskAffinity="app.awaazkavach.call" android:excludeFromRecents="true" />
+        <activity android:name=".SettingsActivity" android:exported="false" />
+        <activity android:name=".ReportsActivity" android:exported="false" />
+
+        <!-- Kavach's calls, while it is the default phone app. Android keeps ringing the phone. -->
+        <service
+            android:name=".KavachInCallService"
+            android:exported="true"
+            android:permission="android.permission.BIND_INCALL_SERVICE">
+            <meta-data android:name="android.telecom.IN_CALL_SERVICE_UI" android:value="true" />
+            <intent-filter>
+                <action android:name="android.telecom.InCallService" />
+            </intent-filter>
+        </service>
+
+        <receiver android:name=".CallActionReceiver" android:exported="false" />
+
+        <!-- The warning when Kavach is not the phone app (call-screening role). -->
         <service
             android:name=".KavachScreeningService"
             android:exported="true"
@@ -51,7 +109,6 @@
             </intent-filter>
         </service>
 
-        <!-- Phone state changes (ringing, in call, idle): used only to notice that a warned call ended. -->
         <receiver
             android:name=".CallEndReceiver"
             android:exported="true"

@@ -76,6 +76,7 @@ object Notifier {
     }
 
     fun cancelWarning(ctx: Context) = nm(ctx).cancel(ID_WARNING)
+    fun cancelAfter(ctx: Context) = nm(ctx).cancel(ID_AFTER)
 
     private const val FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
@@ -86,6 +87,8 @@ object Notifier {
     private fun dial1930(ctx: Context) = PendingIntent.getActivity(
         ctx, 11, Intent(Intent.ACTION_DIAL, Uri.parse("tel:1930")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), FLAGS)
 
+    /** The check, inside Kavach (the web app in the Kavach tab), in the elder's language. */
     private fun openWebCheck(ctx: Context) = PendingIntent.getActivity(
-        ctx, 12, Intent(Intent.ACTION_VIEW, Uri.parse(Prefs.checkUrl(ctx))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), FLAGS)
+        ctx, 12, Intent(ctx, MainActivity::class.java).putExtra(MainActivity.EXTRA_TAB, MainActivity.TAB_KAVACH)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), FLAGS)
 }

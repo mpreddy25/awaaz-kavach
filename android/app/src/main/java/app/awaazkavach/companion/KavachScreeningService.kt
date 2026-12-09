@@ -23,6 +23,9 @@ class KavachScreeningService : CallScreeningService() {
         val number = details.handle?.schemeSpecificPart
         if (!number.isNullOrBlank() && isSavedContact(this, number)) return
 
+        // When Kavach is the phone app, its own incoming screen carries the warning.
+        if (PhoneData.isDefaultDialer(this)) return
+
         // A hidden number, an unknown number, or contacts not allowed: warn.
         Notifier.showWarning(this)
         CallTracker.onWarned(this)

@@ -12,8 +12,15 @@ object Prefs {
     fun lang(ctx: Context): String = p(ctx).getString("lang", "te") ?: "te"
     fun setLang(ctx: Context, lang: String) = p(ctx).edit().putString("lang", lang).apply()
 
+    /** The language callers usually speak, for Listen. Defaults to the elder's own language. */
+    fun callerLang(ctx: Context): String = p(ctx).getString("callerLang", null) ?: lang(ctx)
+    fun setCallerLang(ctx: Context, lang: String) = p(ctx).edit().putString("callerLang", lang).apply()
+
     /** The web app's Home, in the elder's language, straight on the check (no first-run card). */
     fun checkUrl(ctx: Context): String = "${WEB_APP}?lang=${lang(ctx)}&from=call"
+
+    /** The web app inside Kavach's own screen. */
+    fun appUrl(ctx: Context): String = "${WEB_APP}?lang=${lang(ctx)}&from=app"
 
     // A warned call in progress: when it was warned, and whether it was answered.
     fun warnedAt(ctx: Context): Long = p(ctx).getLong("warnedAt", 0L)
