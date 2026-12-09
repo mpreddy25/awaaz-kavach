@@ -66,6 +66,32 @@ public static class AppCopy
         "పెద్దవాళ్ళ కోసం మాటతో పనిచేసే మోసం కవచం. ఏమి జరిగిందో చెప్పండి, మోసమో కాదో, ఏమి చేయాలో చెబుతుంది. కాల్ స్పీకర్‌లో ఉంటే, మోసగాడు కోడ్ అడిగిన క్షణమే హెచ్చరిస్తుంది.",
         "बुज़ुर्गों के लिए आवाज़ से चलने वाला धोखा-कवच। बताइए क्या हुआ, यह बताएगा कि धोखा है या नहीं और क्या करना है। कॉल स्पीकर पर हो तो ठग के कोड माँगते ही चेतावनी देगा।",
         "A voice-first scam shield for elders. Say what happened and it tells you if it is a scam and what to do. With a call on speaker, it warns you the moment the caller asks for a code.");
+    // ---------- Get the Android app ----------
+    // REVIEW (te, hi)
+    public static readonly Tri GetAppTitle = new("ఆండ్రాయిడ్ యాప్ తీసుకోండి", "Android ऐप लीजिए", "Get the Android app");
+    // REVIEW (te, hi)
+    public static readonly Tri GetAppWhat = new(
+        "అవాజ్ కవచ్ మీ ఫోన్ యాప్‌గా: తెలియని నంబర్ నుండి కాల్ వస్తే పెద్ద హెచ్చరిక, కాల్ స్పీకర్‌లో ఉంటే మోసగాడి మాటలు విని వెంటనే గట్టిగా హెచ్చరిస్తుంది, కాల్ అయిన తర్వాత ఒక్క నొక్కుతో రిపోర్ట్.",
+        "आवाज़ कवच आपके फ़ोन ऐप की तरह: अनजान नंबर से कॉल आए तो बड़ी चेतावनी, कॉल स्पीकर पर हो तो ठग की बात सुनकर तुरंत ज़ोर से चेतावनी, कॉल के बाद एक टैप में रिपोर्ट।",
+        "Awaaz Kavach as your phone app: a big warning when an unknown number calls, a loud alarm the moment a caller on speaker asks for a code or money, and a one-tap report after the call.");
+    // REVIEW (te, hi)
+    public static readonly Tri GetAppButton = new("ఆండ్రాయిడ్ యాప్ డౌన్‌లోడ్ (సుమారు 3 MB)", "Android ऐप डाउनलोड (लगभग 3 MB)", "Download the Android app (about 3 MB)");
+    // REVIEW (te, hi)
+    public static readonly Tri GetAppStep1 = new(
+        "ఆండ్రాయిడ్ 10 లేదా కొత్తది కావాలి. ఇది పరీక్ష వెర్షన్, ప్లే స్టోర్‌లో లేదు. ఇన్‌స్టాల్ చేసేటప్పుడు ఫోన్ \"ఈ మూలం నుండి అనుమతించాలా\" అని అడుగుతుంది: అనుమతించండి.",
+        "Android 10 या नया चाहिए। यह टेस्ट वर्ज़न है, Play Store पर नहीं है। इंस्टॉल करते समय फ़ोन पूछेगा \"इस स्रोत से अनुमति दें?\": अनुमति दीजिए।",
+        "Needs Android 10 or newer. This is a test build, not on the Play Store, so your phone will ask to allow installs from this browser: allow it.");
+    // REVIEW (te, hi)
+    public static readonly Tri GetAppStep2 = new(
+        "యాప్ తెరిచి \"కవచ్‌ను నా ఫోన్ యాప్‌గా చేయి\" నొక్కండి. కాల్స్ మామూలుగానే మోగుతాయి; కవచ్ ఏ కాల్‌నూ ఆపదు, ఎత్తదు. సెట్టింగ్స్‌లో ఎప్పుడైనా పాత ఫోన్ యాప్‌కు మారవచ్చు.",
+        "ऐप खोलकर \"कवच को मेरा फ़ोन ऐप बनाएँ\" दबाइए। कॉल पहले की तरह बजेंगी; कवच कोई कॉल न रोकता है, न उठाता है। सेटिंग्स में कभी भी पुराने फ़ोन ऐप पर लौट सकते हैं।",
+        "Open it and tap \"Make Kavach my phone app\". Calls ring as before; Kavach never blocks or answers a call. You can switch back to your old phone app any time in Settings.");
+    // REVIEW (te, hi)
+    public static readonly Tri GetAppStep3 = new(
+        "కాల్ వింటున్నప్పుడు స్పీకర్ ఆన్ చేయండి. కొన్ని ఫోన్లు కాల్ శబ్దాన్ని యాప్‌లకు ఇవ్వవు; అప్పుడు కవచ్ అదే చెబుతుంది, కాల్ తర్వాత ఏమి జరిగిందో చెప్పండి.",
+        "सुनवाने के लिए कॉल स्पीकर पर रखिए। कुछ फ़ोन कॉल की आवाज़ ऐप को नहीं देते; तब कवच यही बताएगा, और आप कॉल के बाद बताइए क्या हुआ।",
+        "For Listen, put the call on speaker. Some phones keep call sound from apps; Kavach then says so, and you can tell it what happened after the call.");
+
     public static readonly Tri PrivacyTitle = new("మీ గోప్యత", "आपकी गोपनीयता", "Your privacy");
     // REVIEW (te, hi)
     public static readonly Tri PrivacyServer = new(
