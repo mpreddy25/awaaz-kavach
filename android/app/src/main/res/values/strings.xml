@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Everything else is chosen in-app by the elder's language (Copy.kt), not the phone's locale. -->
+    <string name="app_name">Awaaz Kavach</string>
+</resources>

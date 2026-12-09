@@ -1,0 +1,36 @@
+# Build image for the Android companion: JDK 17, Android SDK command-line tools, Gradle.
+# Nothing is installed on the host. Used by android/build-apk.ps1.
+#
+# The Android SDK packages are under Google's Android SDK License Agreement. This image accepts
+# it only when built with --build-arg ACCEPT_ANDROID_SDK_LICENSE=yes, which the owner chooses.
+FROM eclipse-temurin:17-jdk
+
+ARG ACCEPT_ANDROID_SDK_LICENSE=no
+ARG CMDLINE_TOOLS=commandlinetools-linux-11076708_latest.zip
+ARG GRADLE_VERSION=8.10.2
+
+ENV ANDROID_HOME=/opt/android-sdk \
+    ANDROID_SDK_ROOT=/opt/android-sdk \
+    GRADLE_HOME=/opt/gradle
+ENV PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$GRADLE_HOME/bin
+
+RUN apt-get update && apt-get install -y --no-install-recommends unzip wget ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN mkdir -p $ANDROID_HOME/cmdline-tools \
+    && wget -q https://dl.google.com/android/repository/$CMDLINE_TOOLS -O /tmp/tools.zip \
+    && unzip -q /tmp/tools.zip -d /tmp/tools \
+    && mv /tmp/tools/cmdline-tools $ANDROID_HOME/cmdline-tools/latest \
+    && rm -rf /tmp/tools /tmp/tools.zip
+
+RUN test "$ACCEPT_ANDROID_SDK_LICENSE" = "yes" \
+      || (echo "Build with --build-arg ACCEPT_ANDROID_SDK_LICENSE=yes once you accept the Android SDK License Agreement." && exit 1) \
+    && yes | sdkmanager --licenses > /dev/null \
+    && sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools" > /dev/null
+
+RUN wget -q https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip -O /tmp/gradle.zip \
+    && unzip -q /tmp/gradle.zip -d /opt \
+    && mv /opt/gradle-$GRADLE_VERSION $GRADLE_HOME \
+    && rm /tmp/gradle.zip
+
+WORKDIR /work

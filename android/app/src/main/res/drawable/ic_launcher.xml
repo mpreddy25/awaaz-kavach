@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Awaaz Kavach shield with sound bars, on a calm blue tile. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#0B3D91" android:pathData="M0,0h108v108h-108z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M54,18 L82,28 L82,52 C82,70 70,84 54,90 C38,84 26,70 26,52 L26,28 Z" />
+    <path android:fillColor="#1D4FD8"
+        android:pathData="M54,24 L77,32 L77,52 C77,67 67,79 54,84 C41,79 31,67 31,52 L31,32 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M40,48h5v14h-5z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M48,40h5v30h-5z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M56,44h5v22h-5z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M64,50h5v10h-5z" />
+</vector>

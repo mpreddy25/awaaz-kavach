@@ -1,0 +1,12 @@
+# Build output and local machine files: never commit
+.gradle/
+build/
+app/build/
+dist/
+local.properties
+*.apk
+*.aab
+*.idsig
+# Signing keys: never commit
+*.jks
+*.keystore

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="KavachTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">#0B3D91</item>
+        <item name="android:colorPrimaryDark">#0A2A63</item>
+        <item name="android:colorAccent">#1D4FD8</item>
+        <item name="android:windowBackground">#F4F7FC</item>
+        <item name="android:statusBarColor">#0A2A63</item>
+    </style>
+</resources>
