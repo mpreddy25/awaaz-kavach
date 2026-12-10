@@ -76,6 +76,10 @@ class PureLogicTest {
         assertEquals(emptyList<String>(), LiveCaptions.newLines(listOf("[Call started. Captions will appear here.]", "…"), seen))
         assertEquals(listOf("Your KYC is pending."), LiveCaptions.newLines(listOf("[Call started. Captions will appear here.]", "Your KYC is pending."), seen))
         assertEquals(listOf("Tell me the OTP."), LiveCaptions.newLines(listOf("Your KYC is pending.", " Tell me the OTP. "), seen))
+        assertTrue(LiveCaptions.grows("Tell me", "Tell me the OTP"))
+        assertTrue(LiveCaptions.grows("Kyc is spending.", "Kyc is spending. Tell me"))
+        assertFalse(LiveCaptions.grows("Kyc is spending.", "Tell me"))
+        assertFalse(LiveCaptions.grows(null, "Tell me"))
     }
 
     @Test fun whatsAppCallScreenIsRecognised() {

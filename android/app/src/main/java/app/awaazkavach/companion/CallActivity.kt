@@ -80,7 +80,7 @@ class CallActivity : Activity(), ListenEngine.Events {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         // The caller's words, from the phone's Live Caption (helper edition), judged like Listen phrases.
         LiveCaptions.reset()
-        LiveCaptions.listener = { line -> onFinal(line) }
+        LiveCaptions.listener = { line, grows -> onCaption(line, grows) }
         edgeToEdge(lightBars = false)
         demo = intent.getBooleanExtra(EXTRA_DEMO, false)
         root = FrameLayout(this).apply {
@@ -425,6 +425,16 @@ class CallActivity : Activity(), ListenEngine.Events {
         blocked = false
         finals.addLast(System.currentTimeMillis() to text)
         Store.appendTranscript(this, callStart, speechTag(), text)
+        judgeNow()
+        updateListenViews()
+    }
+
+    /** A Live Caption line: a line that grows in place replaces the previous one, so "Heard" shows it once. */
+    private fun onCaption(line: String, grows: Boolean) {
+        if (grows && finals.isNotEmpty()) finals.removeLast()
+        finals.addLast(System.currentTimeMillis() to line)
+        if (line.trimEnd().lastOrNull() in setOf('.', '?', '!')) Store.appendTranscript(this, callStart, speechTag(), line)
+        blocked = false
         judgeNow()
         updateListenViews()
     }

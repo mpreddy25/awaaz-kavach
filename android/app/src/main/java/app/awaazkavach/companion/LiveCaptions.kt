@@ -16,15 +16,26 @@ object LiveCaptions {
     const val PACKAGE = "com.google.android.as"
     private const val TEXT_ID = "$PACKAGE:id/captions_text"
 
-    /** The call screen sets this while a call is open; called on the main thread with each new line. */
-    @Volatile var listener: ((String) -> Unit)? = null
+    /**
+     * The call screen sets this while a call is open; called on the main thread with each new line.
+     * Live Caption grows a line in place ("Tell me" -> "Tell me the OTP."), so `grows` is true when
+     * the line replaces the previous one rather than adding to it.
+     */
+    @Volatile var listener: ((line: String, grows: Boolean) -> Unit)? = null
     @Volatile var lastLineAt = 0L
         private set
 
     private val seen = LinkedHashSet<String>()
+    private var last: String? = null
     private val main by lazy { Handler(Looper.getMainLooper()) }
 
-    fun reset() = synchronized(seen) { seen.clear() }
+    fun reset() = synchronized(seen) { seen.clear(); last = null }
+
+    /** True when `line` is `previous` grown by Live Caption, not a new sentence. Pure, for tests. */
+    internal fun grows(previous: String?, line: String): Boolean {
+        val stem = previous?.trimEnd('.', '?', '!', '…', ' ')?.lowercase() ?: return false
+        return stem.isNotEmpty() && line.lowercase().startsWith(stem)
+    }
 
     /** Lines from Live Caption's own status messages, such as "[Call started. ...]". */
     internal fun isStatusLine(s: String) = s.isBlank() || s == "…" || s == "..." || (s.startsWith("[") && s.endsWith("]"))
@@ -41,6 +52,7 @@ object LiveCaptions {
         if (fresh.isEmpty()) return
         lastLineAt = System.currentTimeMillis()
         android.util.Log.i(KavachHelperService.TAG, "live caption: ${fresh.size} new line(s)")
-        fresh.forEach { line -> main.post { listener?.invoke(line) } }
+        val out = synchronized(seen) { fresh.map { line -> (line to grows(last, line)).also { last = line } } }
+        out.forEach { (line, g) -> main.post { listener?.invoke(line, g) } }
     }
 }

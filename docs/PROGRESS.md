@@ -19,6 +19,10 @@ Updated by Claude at every milestone. The owner reads this to follow along. Newe
 
 ## Log
 
+- 2026-12-10 (7:09 pm, Live Caption test, 0.4.8): **The caller's own words raised the scam alarm.** Live Caption captioned the caller, the call helper logged 7 new caption lines between 19:09:04 and 19:09:07, and the red alarm screen appeared (owner's screenshots). After the call, Kavach showed "This is a scam" with the heard lines "Kyc is spending ... Tell me the OTP."
+  - Two flaws seen: (1) "Heard" listed every growing version of a line ("Tell me", "Tell me the O", ...); (2) the reason given was the account-block one, because "KYC" plus "tell" fired before "OTP" arrived.
+  - 0.4.9 fixes (1): a line that grows in place replaces the previous one, and only finished lines go into the transcript. (2) is left as it is: any scam rule raising the alarm early is the safer choice.
+  - 15/15 tests in each edition. Installed over USB.
 - 2026-12-10 (7 pm, caller's voice, 0.4.7 then 0.4.8): The 6:51 pm speaker call tested two ways to hear the caller.
   - 0.4.7 turned off the recording's echo cancelling and noise suppression (both reported "off"). Still no words: the caller's voice stays weak and empty to the recogniser.
   - The "this phone does not let Kavach listen" message appeared because Android muted Kavach while the owner was in Settings (Kavach was no longer on top).
