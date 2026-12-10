@@ -34,7 +34,13 @@ class KavachHelperService : AccessibilityService() {
         if (e == null) return@safe
         if (e.packageName?.toString() == LiveCaptions.PACKAGE) {
             // Only while Kavach's call screen is open; read just the caption box, nothing else.
-            if (LiveCaptions.listener != null) LiveCaptions.read(windows.mapNotNull { it.root } + listOfNotNull(e.source))
+            // Debug test switch: files/caption_test makes the helper read captions and try the cover
+            // outside a call too (for a media-captions test over USB).
+            val test = BuildConfig.DEBUG && java.io.File(filesDir, "caption_test").exists()
+            if (LiveCaptions.listener != null || test) {
+                LiveCaptions.read(windows.mapNotNull { it.root } + listOfNotNull(e.source))
+                CaptionCover.update(this, enabled = true)
+            }
             return@safe
         }
         if (e.packageName?.toString() !in WhatsAppCalls.packages) return@safe

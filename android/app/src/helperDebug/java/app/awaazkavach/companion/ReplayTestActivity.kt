@@ -26,6 +26,13 @@ class ReplayTestActivity : Activity() {
         super.onCreate(savedInstanceState)
         out = TextView(this).apply { textSize = 18f; setPadding(40, 120, 40, 40) }
         setContentView(out)
+        // --ez play true: play files/caption_test.wav out loud instead (a Live Caption test with no call).
+        if (intent.getBooleanExtra("play", false)) {
+            val f = File(filesDir, "caption_test.wav")
+            say("playing ${f.length()} bytes")
+            android.media.MediaPlayer().apply { setDataSource(f.path); prepare(); start(); setOnCompletionListener { say("played"); release() } }
+            return
+        }
         val pcm = File(filesDir, "listen_dump.pcm")
         if (!pcm.exists()) { say("no listen_dump.pcm"); return }
         val offline = intent.getBooleanExtra("offline", true)
