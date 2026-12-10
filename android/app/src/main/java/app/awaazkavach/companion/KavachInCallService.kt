@@ -23,11 +23,13 @@ class KavachInCallService : InCallService() {
 
     override fun onCallAdded(call: Call) {
         CallManager.onAdded(this, call)
+        CallManager.calls.lastOrNull()?.let { CaptionSwitch.onCallStarts(this, it.unknown) }
         showCallScreen(this, ringing = call.st == Call.STATE_RINGING)
     }
 
     override fun onCallRemoved(call: Call) {
         val info = CallManager.onRemoved(call)
+        if (CallManager.calls.isEmpty()) CaptionSwitch.onAllCallsEnded(this)
         if (CallManager.calls.isEmpty()) cancelCallNotification(this) else showCallScreen(this, ringing = false, bringToFront = false)
         if (info != null) AfterCall.onCallEnded(this, info)
     }

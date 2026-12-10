@@ -2,7 +2,10 @@
 <!-- Only in the "helper" build (for the owner's own phone, installed over USB): the Kavach call helper.
      The website build leaves it out, because Play Protect blocks installing a downloaded app that
      declares an accessibility service. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Lets Kavach switch Live Caption on for unknown callers only. Granted over USB with adb, never by Android. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
     <application>
         <!-- Kavach call helper (accessibility): Listen during calls, and the warning on WhatsApp calls. -->
         <service
