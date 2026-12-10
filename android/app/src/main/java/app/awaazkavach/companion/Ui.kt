@@ -169,10 +169,15 @@ fun formatDuration(seconds: Long): String = "%d:%02d".format(seconds / 60, secon
  * the battery icon. lightBars: dark icons on a light screen.
  */
 fun android.app.Activity.edgeToEdge(lightBars: Boolean) {
+    // Make the window's decor view first: Window.getInsetsController() reads it without creating
+    // it, so calling it before setContentView threw a NullPointerException on every Android 11+
+    // phone ("Awaaz Kavach keeps stopping" on open, 0.3). The look is never worth a crash.
+    val decor = window.decorView
     if (android.os.Build.VERSION.SDK_INT >= 30) {
         window.setDecorFitsSystemWindows(false)
         val flag = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-        window.insetsController?.setSystemBarsAppearance(if (lightBars) flag else 0, flag)
+        try { (window.insetsController ?: decor.windowInsetsController)?.setSystemBarsAppearance(if (lightBars) flag else 0, flag) }
+        catch (e: Exception) { android.util.Log.w("Kavach", "bar colours", e) }
     } else {
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or

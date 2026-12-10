@@ -12,8 +12,8 @@ android {
         applicationId = "app.awaazkavach.companion"
         minSdk = 29          // Android 10: CallScreeningService with the call-screening role
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.3.0-finale"
+        versionCode = 4
+        versionName = "0.3.1-finale"
 
         // The community spam-report server (Azure Functions), e.g. https://<app>.azurewebsites.net/
         // Not a secret. Set it in android/spam-api.txt (one line) or with -PspamApi=...; empty = off.
@@ -39,6 +39,9 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 // The app ships only the Android framework and the Kotlin standard library.
@@ -47,4 +50,6 @@ dependencies {
     // Test only, never shipped in the APK: JUnit, and org.json for the JVM (Android's copy is a stub in unit tests).
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+    // Opens every screen on the JVM to catch crashes before a phone does (ScreensSmokeTest).
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }
