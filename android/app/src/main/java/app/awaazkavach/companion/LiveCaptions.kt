@@ -47,7 +47,7 @@ object LiveCaptions {
     /** Called by the helper for each Live Caption window event. */
     fun read(roots: List<AccessibilityNodeInfo>) {
         val lines = roots.flatMap { r -> r.findAccessibilityNodeInfosByViewId(TEXT_ID).mapNotNull { it.text?.toString() } }
-        if (lines.isEmpty()) return
+        if (lines.isEmpty()) { android.util.Log.i(KavachHelperService.TAG, "live caption: no caption text yet"); return }
         val fresh = synchronized(seen) { newLines(lines, seen) }
         if (fresh.isEmpty()) return
         lastLineAt = System.currentTimeMillis()

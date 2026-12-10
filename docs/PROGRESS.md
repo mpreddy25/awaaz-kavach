@@ -19,6 +19,10 @@ Updated by Claude at every milestone. The owner reads this to follow along. Newe
 
 ## Log
 
+- 2026-12-10 (10:30 pm to 10:40 pm, Telugu with English Live Caption): The caller said "Mee KYC pending undi, OTP cheppandi" on speaker, with English Live Caption on.
+  - Call 1, with Kavach's panel over the caption box: the owner saw only the blue panel, and no caption lines reached Kavach. Live Caption had written only "[no English speech detected]", which Kavach rightly ignores as a status line.
+  - Call 2, with the box visible (owner's screenshots): Live Caption wrote "Means. Okayc. Pending on the / Put a picture". "KYC" became "Okayc" and "OTP cheppandi" became "Put a picture".
+  - **Conclusion: English captions do not catch code-mixed Telugu reliably. No on-phone route catches a Telugu caller live today.** The cover panel works: it hid the box and the helper still read it.
 - 2026-12-10 (7:09 pm, Live Caption test, 0.4.8): **The caller's own words raised the scam alarm.** Live Caption captioned the caller, the call helper logged 7 new caption lines between 19:09:04 and 19:09:07, and the red alarm screen appeared (owner's screenshots). After the call, Kavach showed "This is a scam" with the heard lines "Kyc is spending ... Tell me the OTP."
   - Two flaws seen: (1) "Heard" listed every growing version of a line ("Tell me", "Tell me the O", ...); (2) the reason given was the account-block one, because "KYC" plus "tell" fired before "OTP" arrived.
   - 0.4.9 fixes (1): a line that grows in place replaces the previous one, and only finished lines go into the transcript. (2) is left as it is: any scam rule raising the alarm early is the safer choice.

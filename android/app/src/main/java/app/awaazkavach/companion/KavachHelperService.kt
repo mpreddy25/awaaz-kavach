@@ -39,7 +39,8 @@ class KavachHelperService : AccessibilityService() {
             val test = BuildConfig.DEBUG && java.io.File(filesDir, "caption_test").exists()
             if (LiveCaptions.listener != null || test) {
                 LiveCaptions.read(windows.mapNotNull { it.root } + listOfNotNull(e.source))
-                CaptionCover.update(this, enabled = true)
+                // Debug test switch: files/no_cover leaves Live Caption's box visible.
+                CaptionCover.update(this, enabled = !(BuildConfig.DEBUG && java.io.File(filesDir, "no_cover").exists()))
             }
             return@safe
         }
