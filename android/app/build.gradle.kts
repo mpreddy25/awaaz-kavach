@@ -12,14 +12,30 @@ android {
         applicationId = "app.awaazkavach.companion"
         minSdk = 29          // Android 10: CallScreeningService with the call-screening role
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.4.0-finale"
+        versionCode = 6
+        versionName = "0.4.1"
 
         // The community spam-report server (Azure Functions), e.g. https://<app>.azurewebsites.net/
         // Not a secret. Set it in android/spam-api.txt (one line) or with -PspamApi=...; empty = off.
         val spamApi = (project.findProperty("spamApi") as String?)
             ?: rootProject.file("spam-api.txt").takeIf { it.exists() }?.readText()?.trim() ?: ""
         buildConfigField("String", "SPAM_API", "\"$spamApi\"")
+    }
+
+    // Two editions. "standard" is the website download: no accessibility service, so Play Protect
+    // lets it install from a browser. "helper" adds the Kavach call helper (Listen during calls,
+    // the WhatsApp call card) for a phone where it is installed over USB with adb.
+    flavorDimensions += "edition"
+    productFlavors {
+        create("standard") {
+            dimension = "edition"
+            buildConfigField("boolean", "HELPER", "false")
+        }
+        create("helper") {
+            dimension = "edition"
+            versionNameSuffix = "-helper"
+            buildConfigField("boolean", "HELPER", "true")
+        }
     }
 
     buildTypes {

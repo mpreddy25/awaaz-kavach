@@ -44,12 +44,29 @@ class KavachHelperService : AccessibilityService() {
         @Volatile var running = false
             private set
 
+        /**
+         * The helper ships only in the "helper" build. The website build leaves it out, because
+         * Play Protect blocks installing a downloaded app that declares an accessibility service.
+         */
+        val available: Boolean get() = BuildConfig.HELPER
+
         /** True when the elder turned the helper on in Android's accessibility settings. */
         fun isOn(ctx: Context): Boolean {
+            if (!available) return false
             if (running) return true
             val me = ComponentName(ctx, KavachHelperService::class.java).flattenToString()
             val list = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
             return list.split(':').any { it.equals(me, ignoreCase = true) }
+        }
+
+        /** Offer "Open settings" only when this build has a helper to turn on. */
+        fun canOffer(ctx: Context) = available && !isOn(ctx)
+
+        /** What to say when the phone gave Kavach silence during a call. */
+        fun blockedLine(ctx: Context, lang: String): String = when {
+            !available -> Copy.listenBlocked[lang]
+            isOn(ctx) -> Copy.helperOnButBlocked[lang]
+            else -> Copy.helperNeeded[lang]
         }
 
         /** Android's accessibility settings, where the elder finds "Awaaz Kavach" under downloaded apps. */

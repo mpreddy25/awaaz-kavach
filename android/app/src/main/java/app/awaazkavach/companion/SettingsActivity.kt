@@ -80,7 +80,7 @@ class SettingsActivity : Activity() {
 
         // Kavach call helper (accessibility): Listen during calls, and the WhatsApp call warning
         val helper = KavachHelperService.isOn(this)
-        col.addView(card(if (helper) K.GREEN_BG else K.WHITE, if (helper) 0xFFA7DDB9.toInt() else K.LINE).apply {
+        if (KavachHelperService.available) col.addView(card(if (helper) K.GREEN_BG else K.WHITE, if (helper) 0xFFA7DDB9.toInt() else K.LINE).apply {
             addView(text(Copy.helperTitle[l], 18f, K.INK_2, bold = true))
             addView(text(if (helper) Copy.helperOn[l] else Copy.statusOff[l], 21f, if (helper) K.GREEN else K.RED, bold = true))
             addView(text(Copy.helperWhy[l], 17f, K.INK), lp(top = dp(6)))

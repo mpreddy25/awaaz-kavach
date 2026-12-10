@@ -91,7 +91,7 @@ class ListenActivity : Activity(), ListenEngine.Events {
             col.addView(state, lp(top = dp(4)))
             live = text(liveText(), 16f, 0xFFDBE7FF.toInt(), center = true).apply { maxLines = 2 }
             col.addView(live, lp(top = dp(2)))
-            if (blocked && finals.isEmpty() && !KavachHelperService.isOn(this))
+            if (blocked && finals.isEmpty() && KavachHelperService.canOffer(this))
                 col.addView(pill(Copy.helperOpen[lang], Pill.PRIMARY) { KavachHelperService.openSettings(this) }, lp(top = dp(10)))
             col.addView(pill(Copy.listenStop[lang], Pill.GHOST_DARK) { finish() }, lp(top = dp(10)))
         }
@@ -99,7 +99,7 @@ class ListenActivity : Activity(), ListenEngine.Events {
     }
 
     private fun stateLine(): String = when {
-        blocked && finals.isEmpty() -> if (KavachHelperService.isOn(this)) Copy.helperOnButBlocked[lang] else Copy.helperNeeded[lang]
+        blocked && finals.isEmpty() -> KavachHelperService.blockedLine(this, lang)
         finals.isEmpty() && partial.isBlank() -> Copy.listening[lang] + " · " + Copy.listenHint[lang]
         else -> Copy.listenSafeSoFar[lang]
     }

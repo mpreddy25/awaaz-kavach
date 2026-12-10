@@ -350,7 +350,7 @@ class CallActivity : Activity(), ListenEngine.Events {
         listenText = tx
         panel.addView(tx, lp(top = dp(4)))
         // The phone gave Kavach silence: the call helper (accessibility) is what lets Android share the mic.
-        if (blocked && finals.isEmpty() && !KavachHelperService.isOn(this))
+        if (blocked && finals.isEmpty() && KavachHelperService.canOffer(this))
             panel.addView(pill("🛡  " + Copy.helperOpen[lang], Pill.PRIMARY) { KavachHelperService.openSettings(this) }, lp(top = dp(10)))
         return panel
     }
@@ -364,7 +364,7 @@ class CallActivity : Activity(), ListenEngine.Events {
 
     private fun stateLine(): String = when {
         alarm != null -> "⚠ " + Copy.scamHeard[lang]
-        blocked && finals.isEmpty() -> if (KavachHelperService.isOn(this)) Copy.helperOnButBlocked[lang] else Copy.helperNeeded[lang]
+        blocked && finals.isEmpty() -> KavachHelperService.blockedLine(this, lang)
         engine?.running != true -> Copy.listen[lang]
         moodNow() == OrbView.Mood.CAREFUL -> Copy.listenCareful[lang]
         finals.isEmpty() && partial.isBlank() -> Copy.listening[lang]
