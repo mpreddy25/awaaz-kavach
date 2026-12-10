@@ -87,6 +87,13 @@ class ListenEngine(private val ctx: Context, private val events: Events) {
                 main.post { switchToOwnMic() }; return@Thread
             }
             rec.startRecording()
+            // Debug builds only: when the owner creates files/dump_listen (adb shell run-as), the
+            // audio sent to the recogniser is kept in files/listen_dump.pcm (60 s at most) so it
+            // can be checked by ear. Never in a release build, and off unless that file exists.
+            val dump = if (ctx.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
+                && java.io.File(ctx.filesDir, "dump_listen").exists())
+                try { java.io.FileOutputStream(java.io.File(ctx.filesDir, "listen_dump.pcm")) } catch (e: Exception) { null } else null
+            var dumped = 0L
             val buf = ShortArray(rate / 10)
             val bytes = ByteArray(buf.size * 2)
             var total = 0L; var nonZero = 0L; var judged = false
@@ -120,6 +127,7 @@ class ListenEngine(private val ctx: Context, private val events: Events) {
                     val level = ((db + 60) / 50).toFloat().coerceIn(0f, 1f)
                     main.post { events.onLevel(level) }
                     try { pipeOut?.write(bytes, 0, n * 2) } catch (e: Exception) { }
+                    if (dump != null && dumped < rate * 60L * 2) { try { dump.write(bytes, 0, n * 2); dumped += n * 2 } catch (e: Exception) { } }
                     // After 3 s: all-zero samples means Android is muting this app during the call.
                     if (!judged && total > rate * 3) {
                         judged = true
@@ -127,6 +135,7 @@ class ListenEngine(private val ctx: Context, private val events: Events) {
                     }
                 }
             } finally {
+                CallManager.safe("dump") { dump?.close() }
                 CallManager.safe("rec") { rec.stop() }
                 rec.release()
             }
