@@ -78,6 +78,9 @@ class CallActivity : Activity(), ListenEngine.Events {
         setShowWhenLocked(true)
         setTurnScreenOn(true)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // The caller's words, from the phone's Live Caption (helper edition), judged like Listen phrases.
+        LiveCaptions.reset()
+        LiveCaptions.listener = { line -> onFinal(line) }
         edgeToEdge(lightBars = false)
         demo = intent.getBooleanExtra(EXTRA_DEMO, false)
         root = FrameLayout(this).apply {
@@ -115,6 +118,7 @@ class CallActivity : Activity(), ListenEngine.Events {
     }
 
     override fun onDestroy() {
+        LiveCaptions.listener = null
         engine?.stop()
         tts?.shutdown()
         super.onDestroy()

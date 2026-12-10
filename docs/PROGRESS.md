@@ -19,6 +19,14 @@ Updated by Claude at every milestone. The owner reads this to follow along. Newe
 
 ## Log
 
+- 2026-12-10 (7 pm, caller's voice, 0.4.7 then 0.4.8): The 6:51 pm speaker call tested two ways to hear the caller.
+  - 0.4.7 turned off the recording's echo cancelling and noise suppression (both reported "off"). Still no words: the caller's voice stays weak and empty to the recogniser.
+  - The "this phone does not let Kavach listen" message appeared because Android muted Kavach while the owner was in Settings (Kavach was no longer on top).
+  - With the owner's OK, the laptop saved the screen layout every 2 s during the call, then deleted it. With Google Live Caption on for calls, its caption box (com.google.android.as, captions_text) showed the call's words, including "OTP". So Live Caption hears the call audio that apps cannot.
+  - 0.4.8-helper: the call helper reads only the text of Live Caption's caption box while Kavach's call screen is open, and hands each new line to the same rules as Listen.
+  - Config changes: canRetrieveWindowContent=true, package com.google.android.as added, and window-content events.
+  - 15/15 tests in each edition. Installed over USB.
+  - Not yet tested live.
 - 2026-12-10 (6:38 pm, 0.4.6 own-voice test on the owner's Redmi): Android did not mute Kavach. The owner's own voice came through strongly (peak about -17 dBFS). The on-device recogniser produced a 26-character phrase within 3 s, and the scam alarm fired at 18:38:27: Listen stopped, the phone vibrated, and the spoken warning played. **Result: in-call Listen works on the elder's own words ("They are asking for my OTP"), not on the caller's voice.**
 - 2026-12-10 (evening, 0.4.6): Own-voice test (around 6:23 pm). In call 1 the helper had been stopped (Kavach was swiped from Recents at 5:43 pm), so Android muted the recording. In call 2 the recording was not muted, but nobody spoke in the first 3 s. This phone sends exact zeros then, and Kavach's "blocked" guess (almost all zero samples after 3 s) wrongly switched to the recogniser's own mic, which Android does mute in a call. That screen then showed "this phone does not let Kavach listen". Fix: ask Android itself whether it is muting the recording (AudioRecordingConfiguration.isClientSilenced, after 1.5 s); fall back to the zero-sample guess only after 12 s if Android does not say. Installed 0.4.6-helper over USB. 14/14 tests in each edition.
 - 2026-12-10 (evening, Listen root cause): With the owner's OK, Kavach saved 22 s of the audio it sent to the recogniser during the 4:52 pm speaker test call. It was copied over USB, analysed, and then deleted from the phone and the laptop. Findings:

@@ -71,6 +71,13 @@ class PureLogicTest {
 
     companion object { const val EXPECTED_HASH = "7be9d9007fed5743" }
 
+    @Test fun liveCaptionGivesOnlyNewCallerLines() {
+        val seen = mutableSetOf<String>()
+        assertEquals(emptyList<String>(), LiveCaptions.newLines(listOf("[Call started. Captions will appear here.]", "…"), seen))
+        assertEquals(listOf("Your KYC is pending."), LiveCaptions.newLines(listOf("[Call started. Captions will appear here.]", "Your KYC is pending."), seen))
+        assertEquals(listOf("Tell me the OTP."), LiveCaptions.newLines(listOf("Your KYC is pending.", " Tell me the OTP. "), seen))
+    }
+
     @Test fun whatsAppCallScreenIsRecognised() {
         assertTrue(WhatsAppCalls.isCallScreen("com.whatsapp.voipcalling.VoipActivityV2"))
         assertTrue(WhatsAppCalls.isCallScreen("com.whatsapp.calling.callscreen.CallScreenActivity"))

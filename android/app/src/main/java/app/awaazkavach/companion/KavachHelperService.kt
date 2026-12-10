@@ -31,7 +31,13 @@ class KavachHelperService : AccessibilityService() {
     private var lastNotificationCall = 0L
 
     override fun onAccessibilityEvent(e: AccessibilityEvent?) = CallManager.safe("helper") {
-        if (e == null || e.packageName?.toString() !in WhatsAppCalls.packages) return@safe
+        if (e == null) return@safe
+        if (e.packageName?.toString() == LiveCaptions.PACKAGE) {
+            // Only while Kavach's call screen is open; read just the caption box, nothing else.
+            if (LiveCaptions.listener != null) LiveCaptions.read(windows.mapNotNull { it.root } + listOfNotNull(e.source))
+            return@safe
+        }
+        if (e.packageName?.toString() !in WhatsAppCalls.packages) return@safe
         when (e.eventType) {
             AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED -> onNotification(e)
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> onScreen(e)
@@ -68,7 +74,7 @@ class KavachHelperService : AccessibilityService() {
     override fun onInterrupt() { }
 
     companion object {
-        private const val TAG = "KavachHelper"
+        const val TAG = "KavachHelper"
         @Volatile var running = false
             private set
 
