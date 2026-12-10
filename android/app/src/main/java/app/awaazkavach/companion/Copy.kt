@@ -132,9 +132,9 @@ object Copy {
     val answerHold = Tri("ఎత్తండి (ఇది హోల్డ్)", "उठाएँ (यह होल्ड)", "Answer (hold this one)")
     val unknownBannerTitle = Tri("తెలియని నంబర్: జాగ్రత్త", "अनजान नंबर: सावधान", "Unknown number: be careful")
     val unknownBannerBody = Tri(
-        "OTP, PIN ఎవరికీ చెప్పకండి. డబ్బు లేదా కోడ్ అడిగితే స్పీకర్ ఆన్ చేసి 'వినండి' నొక్కండి.",
-        "OTP, PIN किसी को मत बताइए। पैसे या कोड माँगें तो स्पीकर ऑन करके 'सुनिए' दबाइए।",
-        "Never share OTP or PIN. If they ask for money or a code, turn on the speaker and tap Listen.")
+        "OTP, PIN ఎవరికీ చెప్పకండి. స్పీకర్ ఆన్ చేయండి: కవచ్ వెంటనే వినడం మొదలుపెడుతుంది.",
+        "OTP, PIN किसी को मत बताइए। स्पीकर ऑन कीजिए: कवच अपने आप सुनना शुरू कर देगा।",
+        "Never share OTP or PIN. Turn on the speaker: Kavach starts listening by itself.")
 
     // ---------- Listen ----------
     val listen = Tri("వినండి", "सुनिए", "Listen")

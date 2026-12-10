@@ -52,6 +52,10 @@ class CallActivity : Activity(), ListenEngine.Events {
 
     // Listen
     private var engine: ListenEngine? = null
+    // Listen starts by itself the first time the speaker is on during a connected call, because
+    // the owner's test showed people put the call on speaker and expect Kavach to be listening.
+    // Once started (or stopped by the person), it is never restarted by itself in this call.
+    private var autoListenDone = false
     private var orb: OrbView? = null
     private var listenState: TextView? = null
     private var listenText: TextView? = null
@@ -92,7 +96,7 @@ class CallActivity : Activity(), ListenEngine.Events {
 
     private fun handleIntent(i: Intent?) {
         // A new call arrived while this screen was closing after the last one: show it.
-        if (ended && !isFinishing && (demo || CallManager.primary() != null)) ended = false
+        if (ended && !isFinishing && (demo || CallManager.primary() != null)) { ended = false; autoListenDone = false }
         if (i?.action == ACTION_ANSWER) CallManager.primary()?.let { CallManager.answer(it) }
         refresh()
     }
@@ -128,6 +132,12 @@ class CallActivity : Activity(), ListenEngine.Events {
         val s = shown()
         if (s == null || s.state == Call.STATE_DISCONNECTED) { finishCall(); return@safe }
         if (callStart == 0L) callStart = if (demo) System.currentTimeMillis() else CallManager.primary()?.addedAt ?: System.currentTimeMillis()
+        if (!demo && !autoListenDone && s.state == Call.STATE_ACTIVE && engine?.running != true
+            && CallManager.route() == CallAudioState.ROUTE_SPEAKER
+            && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            autoListenDone = true
+            toggleListen(); return@safe   // toggleListen refreshes the screen
+        }
         render(s)
     }
 
@@ -382,6 +392,7 @@ class CallActivity : Activity(), ListenEngine.Events {
     private fun latest(): ScamRules.Judgement? = windowText().takeIf { it.isNotBlank() }?.let { Kavach.rules(this).judge(it) }
 
     private fun toggleListen() {
+        autoListenDone = true
         if (engine?.running == true) { engine?.stop(); refresh(); return }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 5); return
