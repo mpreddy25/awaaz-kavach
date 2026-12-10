@@ -86,6 +86,9 @@ class ListenEngine(private val ctx: Context, private val events: Events) {
                 rec?.release()
                 main.post { switchToOwnMic() }; return@Thread
             }
+            // Experiment (0.4.7): turn off this recording's own echo cancelling, noise suppression and
+            // gain control, in case they are what strips the caller's voice from the speakerphone sound.
+            effectsOff(rec.audioSessionId)
             rec.startRecording()
             // Debug builds only: when the owner creates files/dump_listen (adb shell run-as), the
             // audio sent to the recogniser is kept in files/listen_dump.pcm (60 s at most) so it
@@ -146,6 +149,18 @@ class ListenEngine(private val ctx: Context, private val events: Events) {
                 rec.release()
             }
         }.apply { name = "kavach-listen"; start() }
+    }
+
+    private inline fun fx(block: () -> String): String = try { block() } catch (e: Exception) { "error" }
+
+    private fun effectsOff(session: Int) {
+        val aec = fx { if (android.media.audiofx.AcousticEchoCanceler.isAvailable())
+            android.media.audiofx.AcousticEchoCanceler.create(session)?.let { it.enabled = false; "off" } ?: "none" else "n/a" }
+        val ns = fx { if (android.media.audiofx.NoiseSuppressor.isAvailable())
+            android.media.audiofx.NoiseSuppressor.create(session)?.let { it.enabled = false; "off" } ?: "none" else "n/a" }
+        val agc = fx { if (android.media.audiofx.AutomaticGainControl.isAvailable())
+            android.media.audiofx.AutomaticGainControl.create(session)?.let { it.enabled = false; "off" } ?: "none" else "n/a" }
+        Log.i(TAG, "input effects: echo=$aec noise=$ns gain=$agc")
     }
 
     /** Android's own word on whether it is muting this recording (null if it does not say). */

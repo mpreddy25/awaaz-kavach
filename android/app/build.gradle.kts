@@ -12,8 +12,8 @@ android {
         applicationId = "app.awaazkavach.companion"
         minSdk = 29          // Android 10: CallScreeningService with the call-screening role
         targetSdk = 35
-        versionCode = 11
-        versionName = "0.4.6"
+        versionCode = 12
+        versionName = "0.4.7"
 
         // The community spam-report server (Azure Functions), e.g. https://<app>.azurewebsites.net/
         // Not a secret. Set it in android/spam-api.txt (one line) or with -PspamApi=...; empty = off.
