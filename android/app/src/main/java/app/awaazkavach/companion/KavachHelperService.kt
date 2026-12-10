@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 
 /**
@@ -27,22 +28,47 @@ class KavachHelperService : AccessibilityService() {
         return super.onUnbind(intent)
     }
 
+    private var lastNotificationCall = 0L
+
     override fun onAccessibilityEvent(e: AccessibilityEvent?) = CallManager.safe("helper") {
-        if (e == null || e.eventType != AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED) return@safe
-        if (e.packageName?.toString() !in WhatsAppCalls.packages) return@safe
-        val n = e.parcelableData as? Notification ?: return@safe
-        if (n.category != Notification.CATEGORY_CALL) return@safe
-        val caller = WhatsAppCalls.caller(n.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString()) ?: return@safe
+        if (e == null || e.packageName?.toString() !in WhatsAppCalls.packages) return@safe
+        when (e.eventType) {
+            AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED -> onNotification(e)
+            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> onScreen(e)
+        }
+    }
+
+    private fun onNotification(e: AccessibilityEvent) {
+        val n = e.parcelableData as? Notification
+        Log.i(TAG, "WhatsApp notification: category=${n?.category}")   // never the text
+        if (n == null || n.category != Notification.CATEGORY_CALL) return
+        lastNotificationCall = System.currentTimeMillis()
+        val caller = WhatsAppCalls.caller(n.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString()) ?: return
         // A number WhatsApp shows may still be saved on this phone under a name.
         val saved = caller.number?.let { PhoneData.nameFor(this, it) }
+        Log.i(TAG, "WhatsApp call: unknown=${caller.unknown} saved=${saved != null}")
         // Only unknown callers get Kavach's card: a saved contact's WhatsApp call is left alone.
-        if (!caller.unknown || saved != null) return@safe
+        if (!caller.unknown || saved != null) return
         WhatsAppWatch.onCall(this, caller)
+    }
+
+    /**
+     * Backup: on some phones the call notification sends no accessibility event. WhatsApp's own call
+     * screen still opens, so show the card then. The caller is not known here, so the card does
+     * not say "not in your contacts".
+     */
+    private fun onScreen(e: AccessibilityEvent) {
+        val cls = e.className?.toString().orEmpty()
+        Log.i(TAG, "WhatsApp screen: $cls")
+        if (!WhatsAppCalls.isCallScreen(cls)) return
+        if (System.currentTimeMillis() - lastNotificationCall < 10_000) return
+        WhatsAppWatch.onCall(this, WhatsAppCalls.Caller(Copy.waTitle[Prefs.lang(this)], null, unknown = false))
     }
 
     override fun onInterrupt() { }
 
     companion object {
+        private const val TAG = "KavachHelper"
         @Volatile var running = false
             private set
 

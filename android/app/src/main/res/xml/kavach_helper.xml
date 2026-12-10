@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Kavach call helper: only WhatsApp's notification events (to see its call notification), no
+  Kavach call helper: only WhatsApp's notification events (to see its call notification) and which
+  WhatsApp screen is open (to notice its call screen if no notification event comes), no
   window content, no key events, no gestures. Being an accessibility service is also what lets
   Android give Listen the microphone during a call.
 -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accessibilityEventTypes="typeNotificationStateChanged"
+    android:accessibilityEventTypes="typeNotificationStateChanged|typeWindowStateChanged"
     android:packageNames="com.whatsapp,com.whatsapp.w4b"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:notificationTimeout="300"

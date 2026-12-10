@@ -165,6 +165,11 @@ class SettingsActivity : Activity() {
         if (Shield.serverOn()) col.addView(text("🛡 " + Copy.offlineList[l] + ": " + Copy.offlineListNote[l].format(SpamList.size(this),
             if (SpamList.lastSync(this) > 0) android.text.format.DateUtils.getRelativeTimeSpanString(SpamList.lastSync(this)).toString() else "—"),
             15f, K.INK_2), lp(top = dp(20)))
+        if (Shield.serverOn()) col.addView(pill(Copy.updateNow[l]) {
+            Shield.syncList(this, force = true)
+            toast(Copy.updating[l])
+            col.postDelayed({ if (!isFinishing) render() }, 4000)   // the download runs in the background
+        }, lp(top = dp(8)))
         col.addView(text("Awaaz Kavach ${packageManager.getPackageInfo(packageName, 0).versionName}", 13f, K.INK_2), lp(top = dp(12)))
 
         setContentView(screen(Copy.settings[l], col))

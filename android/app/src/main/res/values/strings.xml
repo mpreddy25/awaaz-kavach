@@ -5,4 +5,5 @@
     <!-- Shown by Android in Settings › Accessibility, in the phone's language. -->
     <string name="helper_summary">Kavach call helper: listen during calls and warn on WhatsApp calls</string>
     <string name="helper_description">Lets Awaaz Kavach hear the caller on speaker while you tap Listen during a call, and shows a warning on WhatsApp calls from numbers you have not saved. It reads only WhatsApp\'s call notification. It never reads your messages, never records, and never sends what it hears anywhere.</string>
+    <string name="phone_label">Kavach Phone</string>
 </resources>

@@ -209,13 +209,15 @@ class MainActivity : Activity() {
         val people = dialPeople ?: PhoneData.contacts(this, "", limit = 3000).map { ContactSearch.Person(it.name, it.numbers) }.also { dialPeople = it }
         val matches = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val matchScroll = ScrollView(this).apply { isFillViewport = false; addView(matches) }
+        val matchCount = text("", 14f, K.INK_2, bold = true)
+        col.addView(matchCount, lp())
         col.addView(matchScroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
         numberView = text("", 38f, K.INK, bold = true, center = true).apply {
             maxLines = 1; setAutoSizeTextTypeUniformWithConfiguration(20, 40, 1, TypedValue.COMPLEX_UNIT_SP)
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
-        col.addView(numberView, lp(h = dp(56), top = dp(4)))
+        col.addView(numberView, lp(h = dp(50), top = dp(2)))
         val nameHint = text("", 18f, K.INK_2, center = true)
         col.addView(nameHint)
         fun update() {
@@ -229,9 +231,11 @@ class MainActivity : Activity() {
             }
             matches.removeAllViews()
             matchScroll.scrollTo(0, 0)
-            for (h in ContactSearch.find(people, s, limit = 12)) matches.addView(
-                personRow(h.name, h.number, prettyNumber(h.number), K.INK_2) { number = StringBuilder(h.number.filter { it.isDigit() || it == '+' }); update() },
-                lp(top = dp(6)))
+            val hits = ContactSearch.find(people, s, limit = 30)
+            for (h in hits) matches.addView(
+                matchRow(h.name, h.number) { number = StringBuilder(h.number.filter { it.isDigit() || it == '+' }); update() },
+                lp(top = dp(4)))
+            matchCount.text = if (hits.size > 1) Copy.matches[lang].format(hits.size) else ""
         }
         update()
 
@@ -249,7 +253,7 @@ class MainActivity : Activity() {
                 setOnClickListener { if (number.length < 20) number.append(k); update() }
                 if (k == '0') setOnLongClickListener { number.append('+'); update(); true }
             }
-            grid.addView(key, GridLayout.LayoutParams().apply { width = dp(76); height = dp(76); setMargins(dp(10), dp(4), dp(10), dp(4)) })
+            grid.addView(key, GridLayout.LayoutParams().apply { width = dp(70); height = dp(70); setMargins(dp(12), dp(3), dp(12), dp(3)) })
         }
         col.addView(grid, lp(w = -2, top = dp(8)))
 
@@ -383,6 +387,23 @@ class MainActivity : Activity() {
     }
 
     /** One row: avatar, name (or "Unknown"), any warning sign, detail line, and a big green call button. Tap the row for the number's card. */
+    /** A slim one-line contact for the dial pad's matches, so several fit above the keys. */
+    private fun matchRow(name: String, number: String, onPick: () -> Unit): View = LinearLayout(this).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(K.BLUE_100), rounded(K.WHITE, dpf(14f), dp(1), K.LINE), null)
+        setPadding(dp(12), dp(4), dp(4), dp(4))
+        isClickable = true; isFocusable = true; setOnClickListener { onPick() }
+        contentDescription = name + " " + number
+        addView(text(name, 18f, K.INK, bold = true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, lp(0, -2, weight = 1f))
+        addView(text(prettyNumber(number), 15f, K.INK_2).apply { maxLines = 1 }, lp(-2, -2))
+        addView(FrameLayout(context).apply {
+            background = oval(K.GREEN_CALL); isClickable = true; isFocusable = true
+            contentDescription = Copy.call[lang] + " " + name
+            setOnClickListener { PhoneData.placeCall(this@MainActivity, number) }
+            addView(icon(R.drawable.ic_call, K.WHITE, 20), FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER))
+        }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginStart = dp(8) })
+    }
+
     private fun personRow(name: String?, number: String, sub: String, subColor: Int, onOpen: (() -> Unit)? = null): View {
         val row = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL

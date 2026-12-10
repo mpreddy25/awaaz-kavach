@@ -26,4 +26,10 @@ object WhatsAppCalls {
         val selfNamed = t.startsWith("~")
         return Caller(display = t.removePrefix("~").trim(), number = number, unknown = number != null || selfNamed)
     }
+
+    /** WhatsApp's call screen, from the activity's class name (e.g. ...voipcalling.VoipActivityV2). */
+    fun isCallScreen(className: String): Boolean {
+        val c = className.lowercase()
+        return "voip" in c || "callscreen" in c || c.endsWith("callactivity")
+    }
 }

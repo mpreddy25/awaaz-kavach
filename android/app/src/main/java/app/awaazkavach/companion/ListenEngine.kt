@@ -14,6 +14,7 @@ import android.os.ParcelFileDescriptor
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import android.util.Log
 import kotlin.math.log10
 import kotlin.math.sqrt
 
@@ -25,6 +26,8 @@ import kotlin.math.sqrt
  * Only runs while the elder has it on; nothing is recorded as audio.
  */
 class ListenEngine(private val ctx: Context, private val events: Events) {
+
+    private companion object { const val TAG = "KavachListen" }
 
     interface Events {
         fun onLevel(level01: Float)
@@ -83,19 +86,33 @@ class ListenEngine(private val ctx: Context, private val events: Events) {
             val buf = ShortArray(rate / 10)
             val bytes = ByteArray(buf.size * 2)
             var total = 0L; var nonZero = 0L; var judged = false
+            val gain = Gain()
+            var logPeak = 0; var logSum = 0.0; var logN = 0
             try {
                 while (on && !Thread.currentThread().isInterrupted) {
                     val n = rec.read(buf, 0, buf.size)
                     if (n <= 0) break
                     var sum = 0.0
+                    var peak = 0
                     for (i in 0 until n) {
                         val s = buf[i].toInt()
                         if (s != 0) nonZero++
+                        if (kotlin.math.abs(s) > peak) peak = kotlin.math.abs(s)
                         sum += (s * s).toDouble()
+                    }
+                    // A caller on speaker reaches the mic quietly during a call: raise it before recognition.
+                    val g = gain.next(peak)
+                    for (i in 0 until n) {
+                        val s = (buf[i] * g).toInt().coerceIn(-32767, 32767)
                         bytes[2 * i] = (s and 0xff).toByte(); bytes[2 * i + 1] = (s shr 8 and 0xff).toByte()
                     }
                     total += n
-                    val db = if (sum <= 0) -90.0 else 20 * log10(sqrt(sum / n) / 32768.0)
+                    logPeak = maxOf(logPeak, peak); logSum += sum; logN += n
+                    if (logN >= rate * 2) {   // every 2 s: sound level only, never the words
+                        Log.i(TAG, "mic level rms=%.1f dBFS peak=%d gain=%.1f".format(20 * log10(sqrt(logSum / logN).coerceAtLeast(1.0) / 32768.0), logPeak, g))
+                        logPeak = 0; logSum = 0.0; logN = 0
+                    }
+                    val db = if (sum <= 0) -90.0 else 20 * log10(sqrt(sum / n) / 32768.0) + 20 * log10(g.toDouble())
                     val level = ((db + 60) / 50).toFloat().coerceIn(0f, 1f)
                     main.post { events.onLevel(level) }
                     try { pipeOut?.write(bytes, 0, n * 2) } catch (e: Exception) { }
@@ -159,10 +176,12 @@ class ListenEngine(private val ctx: Context, private val events: Events) {
             }
             override fun onResults(b: Bundle?) {
                 sessionErrors = 0
+                Log.i(TAG, "recogniser result: " + (b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.length ?: 0) + " characters")
                 b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.takeIf { it.isNotBlank() }?.let { events.onFinal(it) }
                 again(150)
             }
             override fun onError(error: Int) {
+                Log.i(TAG, "recogniser error $error")
                 when (error) {
                     SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS, SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED -> { stop(); events.onUnavailable() }
                     SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> again(150)
@@ -174,6 +193,22 @@ class ListenEngine(private val ctx: Context, private val events: Events) {
             }
         })
         CallManager.safe("rec") { r.startListening(intent) }
+    }
+
+    /**
+     * Automatic gain: aims the loudest recent sample at about a third of full scale, between 1x and
+     * 24x, rising slowly and falling fast so speech is not clipped.
+     */
+    internal class Gain {
+        var value = 1f
+            private set
+        fun next(peak: Int): Float {
+            if (peak > 300) {   // ignore near silence, so hiss is not blown up
+                val want = (11000f / peak).coerceIn(1f, 24f)
+                value = if (want < value) want else value + (want - value) * 0.05f
+            }
+            return value
+        }
     }
 
     private fun again(ms: Long) { if (on) main.postDelayed({ listenOnce() }, ms) }

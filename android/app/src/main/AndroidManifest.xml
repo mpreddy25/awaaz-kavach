@@ -72,6 +72,21 @@
             </intent-filter>
         </activity>
 
+        <!-- A second home-screen icon, "Kavach Phone": the same app, opened as an everyday phone
+             (Recent calls). The Awaaz Kavach icon stays as it is. -->
+        <activity-alias
+            android:name=".PhoneLauncher"
+            android:targetActivity=".MainActivity"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_phone"
+            android:roundIcon="@drawable/ic_launcher_phone"
+            android:label="@string/phone_label">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- Incoming and in-call screen. Shows on the lock screen like any phone app. -->
         <activity
             android:name=".CallActivity"

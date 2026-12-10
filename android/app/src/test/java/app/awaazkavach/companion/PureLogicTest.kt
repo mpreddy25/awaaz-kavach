@@ -70,4 +70,20 @@ class PureLogicTest {
     }
 
     companion object { const val EXPECTED_HASH = "7be9d9007fed5743" }
+
+    @Test fun whatsAppCallScreenIsRecognised() {
+        assertTrue(WhatsAppCalls.isCallScreen("com.whatsapp.voipcalling.VoipActivityV2"))
+        assertTrue(WhatsAppCalls.isCallScreen("com.whatsapp.calling.callscreen.CallScreenActivity"))
+        assertFalse(WhatsAppCalls.isCallScreen("com.whatsapp.HomeActivity"))
+        assertFalse(WhatsAppCalls.isCallScreen("com.whatsapp.calling.calllog.CallLogActivity"))
+    }
+
+    @Test fun listenGainRaisesQuietSoundAndNeverOverdrives() {
+        val g = ListenEngine.Gain()
+        repeat(200) { g.next(500) }            // a quiet caller on speaker
+        assertTrue(g.value > 15f)
+        assertTrue(g.next(20000) < 1.0001f)    // a loud burst drops the gain at once
+        repeat(50) { g.next(100) }             // near silence does not raise it
+        assertTrue(g.value < 1.0001f)
+    }
 }
