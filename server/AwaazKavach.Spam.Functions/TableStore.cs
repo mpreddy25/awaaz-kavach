@@ -12,14 +12,17 @@ public sealed class TableStore : ISpamStore
 {
     private readonly TableClient _reports;
     private readonly TableClient _counts;
+    private readonly TableClient _list;
 
     public TableStore(string connectionString)
     {
         var svc = new TableServiceClient(connectionString);
         _reports = svc.GetTableClient("reports");
         _counts = svc.GetTableClient("devicecounts");
+        _list = svc.GetTableClient("spamlist");
         _reports.CreateIfNotExists();
         _counts.CreateIfNotExists();
+        _list.CreateIfNotExists();
     }
 
     public async Task<bool> TryAddAsync(StoredReport r, CancellationToken ct = default)
@@ -46,6 +49,27 @@ public sealed class TableStore : ISpamStore
 
     public async Task<(int Hour, int Day)> CountDeviceAsync(string deviceHash, DateTimeOffset at, CancellationToken ct = default) =>
         (await Bump(deviceHash, "h" + Policy.Hour(at), ct), await Bump(deviceHash, "d" + Policy.Day(at), ct));
+
+    // The shared spam list: one partition ("v1"), RowKey = the public hash of the number.
+    public Task UpsertListAsync(ListEntry e, CancellationToken ct = default) =>
+        _list.UpsertEntityAsync(new TableEntity("v1", e.Hash)
+        {
+            ["Reason"] = e.Reason, ["Reporters"] = e.Reporters, ["Verdict"] = e.Verdict, ["Updated"] = e.Updated,
+        }, TableUpdateMode.Replace, ct);
+
+    public async Task<IReadOnlyList<ListEntry>> ListSinceAsync(DateTimeOffset since, int max, CancellationToken ct = default)
+    {
+        var list = new List<ListEntry>();
+        var from = since < new DateTimeOffset(2000, 1, 1, 0, 0, 0, TimeSpan.Zero) ? new DateTimeOffset(2000, 1, 1, 0, 0, 0, TimeSpan.Zero) : since;
+        var filter = TableClient.CreateQueryFilter($"PartitionKey eq 'v1' and Updated ge {from}");
+        await foreach (var e in _list.QueryAsync<TableEntity>(filter, maxPerPage: 1000, cancellationToken: ct))
+        {
+            list.Add(new ListEntry(e.RowKey, e.GetString("Reason") ?? "other", e.GetInt32("Reporters") ?? 0,
+                e.GetString("Verdict") ?? "none", e.GetDateTimeOffset("Updated") ?? e.Timestamp ?? DateTimeOffset.UtcNow));
+            if (list.Count >= max) break;
+        }
+        return list.OrderBy(x => x.Updated).ToList();
+    }
 
     // Optimistic concurrency: retry when two requests race on the same counter.
     private async Task<int> Bump(string pk, string rk, CancellationToken ct)

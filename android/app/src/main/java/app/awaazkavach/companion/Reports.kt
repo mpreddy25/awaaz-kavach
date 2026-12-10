@@ -99,6 +99,11 @@ object AfterCall {
         if (info.answeredAt == 0L || info.emergency || !(info.unknown || listened)) return
         pending = info
         // The call screen, if open, moves to the report itself; this covers the case where it is not.
+        remind(ctx)
+    }
+
+    /** The "Was that call suspicious?" notification, which opens the report later. */
+    fun remind(ctx: Context) {
         val open = PendingIntent.getActivity(ctx, 40, Intent(ctx, AfterCallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val lang = Prefs.lang(ctx)

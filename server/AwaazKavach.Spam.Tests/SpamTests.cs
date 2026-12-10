@@ -135,6 +135,45 @@ public class ServiceTests
     }
 }
 
+public class SpamListTests
+{
+    [Fact]
+    public void HashMatchesTheApp() =>
+        // The Android test PureLogicTest.spamListHashMatchesTheServer checks the same value.
+        Assert.Equal("7be9d9007fed5743", PublicList.Hash("+919876543210"));
+
+    [Theory]
+    [InlineData("real_estate", "ad")]
+    [InlineData("shopping", "ad")]
+    [InlineData("loan_offer", "ad")]
+    [InlineData("ai_voice", "robot")]
+    [InlineData("otp_bank", "fraud")]
+    [InlineData("loan_investment", "fraud")]
+    [InlineData("other", "other")]
+    public void KindsOfCall(string reason, string kind) { Assert.True(Reasons.IsValid(reason)); Assert.Equal(kind, Reasons.Kind(reason)); }
+
+    [Fact]
+    public async Task ReportsFillTheSharedListAndSyncSendsOnlyChanges()
+    {
+        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
+        var svc = new SpamService(new MemoryStore(), new Hasher("test-salt-0123456789abcdef"), clock);
+        await svc.ReportAsync(new ReportRequest("9876543210", "real_estate", "", "te", "device-a".PadRight(20, '0')));
+        await svc.ReportAsync(new ReportRequest("9876543210", "real_estate", "", "te", "device-b".PadRight(20, '0')));
+        var (all, mark) = await svc.ListAsync(null);
+        var e = Assert.Single(all);
+        Assert.Equal(PublicList.Hash("+919876543210"), e.Hash);
+        Assert.Equal(("real_estate", 2, "caution"), (e.Reason, e.Reporters, e.Verdict));
+        Assert.Equal("ad", (await svc.LookupAsync("9876543210"))!.Kind);
+
+        clock.Advance(TimeSpan.FromHours(1));
+        mark = (await svc.ListAsync(mark)).Mark;                          // a sync re-sends the last 5 minutes, then moves on
+        Assert.Empty((await svc.ListAsync(mark)).Entries);              // nothing new since the last sync
+        await svc.ReportAsync(new ReportRequest("9123456780", "otp_bank", "", "hi", "device-c".PadRight(20, '0')));
+        var (changed, _) = await svc.ListAsync(mark);
+        Assert.Equal(PublicList.Hash("+919123456780"), Assert.Single(changed).Hash);
+    }
+}
+
 /// <summary>Runs against Azurite (local Table Storage in Docker) when AZURITE_TABLES is set.</summary>
 public class AzuriteTests
 {
@@ -151,5 +190,10 @@ public class AzuriteTests
         var l = (await svc.LookupAsync(number))!;
         Assert.Equal(3, l.DistinctReporters);
         Assert.Equal("likely_spam", l.Verdict);
+        // The shared list: the number is in it, and the date filter works on real Table Storage.
+        var (entries, mark) = await svc.ListAsync(DateTimeOffset.UtcNow.AddMinutes(-10).ToString("O"));
+        var line = Assert.Single(entries, e => e.Hash == PublicList.Hash(Numbers.Normalize(number)!));
+        Assert.Equal(("parcel", 3, "likely_spam"), (line.Reason, line.Reporters, line.Verdict));
+        Assert.DoesNotContain((await svc.ListAsync(DateTimeOffset.UtcNow.AddMinutes(10).ToString("O"))).Entries, e => e.Hash == line.Hash);
     }
 }

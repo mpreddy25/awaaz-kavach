@@ -29,13 +29,37 @@ class AfterCallActivity : Activity() {
         render()
     }
 
+    // One report screen at a time: a newer report replaces the one on screen.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent); saved = null; keptHere = false
+        Notifier.cancelAfter(this)
+        render()
+    }
+
+    // A new call always wins: this screen steps aside for the call screen, and the report waits in
+    // a notification ("Was that call suspicious?") so nothing typed here is forced on the elder.
+    private val onCalls: () -> Unit = {
+        val live = CallManager.calls.any { it.call.st != android.telecom.Call.STATE_DISCONNECTED && it.call.st != android.telecom.Call.STATE_DISCONNECTING }
+        if (live && !isFinishing) {
+            if (saved == null && AfterCall.pending != null) AfterCall.remind(this)
+            KavachInCallService.showCallScreen(this, ringing = CallManager.primary()?.call?.st == android.telecom.Call.STATE_RINGING)
+            finish()
+        }
+    }
+
+    override fun onStart() { super.onStart(); CallManager.addListener(onCalls); onCalls() }
+    override fun onStop() { CallManager.removeListener(onCalls); super.onStop() }
+
     private fun report(): Store.Report {
         val demo = intent.getBooleanExtra(EXTRA_DEMO, false)
-        // From a number's card ("Report"): no call just ended, only the number.
+        // From a number's card ("Report"), or after a WhatsApp call: the number (and what Listen heard).
         intent.getStringExtra(EXTRA_NUMBER)?.let { n ->
             val now = System.currentTimeMillis()
+            val heard = intent.getStringExtra(EXTRA_HEARD).orEmpty()
+            val j = heard.takeIf { it.isNotBlank() }?.let { Kavach.rules(this).judge(it) }
             return Store.Report(id = now, number = n, name = intent.getStringExtra(EXTRA_NAME), at = now, seconds = 0,
-                verdict = "BE_CAREFUL", rule = "", transcript = "", to1930 = false)
+                verdict = j?.verdict?.code ?: "BE_CAREFUL", rule = j?.rule.orEmpty(), transcript = heard, to1930 = false)
         }
         val info = AfterCall.pending
         val heard = intent.getStringExtra(EXTRA_HEARD).orEmpty()
@@ -89,7 +113,7 @@ class AfterCallActivity : Activity() {
             val canShare = Shield.serverOn() && r.number.isNotBlank() && !Shield.is1600(r.number) && !Shield.is140(r.number)
             if (canShare) {
                 box.addView(community)
-                box.addView(text(Copy.whatKind[lang], 16f, K.INK_2, bold = true), lp(top = dp(6)))
+                box.addView(text(Copy.whatKindCall[lang], 16f, K.INK_2, bold = true), lp(top = dp(6)))
                 val chips = android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
                 val row = LinearLayout(this)
                 fun paint() { for (i in 0 until row.childCount) (row.getChildAt(i) as android.widget.Button).let { b ->

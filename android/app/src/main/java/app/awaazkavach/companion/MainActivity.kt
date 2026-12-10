@@ -31,8 +31,10 @@ import android.widget.TextView
  */
 class MainActivity : Activity() {
     private val lang get() = Prefs.lang(this)
-    private var tab = TAB_KEYPAD
+    private var tab = TAB_RECENT          // opens on Recent, like a phone app
+    private var dialOpen = false          // the dial pad, opened from the round button at the bottom right
     private var number = StringBuilder()
+    private var dialPeople: List<ContactSearch.Person>? = null   // contacts for search while dialling, loaded once per opening
     private var search = ""
     private lateinit var content: FrameLayout
     private lateinit var tabs: LinearLayout
@@ -43,6 +45,7 @@ class MainActivity : Activity() {
         edgeToEdge(lightBars = false)
         Notifier.ensureChannels(this)
         Shield.flush(this)
+        Shield.syncList(this)
         Store.purgeOld(this)
         readIntent(intent)
         build()
@@ -64,15 +67,27 @@ class MainActivity : Activity() {
     @Deprecated("Back without AndroidX")
     override fun onBackPressed() {
         val w = web
-        if (tab == TAB_KAVACH && w != null && w.view.canGoBack()) w.view.goBack() else @Suppress("DEPRECATION") super.onBackPressed()
+        when {
+            dialOpen -> { dialOpen = false; build() }
+            tab == TAB_KAVACH && w != null && w.view.canGoBack() -> w.view.goBack()
+            else -> @Suppress("DEPRECATION") super.onBackPressed()
+        }
     }
 
     private fun readIntent(i: Intent?) {
         i ?: return
-        // "Dial this number" from other apps and from links in the web app.
-        val dial = i.getStringExtra(EXTRA_DIAL) ?: if (i.action == Intent.ACTION_DIAL || i.action == Intent.ACTION_VIEW) i.data?.schemeSpecificPart else null
-        if (!dial.isNullOrBlank()) { number = StringBuilder(dial.filter { it.isDigit() || it in "+*#" }); tab = TAB_KEYPAD }
-        i.getStringExtra(EXTRA_TAB)?.let { tab = it }
+        // "Dial this number" from other apps and from links in the web app; a plain "dial" opens the pad.
+        val dialAction = i.action == Intent.ACTION_DIAL || i.action == Intent.ACTION_VIEW
+        val dial = i.getStringExtra(EXTRA_DIAL) ?: if (dialAction) i.data?.schemeSpecificPart else null
+        if (!dial.isNullOrBlank()) number = StringBuilder(dial.filter { it.isDigit() || it in "+*#" })
+        if (!dial.isNullOrBlank() || dialAction) openDialPad()
+        i.getStringExtra(EXTRA_TAB)?.let { t -> if (t == TAB_KEYPAD) openDialPad() else { tab = t; dialOpen = false } }
+    }
+
+    private fun openDialPad() {
+        dialOpen = true
+        if (tab == TAB_KAVACH) tab = TAB_RECENT
+        dialPeople = null
     }
 
     // ---------- frame: top bar, content, bottom tabs ----------
@@ -107,7 +122,6 @@ class MainActivity : Activity() {
             setPadding(dp(4), dp(6), dp(4), dp(6))
         }
         for ((id, icon, label) in listOf(
-            Triple(TAB_KEYPAD, R.drawable.ic_dialpad, Copy.tabKeypad[lang]),
             Triple(TAB_RECENT, R.drawable.ic_history, Copy.tabRecent[lang]),
             Triple(TAB_CONTACTS, R.drawable.ic_person, Copy.tabContacts[lang]),
             Triple(TAB_KAVACH, R.drawable.ic_shield, Copy.tabKavach[lang]),
@@ -135,7 +149,7 @@ class MainActivity : Activity() {
             contentDescription = label + if (on) ", ${Copy.selected[lang]}" else ""
             minimumHeight = dp(64)
             background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(K.BLUE_100), null, rounded(K.WHITE, dpf(16f)))
-            setOnClickListener { if (tab != id) { tab = id; build() } }
+            setOnClickListener { if (tab != id || dialOpen) { tab = id; dialOpen = false; build() } }
             val pillBg = FrameLayout(context).apply {
                 background = if (on) rounded(K.BLUE_100, dpf(16f)) else null
                 addView(icon(iconRes, if (on) K.BLUE_DARK else K.INK_2, 24), FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER))
@@ -154,12 +168,23 @@ class MainActivity : Activity() {
 
     private fun showTab() {
         content.removeAllViews()
+        if (dialOpen) { content.addView(keypadView()); return }
         when (tab) {
-            TAB_RECENT -> content.addView(recentView())
             TAB_CONTACTS -> content.addView(contactsView())
             TAB_KAVACH -> content.addView(kavachView())
-            else -> content.addView(keypadView())
+            else -> content.addView(recentView())
         }
+        if (tab != TAB_KAVACH) content.addView(dialButton(), FrameLayout.LayoutParams(dp(72), dp(72), Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, dp(20), dp(20)) })
+    }
+
+    /** The round dial-pad button at the bottom right, like a phone's own dialer. */
+    private fun dialButton() = FrameLayout(this).apply {
+        contentDescription = Copy.tabKeypad[lang]; isClickable = true; isFocusable = true
+        background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x44FFFFFF), oval(K.BLUE), null)
+        elevation = dpf(6f)
+        setOnClickListener { openDialPad(); build() }
+        addView(icon(R.drawable.ic_dialpad, K.WHITE, 30), FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
+        popIn()
     }
 
     /** A card on top while Kavach is not the phone app yet. */
@@ -177,8 +202,12 @@ class MainActivity : Activity() {
     private lateinit var numberView: TextView
 
     private fun keypadView(): View {
-        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(16), dp(12), dp(16), dp(12)) }
-        setupCard()?.let { col.addView(it, lp()) }
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(16), dp(8), dp(16), dp(12)) }
+
+        // Contacts that match what is typed (by number, or by name on the letter keys).
+        val people = dialPeople ?: PhoneData.contacts(this, "", limit = 3000).map { ContactSearch.Person(it.name, it.numbers) }.also { dialPeople = it }
+        val matches = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        col.addView(matches, lp())
 
         numberView = text("", 38f, K.INK, bold = true, center = true).apply {
             maxLines = 1; setAutoSizeTextTypeUniformWithConfiguration(20, 40, 1, TypedValue.COMPLEX_UNIT_SP)
@@ -196,6 +225,10 @@ class MainActivity : Activity() {
                 s.length >= 6 -> PhoneData.nameFor(this, s) ?: ""
                 else -> ""
             }
+            matches.removeAllViews()
+            for (h in ContactSearch.find(people, s, limit = 3)) matches.addView(
+                personRow(h.name, h.number, prettyNumber(h.number), K.INK_2) { number = StringBuilder(h.number.filter { it.isDigit() || it == '+' }); update() },
+                lp(top = dp(6)))
         }
         update()
 
@@ -213,7 +246,7 @@ class MainActivity : Activity() {
                 setOnClickListener { if (number.length < 20) number.append(k); update() }
                 if (k == '0') setOnLongClickListener { number.append('+'); update(); true }
             }
-            grid.addView(key, GridLayout.LayoutParams().apply { width = dp(84); height = dp(84); setMargins(dp(10), dp(8), dp(10), dp(8)) })
+            grid.addView(key, GridLayout.LayoutParams().apply { width = dp(78); height = dp(78); setMargins(dp(10), dp(6), dp(10), dp(6)) })
         }
         col.addView(grid, lp(w = -2, top = dp(8)))
 
@@ -235,7 +268,7 @@ class MainActivity : Activity() {
     // ---------- Recent ----------
 
     private fun recentView(): View {
-        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(12), dp(12), dp(24)) }
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(12), dp(12), dp(104)) }
         setupCard()?.let { col.addView(it, lp()) }
         if (!PhoneData.granted(this, Manifest.permission.READ_CALL_LOG)) {
             col.addView(text(Copy.needCallLog[lang], 19f, K.INK_2, center = true), lp(top = dp(24)))
@@ -260,7 +293,7 @@ class MainActivity : Activity() {
     // ---------- Contacts ----------
 
     private fun contactsView(): View {
-        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(12), dp(12), dp(24)) }
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(12), dp(12), dp(104)) }
         if (!PhoneData.granted(this, Manifest.permission.READ_CONTACTS)) {
             col.addView(text(Copy.needContacts[lang], 19f, K.INK_2, center = true), lp(top = dp(24)))
             col.addView(pill(Copy.allow[lang], Pill.PRIMARY) { requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), 2) }, lp(top = dp(12)))

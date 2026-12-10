@@ -44,9 +44,27 @@ public sealed class SpamFunctions(Holder holder)
         return await Reply(req, HttpStatusCode.OK, new
         {
             reports = result.Reports, distinctReporters = result.DistinctReporters,
-            topReasons = result.TopReasons.Select(r => new { reason = r.Reason, count = r.Count }),
+            topReasons = result.TopReasons.Select(r => new { reason = r.Reason, kind = Reasons.Kind(r.Reason), count = r.Count }),
+            kind = result.Kind,
             firstReported = result.FirstReported?.ToString("O"), lastReported = result.LastReported?.ToString("O"),
             verdict = result.Verdict, protectedSeries = result.ProtectedSeries,
+        });
+    }
+
+    /// <summary>
+    /// The shared spam list for the phones' offline copy: lines changed since `since` (an ISO time the
+    /// previous reply gave as `updated`), each [hash, reason, reporters, verdict]. Compact on purpose.
+    /// </summary>
+    [Function("spamlist")]
+    public async Task<HttpResponseData> SpamList([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "spamlist")] HttpRequestData req)
+    {
+        if (holder.Service is null) return await Reply(req, HttpStatusCode.ServiceUnavailable, new { error = "not set up" });
+        var since = System.Web.HttpUtility.ParseQueryString(req.Url.Query)["since"];
+        var (entries, mark) = await holder.Service.ListAsync(since);
+        return await Reply(req, HttpStatusCode.OK, new
+        {
+            updated = mark,
+            entries = entries.Select(e => new object[] { e.Hash, e.Reason, e.Reporters, e.Verdict }),
         });
     }
 

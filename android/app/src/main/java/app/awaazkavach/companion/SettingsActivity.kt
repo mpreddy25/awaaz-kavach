@@ -78,6 +78,21 @@ class SettingsActivity : Activity() {
             }
         }, lp(top = dp(20)))
 
+        // Kavach call helper (accessibility): Listen during calls, and the WhatsApp call warning
+        val helper = KavachHelperService.isOn(this)
+        col.addView(card(if (helper) K.GREEN_BG else K.WHITE, if (helper) 0xFFA7DDB9.toInt() else K.LINE).apply {
+            addView(text(Copy.helperTitle[l], 18f, K.INK_2, bold = true))
+            addView(text(if (helper) Copy.helperOn[l] else Copy.statusOff[l], 21f, if (helper) K.GREEN else K.RED, bold = true))
+            addView(text(Copy.helperWhy[l], 17f, K.INK), lp(top = dp(6)))
+            if (!helper) {
+                addView(text(Copy.helperSteps[l], 16f, K.INK, bold = true), lp(top = dp(8)))
+                addView(pill(Copy.helperOpen[l], Pill.PRIMARY) { KavachHelperService.openSettings(this@SettingsActivity) }, lp(top = dp(10)))
+                addView(pill(Copy.openAppInfo[l]) {
+                    CallManager.safe("appinfo") { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", packageName, null))) }
+                }, lp(top = dp(8)))
+            }
+        }, lp(top = dp(12)))
+
         // Unknown-call warning when Kavach is not the phone app (call-screening role)
         if (!dialer) {
             val screening = held(RoleManager.ROLE_CALL_SCREENING)
@@ -139,7 +154,9 @@ class SettingsActivity : Activity() {
         col.addView(pill("🗑  " + Copy.deleteAll[l] + " (" + Store.transcriptCount(this) + ")") {
             Store.deleteAllTranscripts(this); android.widget.Toast.makeText(this, Copy.deleted[l], android.widget.Toast.LENGTH_SHORT).show(); render()
         }, lp(top = dp(10)))
-        col.addView(text("ℹ " + Copy.cannotListen[l], 15f, K.INK_2), lp(top = dp(20)))
+        if (Shield.serverOn()) col.addView(text("🛡 " + Copy.offlineList[l] + ": " + Copy.offlineListNote[l].format(SpamList.size(this),
+            if (SpamList.lastSync(this) > 0) android.text.format.DateUtils.getRelativeTimeSpanString(SpamList.lastSync(this)).toString() else "—"),
+            15f, K.INK_2), lp(top = dp(20)))
         col.addView(text("Awaaz Kavach ${packageManager.getPackageInfo(packageName, 0).versionName}", 13f, K.INK_2), lp(top = dp(12)))
 
         setContentView(screen(Copy.settings[l], col))

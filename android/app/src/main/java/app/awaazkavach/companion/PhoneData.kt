@@ -40,7 +40,7 @@ object PhoneData {
         } catch (e: Exception) { null }
     }
 
-    fun contacts(ctx: Context, filter: String): List<Contact> {
+    fun contacts(ctx: Context, filter: String, limit: Int = 400): List<Contact> {
         if (!granted(ctx, Manifest.permission.READ_CONTACTS)) return emptyList()
         val base = ContactsContract.CommonDataKinds.Phone.CONTENT_URI
         val uri = if (filter.isBlank()) base
@@ -52,7 +52,7 @@ object PhoneData {
                 arrayOf(ContactsContract.CommonDataKinds.Phone.CONTACT_ID, ContactsContract.CommonDataKinds.Phone.LOOKUP_KEY,
                     ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER),
                 null, null, ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " COLLATE NOCASE ASC")?.use { c ->
-                while (c.moveToNext() && out.size < 400) {
+                while (c.moveToNext() && out.size < limit) {
                     val id = c.getLong(0)
                     val name = c.getString(2) ?: continue
                     val number = c.getString(3) ?: continue

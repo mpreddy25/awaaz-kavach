@@ -15,6 +15,14 @@
         <item name="android:activityCloseEnterAnimation">@anim/back_enter</item>
         <item name="android:activityCloseExitAnimation">@anim/back_exit</item>
     </style>
+    <!-- Listen over WhatsApp: a floating card at the top; the rest of the screen stays usable. -->
+    <style name="KavachFloat" parent="android:Theme.Material.Dialog.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowCloseOnTouchOutside">false</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+    </style>
     <style name="KavachCallTheme" parent="KavachTheme">
         <item name="android:windowBackground">#071633</item>
     </style>

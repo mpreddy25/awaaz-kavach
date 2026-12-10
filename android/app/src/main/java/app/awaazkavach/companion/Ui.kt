@@ -204,7 +204,13 @@ fun View.padForBars(top: Boolean = false, bottom: Boolean = false) {
         v.setPadding(l, t + if (top) it0 else 0, r, b + if (bottom) ib else 0)
         ins
     }
-    requestApplyInsets()
+    // A view added after the window got its insets (the call screen redraws itself) would never
+    // be told them, and its top would sit under the clock: ask again once it is attached.
+    if (isAttachedToWindow) requestApplyInsets()
+    else addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+        override fun onViewAttachedToWindow(v: View) { v.removeOnAttachStateChangeListener(this); v.requestApplyInsets() }
+        override fun onViewDetachedFromWindow(v: View) { }
+    })
 }
 
 /**

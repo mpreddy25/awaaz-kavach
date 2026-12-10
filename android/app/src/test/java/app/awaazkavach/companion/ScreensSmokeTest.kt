@@ -19,13 +19,15 @@ import org.robolectric.annotation.Config
  * Runs on the JVM (Robolectric); never shipped in the APK.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [35])
 class ScreensSmokeTest {
     private val app: Application get() = RuntimeEnvironment.getApplication()
     private val allPerms = arrayOf(
         Manifest.permission.READ_CONTACTS, Manifest.permission.READ_PHONE_STATE, Manifest.permission.CALL_PHONE,
         Manifest.permission.READ_CALL_LOG, Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS,
     )
+
+    init { Shield.allowNetwork = false }
 
     private fun <T : Activity> open(cls: Class<T>, intent: Intent = Intent(app, cls)) =
         Robolectric.buildActivity(cls, intent).setup().resume().pause().stop().destroy()
@@ -41,6 +43,9 @@ class ScreensSmokeTest {
             open(NumberActivity::class.java, Intent(app, NumberActivity::class.java).putExtra(NumberActivity.EXTRA_NUMBER, n))
         open(AfterCallActivity::class.java, Intent(app, AfterCallActivity::class.java).putExtra(AfterCallActivity.EXTRA_DEMO, true))
         open(CallActivity::class.java, Intent(app, CallActivity::class.java).putExtra(CallActivity.EXTRA_DEMO, true))
+        open(ListenActivity::class.java, Intent(app, ListenActivity::class.java).putExtra(ListenActivity.EXTRA_WHO, "+92 300 1234567"))
+        open(AfterCallActivity::class.java, Intent(app, AfterCallActivity::class.java).putExtra(AfterCallActivity.EXTRA_NUMBER, "+923001234567")
+            .putExtra(AfterCallActivity.EXTRA_HEARD, "please tell me the OTP you received"))
     }
 
     @Test

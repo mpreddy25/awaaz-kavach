@@ -25,17 +25,33 @@ if (-not $account) {
     Write-Host "You are not signed in to Azure. Run  az login  yourself, then run this script again." -ForegroundColor Yellow
     exit 1
 }
+# Docker builds the code (step 3). Check it first, so nothing is half-deployed when it is not running.
+function Test-Docker { $ErrorActionPreference = "Continue"; docker info --format "{{.ServerVersion}}" *> $null; return $LASTEXITCODE -eq 0 }
+if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { Write-Host "Docker Desktop is not installed. Install it, start it, and run this script again." -ForegroundColor Yellow; exit 1 }
+if (-not (Test-Docker)) {
+    $dd = Join-Path $env:ProgramFiles "Docker\Docker\Docker Desktop.exe"
+    if (Test-Path $dd) { Write-Host "Starting Docker Desktop (up to 3 minutes)..."; Start-Process $dd }
+    for ($i = 0; $i -lt 36 -and -not (Test-Docker); $i++) { Start-Sleep -Seconds 5 }
+    if (-not (Test-Docker)) { Write-Host "Docker Desktop is not running. Open it, wait until it says 'Engine running', and run this script again." -ForegroundColor Yellow; exit 1 }
+}
+
 Write-Host "Azure subscription: $($account.name) ($($account.id))"
-$ok = Read-Host "Deploy the spam-report server into this subscription, resource group '$ResourceGroup' in $Location? (yes/no)"
+$ok = Read-Host "Deploy the spam-report server into this subscription, resource group '$ResourceGroup' in ${Location}? (yes/no)"
 if ($ok -ne "yes") { Write-Host "Nothing deployed."; exit 0 }
 
 $email = Read-Host "Email address for the budget alert (Rs $BudgetInr a month; alert only)"
 if ($email -notmatch "^[^@\s]+@[^@\s]+\.[^@\s]+$") { throw "That does not look like an email address." }
 
-# A random salt, made here and stored only as a Function App setting (never printed, never in git).
-$bytes = New-Object byte[] 32
-[System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
-$salt = [Convert]::ToBase64String($bytes)
+# The salt: kept from an earlier deploy (a new one would orphan every stored report), else a new
+# random one. Stored only as a Function App setting; never printed, never in git.
+$salt = $null
+$existing = az functionapp list --resource-group $ResourceGroup --query "[0].name" --output tsv 2>$null
+if ($existing) { $salt = az functionapp config appsettings list --resource-group $ResourceGroup --name $existing --query "[?name=='SPAM_SALT'].value | [0]" --output tsv 2>$null }
+if (-not $salt) {
+    $bytes = New-Object byte[] 32
+    [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+    $salt = [Convert]::ToBase64String($bytes)
+}
 
 Write-Host "1/4 Resource group..."
 az group create --name $ResourceGroup --location $Location --output none

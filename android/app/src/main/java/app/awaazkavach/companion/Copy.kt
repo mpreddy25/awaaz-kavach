@@ -72,11 +72,6 @@ object Copy {
         "बिना असली कॉल के: चेतावनी अभी, और कॉल के बाद वाला सवाल 5 सेकंड बाद।",
         "No real call needed: the warning now, the after-call question 5 seconds later.")
 
-    val cannotListen = Tri(
-        "కవచ్ కాల్ వినలేదు: Android కాల్ ఆడియోను ప్రైవేట్‌గా ఉంచుతుంది. కాల్ మొదట్లో హెచ్చరిస్తుంది, తర్వాత తనిఖీకి సహాయం చేస్తుంది.",
-        "कवच कॉल नहीं सुन सकता: Android कॉल की आवाज़ निजी रखता है। यह कॉल की शुरुआत में चेतावनी देता है और बाद में जाँच में मदद करता है।",
-        "Kavach cannot hear the call: Android keeps call audio private. It warns as the call starts and helps you check afterwards.")
-
     val channelWarning = Tri("కాల్ హెచ్చరికలు", "कॉल चेतावनी", "Call warnings")
     val channelAfter = Tri("కాల్ తర్వాత తనిఖీ", "कॉल के बाद जाँच", "After-call check")
     val channelCalls = Tri("కాల్స్", "कॉल", "Calls")
@@ -246,6 +241,7 @@ object Copy {
     val sigReported = Tri("మీరు ఈ నంబర్‌ను %s న రిపోర్ట్ చేశారు", "आपने यह नंबर %s को रिपोर्ट किया", "You reported this number on %s")
     val sigInternational = Tri("విదేశీ నంబర్: మోసగాళ్ళు ఇలాంటివి ఎక్కువగా వాడతారు", "विदेशी नंबर: ठग अक्सर ऐसे नंबर इस्तेमाल करते हैं", "International number: scammers often use these")
     val sigCommunity = Tri("%d మంది రిపోర్ట్ చేశారు: %s. చివరి రిపోర్ట్ %s.", "%d लोगों ने रिपोर्ट किया: %s। आख़िरी रिपोर्ट %s।", "Reported by %d people: %s. Last report %s.")
+    val sigCommunityOffline = Tri("%d మంది రిపోర్ట్ చేశారు: %s.", "%d लोगों ने रिपोर्ट किया: %s।", "Reported by %d people: %s.")
     val likelySpam = Tri("మోసం అయ్యే అవకాశం ఎక్కువ", "धोखा होने की संभावना ज़्यादा", "Likely spam")
     val catOtp = Tri("OTP/బ్యాంక్", "OTP/बैंक", "OTP/bank")
     val catArrest = Tri("డిజిటల్ అరెస్ట్/పోలీస్", "डिजिटल अरेस्ट/पुलिस", "digital arrest/police")
@@ -259,4 +255,49 @@ object Copy {
     val whatKind = Tri("ఏ రకం మోసం?", "किस तरह का धोखा?", "What kind of scam?")
     val sentToCommunity = Tri("✓ ఇతరులను హెచ్చరించడానికి పంపాం", "✓ दूसरों को चेताने के लिए भेजा", "✓ Sent to warn others")
     val queuedForCommunity = Tri("ఇంటర్నెట్ వచ్చాక ఇతరులకు పంపుతాం", "इंटरनेट आने पर दूसरों को भेजेंगे", "Will be shared when you are online")
+
+    // ---------- 0.4: spam types (fraud or advert), the call helper, WhatsApp calls ----------
+    val catInvestment = Tri("పెట్టుబడి/ట్రేడింగ్/టాస్క్ మోసం", "निवेश/ट्रेडिंग/टास्क धोखा", "investment/trading/task scam")
+    val catLoanOffer = Tri("లోన్ లేదా క్రెడిట్ కార్డ్ ఆఫర్", "लोन या क्रेडिट कार्ड ऑफ़र", "loan or credit card offer")
+    val catRealEstate = Tri("ఫ్లాట్/ప్లాట్ అమ్మకం", "फ़्लैट/प्लॉट बिक्री", "flat or plot sale")
+    val catShopping = Tri("షాపింగ్ మాల్/స్టోర్ ఆఫర్", "शॉपिंग मॉल/स्टोर ऑफ़र", "shopping mall or store offer")
+    val catTelemarketing = Tri("ఇతర అమ్మకాల కాల్", "दूसरी बिक्री कॉल", "other sales call")
+    val catAiVoice = Tri("AI లేదా రికార్డ్ చేసిన గొంతు", "AI या रिकॉर्ड की हुई आवाज़", "AI or recorded voice")
+    val kindFraud = Tri("మోసం", "धोखा", "Fraud")
+    val kindAd = Tri("ప్రకటన కాల్", "विज्ञापन कॉल", "Ad call")
+    val kindRobot = Tri("యంత్రం/AI కాల్", "मशीन/AI कॉल", "Robot/AI call")
+    val whatKindCall = Tri("ఏ రకం కాల్?", "किस तरह की कॉल?", "What kind of call?")
+    val offlineList = Tri("ఆఫ్‌లైన్ స్పామ్ జాబితా", "ऑफ़लाइन स्पैम सूची", "Offline spam list")
+    val offlineListNote = Tri("ఇంటర్నెట్ లేకపోయినా గుర్తించడానికి %d నంబర్లు ఈ ఫోన్‌లో ఉన్నాయి. చివరి అప్‌డేట్ %s.",
+        "इंटरनेट न होने पर भी पहचान के लिए %d नंबर इस फ़ोन में हैं। आख़िरी अपडेट %s।",
+        "%d numbers kept on this phone, so spam is spotted even offline. Last updated %s.")
+
+    val helperTitle = Tri("కవచ్ కాల్ సహాయకుడు", "कवच कॉल सहायक", "Kavach call helper")
+    val helperWhy = Tri(
+        "కాల్ మధ్యలో వినడానికి, WhatsApp కాల్స్‌పై హెచ్చరిక చూపడానికి ఇది కావాలి. కవచ్ WhatsApp కాల్ నోటిఫికేషన్ మాత్రమే చదువుతుంది; మెసేజ్‌లు చదవదు, ఏమీ రికార్డ్ చేయదు.",
+        "कॉल के बीच सुनने और WhatsApp कॉल पर चेतावनी दिखाने के लिए यह चाहिए। कवच सिर्फ़ WhatsApp की कॉल सूचना पढ़ता है; संदेश नहीं पढ़ता, कुछ रिकॉर्ड नहीं करता।",
+        "Needed to listen during a call and to warn on WhatsApp calls. Kavach reads only WhatsApp's call notification; it never reads messages and never records.")
+    val helperSteps = Tri(
+        "1. 'తెరవండి' నొక్కండి  2. 'డౌన్‌లోడ్ చేసిన యాప్‌లు' › అవాజ్ కవచ్  3. ఆన్ చేయండి. బూడిద రంగులో ఉంటే: యాప్ సమాచారం › ⋮ › 'పరిమిత సెట్టింగ్‌లను అనుమతించండి', తర్వాత మళ్లీ.",
+        "1. 'खोलें' दबाइए  2. 'डाउनलोड किए गए ऐप' › आवाज़ कवच  3. चालू कीजिए। अगर धूसर हो: ऐप जानकारी › ⋮ › 'प्रतिबंधित सेटिंग की अनुमति दें', फिर दोबारा।",
+        "1. Tap Open  2. Downloaded apps › Awaaz Kavach  3. Turn it on. If it is greyed out: App info › ⋮ › Allow restricted settings, then try again.")
+    val helperOpen = Tri("సెట్టింగ్‌లు తెరవండి", "सेटिंग खोलें", "Open settings")
+    val helperOn = Tri("✓ కాల్ సహాయకుడు ఆన్‌లో ఉంది", "✓ कॉल सहायक चालू है", "✓ Call helper is on")
+    val helperNeeded = Tri(
+        "ఈ ఫోన్ కాల్ సమయంలో మైక్‌ను యాప్‌లకు ఇవ్వదు. 'కవచ్ కాల్ సహాయకుడు' ఆన్ చేస్తే కవచ్ వినగలదు.",
+        "यह फ़ोन कॉल के समय ऐप को माइक नहीं देता। 'कवच कॉल सहायक' चालू करने पर कवच सुन सकेगा।",
+        "This phone keeps the microphone from apps during a call. Turn on the Kavach call helper so Kavach can listen.")
+    val helperOnButBlocked = Tri(
+        "సహాయకుడు ఆన్‌లో ఉన్నా ఈ ఫోన్ కాల్ సమయంలో వినడానికి అనుమతించలేదు. కాల్ తర్వాత ఏం జరిగిందో కవచ్‌కు చెప్పండి.",
+        "सहायक चालू होने पर भी यह फ़ोन कॉल के समय सुनने नहीं देता। कॉल के बाद कवच को बताइए क्या हुआ।",
+        "Even with the helper on, this phone does not let Kavach listen during the call. After the call, tell Kavach what happened.")
+
+    val waTitle = Tri("WhatsApp కాల్", "WhatsApp कॉल", "WhatsApp call")
+    val waUnknown = Tri("మీ కాంటాక్ట్స్‌లో లేని నంబర్. జాగ్రత్త: OTP, PIN చెప్పకండి, డబ్బు పంపకండి.",
+        "आपके संपर्कों में नहीं है। सावधान: OTP, PIN मत बताइए, पैसे मत भेजिए।",
+        "Not in your contacts. Be careful: never share an OTP or PIN, never send money.")
+    val waKnown = Tri("డబ్బు లేదా కోడ్ అడిగితే 'వినండి' నొక్కండి.", "पैसे या कोड माँगें तो 'सुनिए' दबाइए।", "If they ask for money or a code, tap Listen.")
+    val waAfter = Tri("ఆ WhatsApp కాల్ అనుమానాస్పదంగా ఉందా?", "क्या वह WhatsApp कॉल संदिग्ध थी?", "Was that WhatsApp call suspicious?")
+    val close = Tri("మూసివేయండి", "बंद करें", "Close")
+    val dialHint = Tri("నంబర్ లేదా పేరు టైప్ చేయండి", "नंबर या नाम टाइप करें", "Type a number or a name")
 }

@@ -37,29 +37,11 @@ object Shield {
 
     // ---------- numbers ----------
 
-    /** The 10 digits of an Indian number (drops +91, 0091, 0), or null for anything else. */
-    fun indian(raw: String?): String? {
-        val d = (raw ?: "").filter { it.isDigit() || it == '+' }
-        val n = when {
-            d.startsWith("+91") -> d.substring(3)
-            d.startsWith("0091") -> d.substring(4)
-            d.startsWith("+") -> return null
-            d.length == 11 && d.startsWith("0") -> d.substring(1)
-            d.length == 12 && d.startsWith("91") -> d.substring(2)
-            else -> d
-        }
-        return n.takeIf { it.length == 10 && it.all { c -> c.isDigit() } }
-    }
-
-    /** A stable key for comparing numbers: E.164 for Indian numbers, digits otherwise. */
-    fun key(raw: String?): String = indian(raw)?.let { "+91$it" } ?: (raw ?: "").filter { it.isDigit() || it == '+' }
-
-    fun is1600(raw: String?) = indian(raw)?.startsWith("1600") == true
-    fun is140(raw: String?) = indian(raw)?.startsWith("140") == true
-    fun isInternational(raw: String?): Boolean {
-        val d = (raw ?: "").filter { it.isDigit() || it == '+' }
-        return (d.startsWith("+") && !d.startsWith("+91")) || (d.startsWith("00") && !d.startsWith("0091"))
-    }
+    fun indian(raw: String?) = PhoneNumbers.indian(raw)
+    fun key(raw: String?) = PhoneNumbers.key(raw)
+    fun is1600(raw: String?) = PhoneNumbers.is1600(raw)
+    fun is140(raw: String?) = PhoneNumbers.is140(raw)
+    fun isInternational(raw: String?) = PhoneNumbers.isInternational(raw)
 
     /** Numbers TRAI's rules (or plain safety) keep out of blocking: 1600, 140, emergency. */
     fun canBlock(ctx: Context, raw: String): Pair<Boolean, Tri?> = when {
@@ -130,7 +112,9 @@ object Shield {
         Store.reports(ctx).firstOrNull { key(it.number) == k }?.let { r ->
             out += Signal(Kind.REPORTED_BY_YOU, Level.DANGER) { Copy.sigReported[it].format(day(r.at)) }
         }
-        cachedCommunity(k)?.let { c -> communitySignal(c)?.let { out += it } }
+        // Live community reports when we have them, else the copy of the spam list kept on the phone.
+        val live = cachedCommunity(k) ?: SpamList.find(ctx, raw)?.let { e -> Community(e.reporters, e.reporters, listOf(e.reason to e.reporters), 0L, e.verdict) }
+        live?.let { c -> communitySignal(c)?.let { out += it } }
         if (isInternational(raw)) out += Signal(Kind.INTERNATIONAL, Level.CAUTION) { Copy.sigInternational[it] }
         return out
     }
@@ -139,21 +123,11 @@ object Shield {
 
     data class Community(val reports: Int, val reporters: Int, val reasons: List<Pair<String, Int>>, val lastAt: Long, val verdict: String)
 
-    val categories = listOf("otp_bank", "digital_arrest", "parcel", "prize", "loan_investment", "other")
-    fun categoryLabel(c: String): Tri = when (c) {
-        "otp_bank" -> Copy.catOtp; "digital_arrest" -> Copy.catArrest; "parcel" -> Copy.catParcel
-        "prize" -> Copy.catPrize; "loan_investment" -> Copy.catLoan; else -> Copy.catOther
-    }
-
-    /** Maps a rules-engine rule id to a report category. */
-    fun categoryForRule(rule: String): String = when {
-        rule.contains("otp") || rule.contains("pin") || rule.contains("kyc") || rule.contains("bank") || rule.contains("upi") || rule.contains("qr") -> "otp_bank"
-        rule.contains("arrest") || rule.contains("police") || rule.contains("threat") -> "digital_arrest"
-        rule.contains("parcel") || rule.contains("courier") -> "parcel"
-        rule.contains("prize") || rule.contains("lottery") -> "prize"
-        rule.contains("loan") || rule.contains("invest") || rule.contains("task") -> "loan_investment"
-        else -> "other"
-    }
+    val categories get() = SpamTypes.categories
+    fun categoryLabel(c: String) = SpamTypes.categoryLabel(c)
+    fun kindOf(c: String) = SpamTypes.kindOf(c)
+    fun kindLabel(kind: String) = SpamTypes.kindLabel(kind)
+    fun categoryForRule(rule: String) = SpamTypes.categoryForRule(rule)
 
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -167,11 +141,15 @@ object Shield {
 
     fun communitySignal(c: Community): Signal? {
         if (c.reporters < 1) return null
-        val level = if (c.verdict == "likely_spam") Level.DANGER else Level.CAUTION
+        // Ad calls are a nuisance, not a danger: amber even when many people reported them.
+        val kind = c.reasons.firstOrNull()?.let { kindOf(it.first) } ?: "other"
+        val level = if (c.verdict == "likely_spam" && kind != "ad") Level.DANGER else Level.CAUTION
         return Signal(Kind.COMMUNITY, level) { lang ->
             val reasons = c.reasons.take(3).joinToString(", ") { "${categoryLabel(it.first)[lang]} (${it.second})" }
-            val ago = android.text.format.DateUtils.getRelativeTimeSpanString(c.lastAt, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString()
-            Copy.sigCommunity[lang].format(c.reporters, reasons, ago)
+            val head = kindLabel(kind)?.get(lang)?.let { "$it · " } ?: ""
+            if (c.lastAt <= 0L) head + Copy.sigCommunityOffline[lang].format(c.reporters, reasons)
+            else head + Copy.sigCommunity[lang].format(c.reporters, reasons,
+                android.text.format.DateUtils.getRelativeTimeSpanString(c.lastAt, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString())
         }
     }
 
@@ -245,10 +223,29 @@ object Shield {
         }
     }
 
+    /**
+     * Brings the phone's copy of the spam list up to date (changes since the last sync), at most
+     * twice a day unless [force]. Quietly does nothing when the server is not set up or offline.
+     */
+    fun syncList(ctx: Context, force: Boolean = false) {
+        if (!serverOn() || !(force || SpamList.due(ctx))) return
+        val app = ctx.applicationContext
+        io.execute {
+            try {
+                val since = URLEncoder.encode(SpamList.mark(app), "UTF-8")
+                http("GET", "api/spamlist?since=$since", null)?.let { SpamList.save(app, it) }
+            } catch (e: Exception) { }
+        }
+    }
+
     /** Keeps a note short and drops anything that looks like an OTP, PIN, card or account number. */
     fun cleanNote(note: String): String = note.replace(Regex("\\d[\\d\\s-]{3,}\\d"), "…").take(140).trim()
 
+    /** Tests turn this off so they never reach the real server. */
+    @Volatile internal var allowNetwork = true
+
     private fun http(method: String, path: String, body: JSONObject?): JSONObject? {
+        if (!allowNetwork) throw java.io.IOException("network off")
         val base = BuildConfig.SPAM_API.trimEnd('/') + "/"
         val c = URL(base + path).openConnection() as HttpURLConnection
         try {

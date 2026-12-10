@@ -4,11 +4,30 @@ using System.Text.RegularExpressions;
 
 namespace AwaazKavach.Spam;
 
-/// <summary>The reason categories a report can carry (the same list as the app).</summary>
+/// <summary>
+/// The report types (the same list as the apps). Each has a kind, so apps can say what sort of
+/// call it was: "fraud" (someone trying to cheat), "ad" (a sales or advert call: a nuisance, not
+/// a crime), "robot" (an AI or recorded voice) or "other".
+/// </summary>
 public static class Reasons
 {
-    public static readonly string[] All = ["otp_bank", "digital_arrest", "parcel", "prize", "loan_investment", "other"];
+    public static readonly string[] All =
+    [
+        "otp_bank", "digital_arrest", "parcel", "prize", "investment",          // fraud
+        "loan_offer", "real_estate", "shopping", "telemarketing",              // advert calls
+        "ai_voice",                                                            // robot or AI voice
+        "other",
+        "loan_investment",                                                     // older apps (0.3); counted as fraud
+    ];
     public static bool IsValid(string? r) => r is not null && All.Contains(r);
+
+    public static string Kind(string reason) => reason switch
+    {
+        "loan_offer" or "real_estate" or "shopping" or "telemarketing" => "ad",
+        "ai_voice" => "robot",
+        "other" => "other",
+        _ => "fraud",
+    };
 }
 
 /// <summary>Phone-number rules for India, used before anything is stored.</summary>
@@ -73,7 +92,11 @@ public sealed record StoredReport(string NumberHash, string DeviceHash, string R
 public sealed record ReasonCount(string Reason, int Count);
 
 public sealed record LookupResult(int Reports, int DistinctReporters, IReadOnlyList<ReasonCount> TopReasons,
-    DateTimeOffset? FirstReported, DateTimeOffset? LastReported, string Verdict, bool ProtectedSeries = false);
+    DateTimeOffset? FirstReported, DateTimeOffset? LastReported, string Verdict, bool ProtectedSeries = false)
+{
+    /// <summary>fraud, ad, robot or other: the kind of the most reported type ("none" with no reports).</summary>
+    public string Kind => TopReasons.Count == 0 ? "none" : Reasons.Kind(TopReasons[0].Reason);
+}
 
 public static partial class Policy
 {
@@ -126,6 +149,10 @@ public interface ISpamStore
     Task<IReadOnlyCollection<StoredReport>> ForNumberAsync(string numberHash, CancellationToken ct = default);
     /// <summary>Counts one more report by a device in this hour and day; returns (hour, day) totals after it.</summary>
     Task<(int Hour, int Day)> CountDeviceAsync(string deviceHash, DateTimeOffset at, CancellationToken ct = default);
+    /// <summary>Adds or replaces a number's line in the shared spam list (the copy phones keep offline).</summary>
+    Task UpsertListAsync(ListEntry entry, CancellationToken ct = default);
+    /// <summary>List lines changed at or after <paramref name="since"/>, at most <paramref name="max"/>.</summary>
+    Task<IReadOnlyList<ListEntry>> ListSinceAsync(DateTimeOffset since, int max, CancellationToken ct = default);
 }
 
 public sealed record ReportRequest(string? Number, string? Reason, string? Note, string? Language, string? DeviceId);
@@ -149,8 +176,13 @@ public sealed class SpamService(ISpamStore store, Hasher hasher, TimeProvider? c
         var device = hasher.Hash("device", r.DeviceId.Trim());
         var (hour, day) = await store.CountDeviceAsync(device, now, ct);
         if (hour > Policy.MaxReportsPerDevicePerHour || day > Policy.MaxReportsPerDevicePerDay) return (ReportOutcome.RateLimited, "Too many reports; try later.");
-        var added = await store.TryAddAsync(new StoredReport(hasher.Hash("number", e164), device, r.Reason!, lang, Policy.CleanNote(r.Note), now), ct);
-        return added ? (ReportOutcome.Accepted, "Thank you.") : (ReportOutcome.Duplicate, "Already reported today.");
+        var numberHash = hasher.Hash("number", e164);
+        var added = await store.TryAddAsync(new StoredReport(numberHash, device, r.Reason!, lang, Policy.CleanNote(r.Note), now), ct);
+        if (!added) return (ReportOutcome.Duplicate, "Already reported today.");
+        // Keep the shared list (the phones' offline copy) in step with this number's totals.
+        var summary = Policy.Summarize(await store.ForNumberAsync(numberHash, ct));
+        await store.UpsertListAsync(PublicList.FromSummary(e164, summary, now), ct);
+        return (ReportOutcome.Accepted, "Thank you.");
     }
 
     public async Task<LookupResult?> LookupAsync(string? number, CancellationToken ct = default)
@@ -160,6 +192,18 @@ public sealed class SpamService(ISpamStore store, Hasher hasher, TimeProvider? c
         if (Numbers.IsProtectedSeries(e164)) return new(0, 0, [], null, null, "none", ProtectedSeries: true);
         return Policy.Summarize(await store.ForNumberAsync(hasher.Hash("number", e164), ct));
     }
+
+    /// <summary>
+    /// The shared spam list lines changed since a phone's last sync (all of it for a new phone), and the
+    /// mark the phone sends next time. A bad or missing mark means "send everything".
+    /// </summary>
+    public async Task<(IReadOnlyList<ListEntry> Entries, string Mark)> ListAsync(string? since, CancellationToken ct = default)
+    {
+        var from = DateTimeOffset.TryParse(since, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var s) ? s : DateTimeOffset.MinValue;
+        var entries = await store.ListSinceAsync(from, PublicList.MaxPerReply, ct);
+        var mark = entries.Count >= PublicList.MaxPerReply ? entries[^1].Updated : _clock.GetUtcNow() - PublicList.Overlap;
+        return (entries, mark.ToString("O"));
+    }
 }
 
 /// <summary>For tests and local runs.</summary>
@@ -167,6 +211,14 @@ public sealed class MemoryStore : ISpamStore
 {
     private readonly List<StoredReport> _reports = [];
     private readonly Dictionary<string, int> _counts = [];
+    private readonly Dictionary<string, ListEntry> _list = [];
+
+    public Task UpsertListAsync(ListEntry e, CancellationToken ct = default) { lock (_list) _list[e.Hash] = e; return Task.CompletedTask; }
+
+    public Task<IReadOnlyList<ListEntry>> ListSinceAsync(DateTimeOffset since, int max, CancellationToken ct = default)
+    {
+        lock (_list) return Task.FromResult<IReadOnlyList<ListEntry>>(_list.Values.Where(e => e.Updated >= since).OrderBy(e => e.Updated).Take(max).ToList());
+    }
 
     public Task<bool> TryAddAsync(StoredReport r, CancellationToken ct = default)
     {

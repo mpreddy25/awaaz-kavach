@@ -125,6 +125,12 @@ public static class AppCopy
         "parcel" => new("పార్సెల్/కొరియర్", "पार्सल/कूरियर", "parcel/courier"),
         "prize" => new("బహుమతి/లాటరీ", "इनाम/लॉटरी", "prize/lottery"),
         "loan_investment" => new("లోన్/పెట్టుబడి", "लोन/निवेश", "loan/investment"),
+        "investment" => new("పెట్టుబడి/ట్రేడింగ్/టాస్క్ మోసం", "निवेश/ट्रेडिंग/टास्क धोखा", "investment/trading/task scam"),
+        "loan_offer" => new("లోన్ లేదా క్రెడిట్ కార్డ్ ఆఫర్", "लोन या क्रेडिट कार्ड ऑफ़र", "loan or credit card offer"),
+        "real_estate" => new("ఫ్లాట్/ప్లాట్ అమ్మకం", "फ़्लैट/प्लॉट बिक्री", "flat or plot sale"),
+        "shopping" => new("షాపింగ్ మాల్/స్టోర్ ఆఫర్", "शॉपिंग मॉल/स्टोर ऑफ़र", "shopping mall or store offer"),
+        "telemarketing" => new("ఇతర అమ్మకాల కాల్", "दूसरी बिक्री कॉल", "other sales call"),
+        "ai_voice" => new("AI లేదా రికార్డ్ చేసిన గొంతు", "AI या रिकॉर्ड की हुई आवाज़", "AI or recorded voice"),
         _ => new("ఇతర", "अन्य", "other"),
     };
 

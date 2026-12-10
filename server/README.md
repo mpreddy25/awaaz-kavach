@@ -12,7 +12,7 @@ The server is **optional**. When it is not set up, the web app and the Android a
 |---|---|
 | A **keyed hash** (HMAC-SHA-256) of the reported number, normalised to E.164 | The phone number in clear |
 | A keyed hash of a random id the app makes on first use | The reporter's name, phone number, contacts or location |
-| The reason category: OTP/bank, digital arrest/police, parcel/courier, prize/lottery, loan/investment, other | Call audio or transcripts |
+| The report type: fraud (OTP/bank, digital arrest/police, parcel/courier, prize/lottery, investment), ad call (loan or card offer, flat or plot sale, shopping, other sales), AI or recorded voice, other | Call audio or transcripts |
 | The language (te/hi/en) and the date and time | Anything about the person who received the call |
 | An optional note of up to 140 characters, with digit runs (OTPs, PINs, account numbers) and email addresses removed | |
 
@@ -31,6 +31,7 @@ The hash key (the "salt") is random. `deploy.ps1` makes it at deploy time and ke
 
 - `POST /api/report` with body `{ "number", "reason", "note", "language", "deviceId" }`. Returns 201 accepted, 200 duplicate, 400 invalid or protected series, 429 rate limited.
 - `GET /api/lookup?number=+919876543210` returns `{ reports, distinctReporters, topReasons:[{reason,count}], firstReported, lastReported, verdict: none|caution|likely_spam, protectedSeries }`.
+- `GET /api/spamlist?since=<time>` returns `{ updated, entries: [[hash, reason, reporters, verdict], ...] }`: the shared list phones keep for offline checks, only lines changed since `since` (send back `updated` next time). `hash` is the first 16 hex characters of SHA-256 of `awaaz-kavach/spamlist/v1:` + the E.164 number. It has no secret, so anyone can test a number against the list; it holds no reporter data. Lookups also return `kind` (fraud, ad, robot, other).
 - `GET /api/health` returns `{ ok }`.
 
 ## Code

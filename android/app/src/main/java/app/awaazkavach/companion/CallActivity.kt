@@ -62,6 +62,7 @@ class CallActivity : Activity(), ListenEngine.Events {
     private var blocked = false
     private var tts: TextToSpeech? = null
     private var callStart = 0L
+    private var ended = false
 
     private val onCalls: () -> Unit = { refresh() }
     private val tick = object : Runnable {
@@ -90,6 +91,8 @@ class CallActivity : Activity(), ListenEngine.Events {
     }
 
     private fun handleIntent(i: Intent?) {
+        // A new call arrived while this screen was closing after the last one: show it.
+        if (ended && !isFinishing && (demo || CallManager.primary() != null)) ended = false
         if (i?.action == ACTION_ANSWER) CallManager.primary()?.let { CallManager.answer(it) }
         refresh()
     }
@@ -130,6 +133,10 @@ class CallActivity : Activity(), ListenEngine.Events {
 
     /** All calls gone: stop listening and go to the report screen, or back to the phone app. */
     private fun finishCall() {
+        // Several "call changed" events arrive as a call ends; only the first may open the report,
+        // or the elder gets two or three report screens stacked (0.3.1 bug).
+        if (ended) return
+        ended = true
         engine?.stop(); engine = null
         val heard = finals.joinToString("\n") { it.second }
         if (demo) {
@@ -342,6 +349,9 @@ class CallActivity : Activity(), ListenEngine.Events {
         val tx = text(liveText(), 17f, 0xFFDBE7FF.toInt(), center = true).apply { maxLines = 3 }
         listenText = tx
         panel.addView(tx, lp(top = dp(4)))
+        // The phone gave Kavach silence: the call helper (accessibility) is what lets Android share the mic.
+        if (blocked && finals.isEmpty() && !KavachHelperService.isOn(this))
+            panel.addView(pill("🛡  " + Copy.helperOpen[lang], Pill.PRIMARY) { KavachHelperService.openSettings(this) }, lp(top = dp(10)))
         return panel
     }
 
@@ -354,7 +364,7 @@ class CallActivity : Activity(), ListenEngine.Events {
 
     private fun stateLine(): String = when {
         alarm != null -> "⚠ " + Copy.scamHeard[lang]
-        blocked && finals.isEmpty() -> Copy.listenBlocked[lang]
+        blocked && finals.isEmpty() -> if (KavachHelperService.isOn(this)) Copy.helperOnButBlocked[lang] else Copy.helperNeeded[lang]
         engine?.running != true -> Copy.listen[lang]
         moodNow() == OrbView.Mood.CAREFUL -> Copy.listenCareful[lang]
         finals.isEmpty() && partial.isBlank() -> Copy.listening[lang]
@@ -404,7 +414,7 @@ class CallActivity : Activity(), ListenEngine.Events {
         updateListenViews()
     }
 
-    override fun onBlocked() { blocked = true; updateListenViews() }
+    override fun onBlocked() { blocked = true; refresh() }
     override fun onUnavailable() { blocked = true; listenState?.text = Copy.listenNoRecognizer[lang]; refresh() }
 
     private fun updateListenViews() {
