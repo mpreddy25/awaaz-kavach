@@ -128,10 +128,16 @@ class ListenEngine(private val ctx: Context, private val events: Events) {
                     main.post { events.onLevel(level) }
                     try { pipeOut?.write(bytes, 0, n * 2) } catch (e: Exception) { }
                     if (dump != null && dumped < rate * 60L * 2) { try { dump.write(bytes, 0, n * 2); dumped += n * 2 } catch (e: Exception) { } }
-                    // After 3 s: all-zero samples means Android is muting this app during the call.
-                    if (!judged && total > rate * 3) {
-                        judged = true
-                        if (nonZero * 100 < total) main.post { events.onBlocked(); switchToOwnMic() }  // still try the recogniser's own mic
+                    // Is Android muting this app? Ask Android directly (it says so per recording) after
+                    // 1.5 s. Do not guess from silence: during a call this phone sends exact zeros
+                    // whenever nobody speaks, and the 0.4.5 test was wrongly judged "blocked" that way.
+                    if (!judged && total > rate * 3 / 2) {
+                        val silenced = silencedByAndroid(rec.audioSessionId)
+                        if (silenced != null || total > rate * 12) {
+                            judged = true
+                            Log.i(TAG, "silenced by Android: $silenced")
+                            if (silenced ?: (nonZero * 100 < total)) main.post { events.onBlocked(); switchToOwnMic() }  // still try the recogniser's own mic
+                        }
                     }
                 }
             } finally {
@@ -141,6 +147,12 @@ class ListenEngine(private val ctx: Context, private val events: Events) {
             }
         }.apply { name = "kavach-listen"; start() }
     }
+
+    /** Android's own word on whether it is muting this recording (null if it does not say). */
+    private fun silencedByAndroid(session: Int): Boolean? = try {
+        ctx.getSystemService(android.media.AudioManager::class.java)?.activeRecordingConfigurations
+            ?.firstOrNull { it.clientAudioSessionId == session }?.isClientSilenced
+    } catch (e: Exception) { null }
 
     private fun switchToOwnMic() {
         if (ownMic || !on) return

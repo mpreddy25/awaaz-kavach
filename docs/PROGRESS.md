@@ -19,6 +19,7 @@ Updated by Claude at every milestone. The owner reads this to follow along. Newe
 
 ## Log
 
+- 2026-12-10 (evening, 0.4.6): Own-voice test (around 6:23 pm). In call 1 the helper had been stopped (Kavach was swiped from Recents at 5:43 pm), so Android muted the recording. In call 2 the recording was not muted, but nobody spoke in the first 3 s. This phone sends exact zeros then, and Kavach's "blocked" guess (almost all zero samples after 3 s) wrongly switched to the recogniser's own mic, which Android does mute in a call. That screen then showed "this phone does not let Kavach listen". Fix: ask Android itself whether it is muting the recording (AudioRecordingConfiguration.isClientSilenced, after 1.5 s); fall back to the zero-sample guess only after 12 s if Android does not say. Installed 0.4.6-helper over USB. 14/14 tests in each edition.
 - 2026-12-10 (evening, Listen root cause): With the owner's OK, Kavach saved 22 s of the audio it sent to the recogniser during the 4:52 pm speaker test call. It was copied over USB, analysed, and then deleted from the phone and the laptop. Findings:
   - The audio is real speech at the right pitch (126 to 154 Hz) and the right format. It is phone-line band (nothing above 4 kHz), and it comes in short bursts with exact digital silence between them.
   - Replayed into Google's recogniser through the same path (new helper-debug-only ReplayTestActivity, started with adb), it gave no words, on-device or online, in English or Telugu.
