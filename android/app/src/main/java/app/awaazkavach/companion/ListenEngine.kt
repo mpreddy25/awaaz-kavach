@@ -47,6 +47,10 @@ class ListenEngine(private val ctx: Context, private val events: Events) {
     private var pipeIn: ParcelFileDescriptor? = null
     private var capture: Thread? = null
     private var sessionErrors = 0
+    // On the phone: Google's online recogniser returned empty results for call audio on the owner's
+    // Redmi while its on-device one (SODA) heard words, and the online answer wins. So ask for
+    // on-device first, and go online only if this language has no on-device pack.
+    private var preferOffline = true
 
     val running get() = on
 
@@ -155,6 +159,7 @@ class ListenEngine(private val ctx: Context, private val events: Events) {
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
             .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, preferOffline)
         if (!ownMic && Build.VERSION.SDK_INT >= 33) {
             closePipe()
             val p = ParcelFileDescriptor.createPipe()
@@ -172,6 +177,7 @@ class ListenEngine(private val ctx: Context, private val events: Events) {
             override fun onEndOfSpeech() { }
             override fun onEvent(eventType: Int, params: Bundle?) { }
             override fun onPartialResults(b: Bundle?) {
+                Log.i(TAG, "recogniser partial: " + (b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.length ?: 0) + " characters")
                 b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.takeIf { it.isNotBlank() }?.let { events.onPartial(it) }
             }
             override fun onResults(b: Bundle?) {
@@ -181,7 +187,12 @@ class ListenEngine(private val ctx: Context, private val events: Events) {
                 again(150)
             }
             override fun onError(error: Int) {
-                Log.i(TAG, "recogniser error $error")
+                Log.i(TAG, "recogniser error $error (offline=$preferOffline)")
+                // No on-device pack for this language (or the phone cannot do it): go online.
+                if (preferOffline && (error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE || error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED
+                        || error == SpeechRecognizer.ERROR_CANNOT_CHECK_SUPPORT)) {
+                    preferOffline = false; again(150); return
+                }
                 when (error) {
                     SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS, SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED -> { stop(); events.onUnavailable() }
                     SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> again(150)
