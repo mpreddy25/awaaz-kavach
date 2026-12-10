@@ -35,7 +35,9 @@ class KavachHelperService : AccessibilityService() {
         val caller = WhatsAppCalls.caller(n.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString()) ?: return@safe
         // A number WhatsApp shows may still be saved on this phone under a name.
         val saved = caller.number?.let { PhoneData.nameFor(this, it) }
-        WhatsAppWatch.onCall(this, if (saved != null) caller.copy(display = saved, unknown = false) else caller)
+        // Only unknown callers get Kavach's card: a saved contact's WhatsApp call is left alone.
+        if (!caller.unknown || saved != null) return@safe
+        WhatsAppWatch.onCall(this, caller)
     }
 
     override fun onInterrupt() { }
@@ -50,14 +52,24 @@ class KavachHelperService : AccessibilityService() {
          */
         val available: Boolean get() = BuildConfig.HELPER
 
-        /** True when the elder turned the helper on in Android's accessibility settings. */
-        fun isOn(ctx: Context): Boolean {
+        /**
+         * True only while the helper is really running. Turned on in settings is not enough: when
+         * the app is swiped away from Recents, HyperOS kills it, and Android then keeps the helper
+         * stopped ("crashed") until it is turned off and on again. Android only shares the mic
+         * during a call with a helper that is running.
+         */
+        fun isOn(ctx: Context): Boolean = available && running
+
+        /** Turned on in Android's accessibility settings (it may still be stopped). */
+        fun isEnabled(ctx: Context): Boolean {
             if (!available) return false
-            if (running) return true
             val me = ComponentName(ctx, KavachHelperService::class.java).flattenToString()
             val list = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
             return list.split(':').any { it.equals(me, ignoreCase = true) }
         }
+
+        /** Turned on in settings, but Android stopped it (the app was closed from Recents). */
+        fun isStopped(ctx: Context) = isEnabled(ctx) && !isOn(ctx)
 
         /** Offer "Open settings" only when this build has a helper to turn on. */
         fun canOffer(ctx: Context) = available && !isOn(ctx)
@@ -66,6 +78,7 @@ class KavachHelperService : AccessibilityService() {
         fun blockedLine(ctx: Context, lang: String): String = when {
             !available -> Copy.listenBlocked[lang]
             isOn(ctx) -> Copy.helperOnButBlocked[lang]
+            isEnabled(ctx) -> Copy.helperStopped[lang]
             else -> Copy.helperNeeded[lang]
         }
 

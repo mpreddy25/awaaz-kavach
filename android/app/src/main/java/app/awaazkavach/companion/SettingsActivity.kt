@@ -80,17 +80,25 @@ class SettingsActivity : Activity() {
 
         // Kavach call helper (accessibility): Listen during calls, and the WhatsApp call warning
         val helper = KavachHelperService.isOn(this)
+        val helperStopped = KavachHelperService.isStopped(this)
         if (KavachHelperService.available) col.addView(card(if (helper) K.GREEN_BG else K.WHITE, if (helper) 0xFFA7DDB9.toInt() else K.LINE).apply {
             addView(text(Copy.helperTitle[l], 18f, K.INK_2, bold = true))
-            addView(text(if (helper) Copy.helperOn[l] else Copy.statusOff[l], 21f, if (helper) K.GREEN else K.RED, bold = true))
-            addView(text(Copy.helperWhy[l], 17f, K.INK), lp(top = dp(6)))
+            addView(text(when { helper -> Copy.helperOn[l]; helperStopped -> Copy.helperStoppedShort[l]; else -> Copy.statusOff[l] }, 21f, if (helper) K.GREEN else K.RED, bold = true))
+            addView(text(if (helperStopped) Copy.helperStopped[l] else Copy.helperWhy[l], 17f, K.INK), lp(top = dp(6)))
             if (!helper) {
-                addView(text(Copy.helperSteps[l], 16f, K.INK, bold = true), lp(top = dp(8)))
+                if (!helperStopped) addView(text(Copy.helperSteps[l], 16f, K.INK, bold = true), lp(top = dp(8)))
                 addView(pill(Copy.helperOpen[l], Pill.PRIMARY) { KavachHelperService.openSettings(this@SettingsActivity) }, lp(top = dp(10)))
                 addView(pill(Copy.openAppInfo[l]) {
                     CallManager.safe("appinfo") { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", packageName, null))) }
                 }, lp(top = dp(8)))
             }
+            addView(text(Copy.helperKeep[l], 16f, K.INK_2), lp(top = dp(10)))
+        }, lp(top = dp(12)))
+
+        // The dock's Phone icon belongs to the launcher; only the person can swap it for Kavach.
+        if (dialer) col.addView(card().apply {
+            addView(text(Copy.dockTitle[l], 18f, K.INK_2, bold = true))
+            addView(text(Copy.dockSteps[l], 17f, K.INK), lp(top = dp(6)))
         }, lp(top = dp(12)))
 
         // Unknown-call warning when Kavach is not the phone app (call-screening role)

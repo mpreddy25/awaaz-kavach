@@ -202,18 +202,20 @@ class MainActivity : Activity() {
     private lateinit var numberView: TextView
 
     private fun keypadView(): View {
+        // The keys stay put at the bottom; the matching contacts above them scroll in the space left.
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(16), dp(8), dp(16), dp(12)) }
 
         // Contacts that match what is typed (by number, or by name on the letter keys).
         val people = dialPeople ?: PhoneData.contacts(this, "", limit = 3000).map { ContactSearch.Person(it.name, it.numbers) }.also { dialPeople = it }
         val matches = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(matches, lp())
+        val matchScroll = ScrollView(this).apply { isFillViewport = false; addView(matches) }
+        col.addView(matchScroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
         numberView = text("", 38f, K.INK, bold = true, center = true).apply {
             maxLines = 1; setAutoSizeTextTypeUniformWithConfiguration(20, 40, 1, TypedValue.COMPLEX_UNIT_SP)
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
-        col.addView(numberView, lp(h = dp(64), top = dp(10)))
+        col.addView(numberView, lp(h = dp(56), top = dp(4)))
         val nameHint = text("", 18f, K.INK_2, center = true)
         col.addView(nameHint)
         fun update() {
@@ -226,7 +228,8 @@ class MainActivity : Activity() {
                 else -> ""
             }
             matches.removeAllViews()
-            for (h in ContactSearch.find(people, s, limit = 3)) matches.addView(
+            matchScroll.scrollTo(0, 0)
+            for (h in ContactSearch.find(people, s, limit = 12)) matches.addView(
                 personRow(h.name, h.number, prettyNumber(h.number), K.INK_2) { number = StringBuilder(h.number.filter { it.isDigit() || it == '+' }); update() },
                 lp(top = dp(6)))
         }
@@ -246,7 +249,7 @@ class MainActivity : Activity() {
                 setOnClickListener { if (number.length < 20) number.append(k); update() }
                 if (k == '0') setOnLongClickListener { number.append('+'); update(); true }
             }
-            grid.addView(key, GridLayout.LayoutParams().apply { width = dp(78); height = dp(78); setMargins(dp(10), dp(6), dp(10), dp(6)) })
+            grid.addView(key, GridLayout.LayoutParams().apply { width = dp(76); height = dp(76); setMargins(dp(10), dp(4), dp(10), dp(4)) })
         }
         col.addView(grid, lp(w = -2, top = dp(8)))
 
@@ -262,7 +265,7 @@ class MainActivity : Activity() {
             addView(icon(R.drawable.ic_backspace, K.INK_2, 30), FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
         }, LinearLayout.LayoutParams(dp(72), dp(72)))
         col.addView(row, lp(w = -2, top = dp(6)))
-        return ScrollView(this).apply { addView(col) }
+        return col
     }
 
     // ---------- Recent ----------

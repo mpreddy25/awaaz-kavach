@@ -287,6 +287,21 @@ object Copy {
         "ఈ ఫోన్ కాల్ సమయంలో మైక్‌ను యాప్‌లకు ఇవ్వదు. 'కవచ్ కాల్ సహాయకుడు' ఆన్ చేస్తే కవచ్ వినగలదు.",
         "यह फ़ोन कॉल के समय ऐप को माइक नहीं देता। 'कवच कॉल सहायक' चालू करने पर कवच सुन सकेगा।",
         "This phone keeps the microphone from apps during a call. Turn on the Kavach call helper so Kavach can listen.")
+    // REVIEW (te, hi): the helper-stopped and keep-running lines below are new in 0.4.2.
+    val helperStopped = Tri(
+        "కవచ్ కాల్ సహాయకుడు ఆగిపోయింది (యాప్‌ను ఇటీవలి వాటి నుండి తీసేశారు). సెట్టింగ్‌లలో దాన్ని ఆఫ్ చేసి మళ్లీ ఆన్ చేయండి.",
+        "कवच कॉल सहायक रुक गया है (ऐप को हाल के ऐप से हटाया गया)। सेटिंग में इसे बंद करके फिर चालू कीजिए।",
+        "The Kavach call helper has stopped (the app was closed from Recent apps). In settings, turn it off and on again.")
+    val helperStoppedShort = Tri("⚠ ఆగిపోయింది: ఆఫ్ చేసి మళ్లీ ఆన్ చేయండి", "⚠ रुका हुआ: बंद करके फिर चालू करें", "⚠ Stopped: turn it off and on again")
+    val helperKeep = Tri(
+        "ఆగిపోకుండా: ఇటీవలి యాప్‌లలో కవచ్ కార్డ్‌ను నొక్కి పట్టి 🔒 లాక్ చేయండి, బ్యాటరీ సేవర్‌ను 'పరిమితులు లేవు'కి మార్చండి.",
+        "रुकने से बचाने के लिए: हाल के ऐप में कवच के कार्ड को दबाकर 🔒 लॉक करें, और बैटरी सेवर को 'कोई प्रतिबंध नहीं' पर रखें।",
+        "To keep it running: in Recent apps, press and hold Kavach's card and tap 🔒 Lock, and set Battery saver to No restrictions.")
+    val dockTitle = Tri("హోమ్ స్క్రీన్‌పై కవచ్ ఫోన్", "होम स्क्रीन पर कवच फ़ोन", "Kavach as the phone on your home screen")
+    val dockSteps = Tri(
+        "కింద ఉన్న పాత ఫోన్ ఐకాన్‌ను నొక్కి పట్టి 'తీసివేయండి' నొక్కండి. తర్వాత అవాజ్ కవచ్ ఐకాన్‌ను నొక్కి పట్టి ఆ ఖాళీ స్థలంలోకి లాగండి. కవచ్ ఇటీవలి కాల్స్‌తో తెరుచుకుంటుంది; అక్కడి నుండే ఏ కాల్‌నైనా రిపోర్ట్ చేయవచ్చు.",
+        "नीचे के पुराने फ़ोन आइकन को दबाकर रखें और 'हटाएँ' दबाएँ। फिर आवाज़ कवच के आइकन को दबाकर उस ख़ाली जगह में खींचें। कवच हाल की कॉल के साथ खुलता है; वहीं से किसी भी कॉल की रिपोर्ट कर सकते हैं।",
+        "Press and hold the old Phone icon in the bottom row and tap Remove. Then press and hold the Awaaz Kavach icon and drag it into that space. Kavach opens on Recent calls, so any call can be reported from there.")
     val helperOnButBlocked = Tri(
         "సహాయకుడు ఆన్‌లో ఉన్నా ఈ ఫోన్ కాల్ సమయంలో వినడానికి అనుమతించలేదు. కాల్ తర్వాత ఏం జరిగిందో కవచ్‌కు చెప్పండి.",
         "सहायक चालू होने पर भी यह फ़ोन कॉल के समय सुनने नहीं देता। कॉल के बाद कवच को बताइए क्या हुआ।",
