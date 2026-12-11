@@ -291,6 +291,28 @@ object Copy {
         "1. 'खोलें' दबाइए  2. 'डाउनलोड किए गए ऐप' › आवाज़ कवच  3. चालू कीजिए। अगर धूसर हो: ऐप जानकारी › ⋮ › 'प्रतिबंधित सेटिंग की अनुमति दें', फिर दोबारा।",
         "1. Tap Open  2. Downloaded apps › Awaaz Kavach  3. Turn it on. If it is greyed out: App info › ⋮ › Allow restricted settings, then try again.")
     val helperOpen = Tri("సెట్టింగ్‌లు తెరవండి", "सेटिंग खोलें", "Open settings")
+
+    // ---- in-app wireless-debugging setup (0.8, new). REVIEW (te, hi): the owner checks these. ----
+    val setupTitle = Tri("కాల్ వినడం అమర్చు", "कॉल सुनना सेट करें", "Set up call hearing")
+    val setupIntro = Tri(
+        "సాధారణ ఫోన్ కాల్‌లో అవతలి వ్యక్తి మాటను కవచ్ వినగలిగేలా ఇది చేస్తుంది \u2014 కంప్యూటర్ అవసరం లేదు. మీరు ఒకసారి 'వైర్‌లెస్ డీబగ్గింగ్' ఆన్ చేస్తే, కవచ్ తనంతట తానే మీ ఫోన్‌తో జత అవుతుంది.",
+        "सामान्य फ़ोन कॉल में सामने वाले की बात कवच सुन सके, इसके लिए यह है \u2014 कंप्यूटर की ज़रूरत नहीं। आप एक बार 'वायरलेस डीबगिंग' चालू करते हैं, फिर कवच खुद आपके फ़ोन से जुड़ जाता है।",
+        "This lets Kavach hear the caller during a normal phone call, with no computer. You turn on Wireless debugging once, then Kavach pairs with your phone by itself.")
+    val setupReboot = Tri(
+        "ఫోన్ రీస్టార్ట్ అయిన ప్రతిసారీ Android 'వైర్‌లెస్ డీబగ్గింగ్'ను ఆఫ్ చేస్తుంది. అందుకే రీస్టార్ట్ తర్వాత ఈ ఒక్క స్విచ్‌ను మళ్లీ ఆన్ చేయాలి. దీన్ని ఏ యాప్ కూడా తప్పించలేదు.",
+        "फ़ोन हर बार रीस्टार्ट होने पर Android 'वायरलेस डीबगिंग' बंद कर देता है। इसलिए रीस्टार्ट के बाद यह एक स्विच फिर चालू करना होता है। कोई भी ऐप इसे टाल नहीं सकता।",
+        "Android turns Wireless debugging off each time the phone restarts, so you turn this one switch on again after a restart. No app can avoid this.")
+    val setupEnable = Tri(
+        "1. సెట్టింగ్‌లు › డెవలపర్ ఆప్షన్లు › వైర్‌లెస్ డీబగ్గింగ్ ఆన్ చేయండి.  2. 'పెయిరింగ్ కోడ్‌తో పరికరాన్ని జత చేయి' నొక్కండి. అది 6 అంకెల కోడ్ మరియు 37xxx లాంటి నంబర్ చూపుతుంది.",
+        "1. सेटिंग › डेवलपर विकल्प › वायरलेस डीबगिंग चालू करें।  2. 'पेयरिंग कोड से डिवाइस जोड़ें' दबाएँ। यह 6 अंकों का कोड और 37xxx जैसा नंबर दिखाता है।",
+        "1. Open Settings › Developer options › Wireless debugging and turn it on.  2. Tap 'Pair device with pairing code'. It shows a 6-digit code and a number like 37123.")
+    val setupCodeHint = Tri("6 అంకెల కోడ్", "6 अंकों का कोड", "6-digit code")
+    val setupPortHint = Tri("కోలన్ (:) తర్వాతి నంబర్", "कोलन (:) के बाद का नंबर", "Number after the colon")
+    val setupPair = Tri("జత చేయి", "जोड़ें", "Pair")
+    val setupPairing = Tri("జత చేస్తోంది\u2026", "जोड़ा जा रहा है\u2026", "Pairing\u2026")
+    val setupPaired = Tri("\u2713 జత అయింది. ఇప్పుడు కవచ్ మీ కాల్‌లను వినగలదు.", "\u2713 जुड़ गया। अब कवच आपकी कॉल सुन सकता है।", "\u2713 Paired. Kavach can now hear your calls.")
+    val setupFail = Tri("జత కాలేదు: %s", "नहीं जुड़ा: %s", "Could not pair: %s")
+    val setupOpenDev = Tri("డెవలపర్ ఆప్షన్లు తెరవండి", "डेवलपर विकल्प खोलें", "Open developer options")
     val helperOn = Tri("✓ కాల్ సహాయకుడు ఆన్‌లో ఉంది", "✓ कॉल सहायक चालू है", "✓ Call helper is on")
     val helperNeeded = Tri(
         "ఈ ఫోన్ కాల్ సమయంలో మైక్‌ను యాప్‌లకు ఇవ్వదు. 'కవచ్ కాల్ సహాయకుడు' ఆన్ చేస్తే కవచ్ వినగలదు.",
