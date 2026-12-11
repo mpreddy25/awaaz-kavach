@@ -17,7 +17,7 @@ jobs:
       - name: Community spam server tests (no Azure needed)
         run: dotnet test server/AwaazKavach.Spam.Tests -c Release
       - name: Browser voice layer tests (support check, Call Guard restarts)
-        run: node --test tests/js
+        run: node --test tests/js/*.mjs
       - name: Docker build
         run: docker compose build
       - name: Docker start and main screen check (no .env)

@@ -32,6 +32,8 @@ jobs:
           sed -i 's#<base href="/" />#<base href="/awaaz-kavach/" />#' index.html
           rm -f index.html.gz index.html.br
           cp index.html 404.html
+          # A real file per screen, so a direct link answers 200 instead of 404.
+          for p in releases about guard setup accuracy; do cp index.html $p.html; done
           touch .nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
