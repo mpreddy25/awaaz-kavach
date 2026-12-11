@@ -14,7 +14,7 @@ public static class AppReleases
     [
         new("0.7.0", "11 Dec 2026",
             ["Demo edition: Kavach hears the caller's own voice on one phone, without the speaker, and checks it for a scam while they talk. The team starts this from a computer."],
-            [], "The new feature is still being tested. Nothing changes in the standard edition; 0.6.1 is the last version tested on real calls.", Helper: true),
+            [], "Tested on real calls in Telugu and English, with and without the speaker, and without internet. Hindi is not tested yet. Nothing changes in the standard edition.", Helper: true),
         new("0.6.1", "11 Dec 2026", [],
             ["\"Continue\" on the bank-app alarm goes back to the app you were opening, not to the call screen."],
             "Tested on a Redmi Turbo 5.", Helper: true),

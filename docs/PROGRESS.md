@@ -19,6 +19,7 @@ Updated by Claude at every milestone. The owner reads this to follow along. Newe
 
 ## Log
 
+- 2026-12-11 (0.7.0 tested): **The owner reports that 0.7.0 caught the caller's words in Telugu and English, with and without the speaker, and with no internet.** The log agrees that the caller's voice reached the recogniser and came back as text while they spoke. The call ear kept running for 45 minutes. Not yet tested: Hindi, a restart, other phones. Public download still has no way to start it.
 - 2026-12-11 (0.7.0, the caller's voice on one phone): With the owner's OK, a USB debugging test during the 5:10 pm call measured the sound level only (nothing kept). The caller's side (VOICE_DOWNLINK) came through at about -15 dBFS, against about -45 dBFS from the mic on speaker. Android 16 gives the shell user the same CAPTURE_AUDIO_OUTPUT permission that Live Caption has.
   - Built into the demo edition: the "call ear" (`CallEarServer`), started over USB with `scripts/start-call-ear.sh`, passes the caller's voice to Kavach inside the phone. Kavach starts listening by itself when a call with an unsaved number is answered, with no speaker. The audio is open only while Kavach listens, is not saved, and needs a secret only Kavach has.
   - Limits: start it again after each phone restart or app update; only on a phone set up over USB, so not for people who download from the site.
