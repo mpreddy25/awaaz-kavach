@@ -79,6 +79,8 @@ Record each decision with the reason and who made it. Newest at the bottom.
 
 | 2026-12-11 | STOP the in-app Wireless-debugging pairing; keep the USB call ear as the finale fallback | Owner, after 3 live attempts: too much setup for an elder (enable developer options, find Wireless debugging, pair) and the pairing server binds to the phone's Wi-Fi IP, which shifts by network, so it is fragile. The code was driven to a live TLS handshake (host/port/mDNS and our own Kotlin SPAKE2-over-Edwards25519 + AES-GCM all worked; last fix: the keystore key needs RSA-PSS for TLS 1.3), but pairing was never confirmed end to end. Deeper point: on Android 10+ no normal app can record the caller's side at the ear without a system permission (why the ear runs as the shell user); an accessibility service does not grant it, and recorder apps catch the caller only on speaker | Owner. Final |
 
+| 2026-12-11 | Caller-voice capture, settled. USB ear for one supervised/demo phone (hears the caller at the ear). Every other phone works via the core recount flow in the Kavach tab (speak OR type what the caller said, or tap an example) plus the after-call "Was that call suspicious?" prompt, with best-effort speaker listening where the phone allows. The paid server route is scoped (docs/SERVER-OPTION.md) but NOT built. | The on-device mic cannot hear the caller without the USB ear: at the ear it hears only the local person, and on speaker the phone's hardware echo canceller strips the far-end before any app sees it (tested on the Redmi 11 Dec; NS/AGC tuning did not help). In-app Wireless-debugging pairing was dropped as too hard for users. | Owner, 11 Dec |
+
 ## Still open
 
 1. Owner: record the fixed prompts in Telugu and Hindi (list in `wwwroot/audio/manifest.json`).
