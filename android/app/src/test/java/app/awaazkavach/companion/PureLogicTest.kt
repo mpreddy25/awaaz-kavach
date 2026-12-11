@@ -82,6 +82,14 @@ class PureLogicTest {
         assertFalse(LiveCaptions.grows(null, "Tell me"))
     }
 
+    @Test fun moneyAppAlarmOnlyForListedAppsOpenedDuringTheCallAndOnce() {
+        val opened = listOf("com.phonepe.app" to 90L, "com.whatsapp" to 110L, "com.anydesk.anydeskandroid" to 130L, "com.phonepe.app" to 120L)
+        assertEquals("com.phonepe.app", MoneyApps.firstRisky(opened, 100L, emptySet()))
+        assertEquals("com.anydesk.anydeskandroid", MoneyApps.firstRisky(opened, 100L, setOf("com.phonepe.app")))
+        assertEquals(null, MoneyApps.firstRisky(opened, 200L, emptySet()))
+        assertEquals(null, MoneyApps.firstRisky(listOf("com.whatsapp" to 110L), 100L, emptySet()))
+    }
+
     @Test fun repeatCallsCountOnlyTheLastSevenDays() {
         val day = 24 * 60 * 60 * 1000L
         val now = 100 * day

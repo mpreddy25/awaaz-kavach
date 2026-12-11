@@ -63,6 +63,7 @@ class CallActivity : Activity(), ListenEngine.Events {
     private var partial = ""
     private var alarmShown = false
     private var alarm: ScamRules.Judgement? = null
+    private var moneyApp: String? = null   // the bank, UPI or screen-sharing app opened during this call
     private var blocked = false
     private var tts: TextToSpeech? = null
     private var callStart = 0L
@@ -119,6 +120,7 @@ class CallActivity : Activity(), ListenEngine.Events {
 
     override fun onDestroy() {
         LiveCaptions.listener = null
+        if (demo) MoneyAppWatch.stop()
         engine?.stop()
         tts?.shutdown()
         super.onDestroy()
@@ -142,6 +144,8 @@ class CallActivity : Activity(), ListenEngine.Events {
             autoListenDone = true
             toggleListen(); return@safe   // toggleListen refreshes the screen
         }
+        // A bank or screen-sharing app was opened during this call (MoneyAppWatch speaks the warning).
+        MoneyAppWatch.alert?.let { if (it != moneyApp || !alarmShown) { moneyApp = it; alarmShown = true; alarmRevealed = false; engine?.stop() } }
         render(s)
     }
 
@@ -152,6 +156,7 @@ class CallActivity : Activity(), ListenEngine.Events {
         if (ended) return
         ended = true
         engine?.stop(); engine = null
+        if (demo) MoneyAppWatch.stop()
         val heard = finals.joinToString("\n") { it.second }
         if (demo) {
             AfterCall.pending = null
@@ -500,21 +505,25 @@ class CallActivity : Activity(), ListenEngine.Events {
         }
         col.addView(text("⚠", 64f, K.WHITE, center = true))
         col.addView(heading(Copy.hangUpNow[lang], 40f, K.WHITE).apply { gravity = Gravity.CENTER })
-        if (j != null) {
+        val opened = moneyApp
+        if (opened != null) {
+            col.addView(text(Copy.moneyAlarm[lang].format(MoneyAppWatch.nameOf(opened)), 26f, K.WHITE, bold = true, center = true), lp(top = dp(14)))
+            col.addView(text(Copy.moneyAction[lang], 20f, 0xFFFFE4E1.toInt(), center = true), lp(top = dp(10)))
+        } else if (j != null) {
             col.addView(text(rules.reason(j.rule, lang), 22f, K.WHITE, center = true), lp(top = dp(14)))
             if (j.words.isNotEmpty()) col.addView(text("“" + j.words.take(4).joinToString(", ") + "”", 20f, 0xFFFFE4E1.toInt(), bold = true, center = true), lp(top = dp(10)))
             col.addView(text(rules.action(j.rule, lang), 19f, 0xFFFFE4E1.toInt(), center = true), lp(top = dp(10)))
         }
         col.addView(View(this), lp(h = 0, weight = 1f))
         col.addView(roundAction(R.drawable.ic_call_end, Copy.endCallNow[lang], K.WHITE, size = 96, fg = K.RED) { onEnd() }, lp(w = -2, top = dp(18)))
-        col.addView(pill(Copy.keepTalking[lang], Pill.GHOST_DARK) { alarmShown = false; tts?.stop(); refresh() }, lp(top = dp(18)))
+        col.addView(pill(Copy.keepTalking[lang], Pill.GHOST_DARK) { alarmShown = false; moneyApp = null; MoneyAppWatch.dismiss(); tts?.stop(); refresh() }, lp(top = dp(18)))
         return col
     }
 
     // ---------- actions ----------
 
     private fun onAnswer() {
-        if (demo) { demoState = Call.STATE_ACTIVE; demoSince = System.currentTimeMillis(); refresh(); return }
+        if (demo) { demoState = Call.STATE_ACTIVE; demoSince = System.currentTimeMillis(); MoneyAppWatch.start(this); refresh(); return }
         CallManager.primary()?.let { CallManager.answer(it) }
     }
 
@@ -525,6 +534,7 @@ class CallActivity : Activity(), ListenEngine.Events {
 
     private fun onEnd() {
         tts?.stop()
+        MoneyAppWatch.dismiss()
         if (demo) { demoState = Call.STATE_DISCONNECTED; refresh(); return }
         CallManager.primary()?.let { CallManager.end(it) }
     }

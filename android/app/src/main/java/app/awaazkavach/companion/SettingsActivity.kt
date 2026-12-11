@@ -95,6 +95,15 @@ class SettingsActivity : Activity() {
             addView(text(Copy.helperKeep[l], 16f, K.INK_2), lp(top = dp(10)))
         }, lp(top = dp(12)))
 
+        // The bank-app alarm: Android's "Usage access", turned on once by the family
+        val money = MoneyAppWatch.isOn(this)
+        if (dialer) col.addView(card(if (money) K.GREEN_BG else K.WHITE, if (money) 0xFFA7DDB9.toInt() else K.LINE).apply {
+            addView(text(Copy.moneyTitle[l], 18f, K.INK_2, bold = true))
+            addView(text(if (money) Copy.statusOn[l] else Copy.statusOff[l], 21f, if (money) K.GREEN else K.RED, bold = true))
+            addView(text(Copy.moneyWhy[l], 17f, K.INK), lp(top = dp(6)))
+            if (!money) addView(pill(Copy.turnOn[l], Pill.PRIMARY) { MoneyAppWatch.openSettings(this@SettingsActivity) }, lp(top = dp(10)))
+        }, lp(top = dp(12)))
+
         // The dock's Phone icon belongs to the launcher; only the person can swap it for Kavach.
         if (dialer) col.addView(card().apply {
             addView(text(Copy.dockTitle[l], 18f, K.INK_2, bold = true))

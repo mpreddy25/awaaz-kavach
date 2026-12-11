@@ -5,7 +5,8 @@
   auto-answers a call, and never records call audio. INTERNET is used only by the in-app web page
   (the Awaaz Kavach site); Android's speech recogniser may use the network on its own.
 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
@@ -24,7 +25,35 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <!-- Bank-app alarm: which app came to the front, only during a call with an unsaved number. The person turns on "Usage access" in Android's settings. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+
     <queries>
+        <!-- The apps in MoneyApps.kt -->
+        <package android:name="com.phonepe.app" />
+        <package android:name="com.google.android.apps.nbu.paisa.user" />
+        <package android:name="net.one97.paytm" />
+        <package android:name="in.org.npci.upiapp" />
+        <package android:name="com.mobikwik_new" />
+        <package android:name="com.dreamplug.androidapp" />
+        <package android:name="com.naviapp" />
+        <package android:name="com.sbi.lotusintouch" />
+        <package android:name="com.sbi.SBIFreedomPlus" />
+        <package android:name="com.sbi.upi" />
+        <package android:name="com.ge.capital.konysbiapp" />
+        <package android:name="com.csam.icici.bank.imobile" />
+        <package android:name="com.snapwork.hdfc" />
+        <package android:name="com.axis.mobile" />
+        <package android:name="com.msf.kbank.mobile" />
+        <package android:name="com.bankofbaroda.mconnect" />
+        <package android:name="com.canarabank.mobility" />
+        <package android:name="com.infrasoft.uboi" />
+        <package android:name="com.anydesk.anydeskandroid" />
+        <package android:name="com.teamviewer.quicksupport.market" />
+        <package android:name="com.teamviewer.host.market" />
+        <package android:name="com.teamviewer.teamviewer.market.mobile" />
+        <package android:name="com.carriez.flutter_hbb" />
+        <package android:name="com.sand.airdroid" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />

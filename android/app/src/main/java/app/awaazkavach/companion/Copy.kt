@@ -150,6 +150,13 @@ object Copy {
     val listenNoRecognizer = Tri("ఈ ఫోన్‌లో మాట గుర్తింపు లేదు", "इस फ़ोन में बोली पहचानने की सुविधा नहीं है", "No speech recognition on this phone")
     val hangUpNow = Tri("ఫోన్ పెట్టేయండి!", "फ़ोन काट दीजिए!", "Hang up now!")
     val scamHeard = Tri("మోసపు మాటలు విన్నాను", "धोखे वाली बात सुनी", "Scam words heard")
+    // Bank-app alarm (REVIEW te, hi). %s is the app's name.
+    val moneyTitle = Tri("బ్యాంక్ యాప్ హెచ్చరిక", "बैंक ऐप चेतावनी", "Bank app alarm")
+    val moneyAlarm = Tri("తెలియని వ్యక్తి కాల్‌లో ఉండగా %s తెరిచారు. డబ్బు పంపకండి.", "अनजान कॉल के दौरान %s खोला गया है। पैसे मत भेजिए।", "%s was opened while a stranger is on the call. Do not send money.")
+    val moneyAction = Tri("PIN, OTP ఎవరికీ చెప్పకండి. ముందు ఫోన్ పెట్టేయండి.", "PIN या OTP किसी को मत बताइए। पहले फ़ोन काटिए।", "Never tell anyone your PIN or OTP. End the call first.")
+    val moneyWhy = Tri("తెలియని నంబర్‌తో మాట్లాడుతుండగా బ్యాంక్, UPI లేదా స్క్రీన్ షేరింగ్ యాప్ తెరిస్తే కవచ్ హెచ్చరిస్తుంది. ఇంటర్నెట్ అవసరం లేదు. కవచ్ ఏదీ దాచుకోదు, ఎక్కడికీ పంపదు.",
+        "अनजान नंबर से बात करते समय बैंक, UPI या स्क्रीन शेयरिंग ऐप खुले तो कवच चेतावनी देगा। इंटरनेट नहीं चाहिए। कवच कुछ भी सेव या भेजता नहीं है।",
+        "Kavach warns you if a bank, UPI or screen-sharing app opens while you talk to an unsaved number. No internet needed. Kavach keeps and sends nothing.")
     val endCallNow = Tri("కాల్ ముగించండి", "कॉल काटें", "End the call")
     val keepTalking = Tri("కొనసాగించండి", "जारी रखें", "Continue")
 

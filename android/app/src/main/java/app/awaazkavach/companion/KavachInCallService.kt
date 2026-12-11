@@ -18,8 +18,10 @@ import android.telecom.InCallService
  */
 class KavachInCallService : InCallService() {
 
-    override fun onCreate() { super.onCreate(); CallManager.service = this }
-    override fun onDestroy() { CallManager.service = null; cancelCallNotification(this); super.onDestroy() }
+    private val moneyWatch: () -> Unit = { MoneyAppWatch.onCalls(this) }
+
+    override fun onCreate() { super.onCreate(); CallManager.service = this; CallManager.addListener(moneyWatch) }
+    override fun onDestroy() { CallManager.removeListener(moneyWatch); MoneyAppWatch.stop(); CallManager.service = null; cancelCallNotification(this); super.onDestroy() }
 
     override fun onCallAdded(call: Call) {
         CallManager.onAdded(this, call)
