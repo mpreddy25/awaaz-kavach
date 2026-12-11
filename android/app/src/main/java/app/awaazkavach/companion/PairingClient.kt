@@ -41,6 +41,7 @@ class PairingClient(
 
             if (!SSLSockets.isSupportedSocket(ssl)) throw PairingException("TLS socket cannot export keying material")
             val exporter = SSLSockets.exportKeyingMaterial(ssl, exporterLabel, null, 64)
+                ?: throw PairingException("could not export TLS keying material")
             val password = pairingCode.toByteArray(Charsets.UTF_8) + exporter
 
             val input = DataInputStream(ssl.inputStream.buffered())
