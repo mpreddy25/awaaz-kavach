@@ -424,3 +424,12 @@ mark.hit.alarm { background: #fff; color: var(--scam); box-shadow: inset 0 -3px 
 .community.danger { background: #fef1f0; color: #b42318; border: 1px solid #f4b4ae; }
 .community.careful { background: #fff6e5; color: #8a4b00; border: 1px solid #ffd98a; }
 .community.info { background: #eef4ff; color: #0b3d91; border: 1px solid #cfe0ff; }
+
+/* ---------- Android versions (/releases) ---------- */
+.release { margin: 18px 0 0; padding: 18px; border-radius: 20px; border: 1px solid var(--brand-200); display: grid; gap: 10px; }
+.release.latest { border: 3px solid var(--brand-800); }
+.release h2, .release h3, .release p { margin: 0; }
+.release h3 { font-size: 1.1rem; color: var(--brand-900); }
+.release-date { color: var(--ink-2); }
+.release-note { font-weight: 700; color: #8a4b00; }
+.release-tag { margin-left: 8px; padding: 2px 12px; border-radius: 999px; background: var(--brand-800); color: #fff; font-size: 0.95rem; vertical-align: middle; }

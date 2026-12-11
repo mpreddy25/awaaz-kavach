@@ -68,6 +68,8 @@ public static class AppCopy
         "A voice-first scam shield for elders. Say what happened and it tells you if it is a scam and what to do. With a call on speaker, it warns you the moment the caller asks for a code.");
     // ---------- Get the Android app ----------
     // REVIEW (te, hi)
+    // REVIEW (te, hi)
+    public static readonly Tri ReleasesTitle = new("యాప్ వెర్షన్లు", "ऐप के सभी वर्ज़न", "App versions");
     public static readonly Tri GetAppTitle = new("ఆండ్రాయిడ్ యాప్ తీసుకోండి", "Android ऐप लीजिए", "Get the Android app");
     // REVIEW (te, hi)
     public static readonly Tri GetAppWhat = new(

@@ -1,0 +1,63 @@
+@page "/releases"
+@inject VoiceService Voice
+
+<PageTitle>Android app versions · Awaaz Kavach</PageTitle>
+
+<header class="topbar">
+    <a class="brand" href="" aria-label="Awaaz Kavach, main screen">
+        <ShieldMark Size="44" />
+        <span class="brand-text"><span class="brand-name">Awaaz Kavach</span></span>
+    </a>
+</header>
+
+<main id="main" class="stage" tabindex="-1">
+    <section class="panel about-panel" aria-labelledby="releases-title">
+        <p><a href="">@L(AppCopy.Back)</a></p>
+        <h1 id="releases-title" class="prompt left">📱 @L(AppCopy.ReleasesTitle)</h1>
+
+        <section class="get-app" lang="en" aria-label="Before you install">
+            <p>These are test builds for Android 10 or newer, not from the Play Store.</p>
+            <ul class="about-list">
+                <li>Going back to an older version? Uninstall Kavach first. Android only installs newer versions over older ones, and uninstalling deletes what Kavach saved on the phone.</li>
+                <li>The <strong>demo edition</strong> adds the call helper. It is for the team's demo phone and is installed from a computer; Google Play Protect may block it if you download it on a phone.</li>
+            </ul>
+        </section>
+
+        @for (var i = 0; i < AppReleases.All.Length; i++)
+        {
+            var r = AppReleases.All[i];
+            <article class="release @(i == 0 ? "latest" : "")" lang="en" aria-labelledby="@($"v-{i}")">
+                <h2 id="@($"v-{i}")">Version @r.Version @if (i == 0) { <span class="release-tag">Latest</span> }</h2>
+                <p class="release-date">@r.Date</p>
+                @if (r.Features.Length > 0)
+                {
+                    <h3>Features</h3>
+                    <ul class="about-list">@foreach (var f in r.Features) { <li>@f</li> }</ul>
+                }
+                @if (r.Fixes.Length > 0)
+                {
+                    <h3>Fixes</h3>
+                    <ul class="about-list">@foreach (var f in r.Fixes) { <li>@f</li> }</ul>
+                }
+                @if (r.Note is not null) { <p class="release-note">@r.Note</p> }
+                <a class="btn @(i == 0 ? "primary" : "secondary") wide" href="@r.File" download type="application/vnd.android.package-archive">⬇ Download @r.Version</a>
+                @if (r.Helper)
+                {
+                    <a class="btn secondary wide" href="@r.HelperFile" download type="application/vnd.android.package-archive">⬇ Download @r.Version demo edition</a>
+                }
+            </article>
+        }
+    </section>
+</main>
+
+@code {
+    private Lang _lang = Lang.Te;
+    private string L(Tri t) => t[_lang];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _lang = LangInfo.Parse(await Voice.GetPrefAsync("awaaz.lang"));
+        StateHasChanged();
+    }
+}
