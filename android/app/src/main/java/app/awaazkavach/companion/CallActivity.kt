@@ -56,6 +56,8 @@ class CallActivity : Activity(), ListenEngine.Events {
     // the owner's test showed people put the call on speaker and expect Kavach to be listening.
     // Once started (or stopped by the person), it is never restarted by itself in this call.
     private var autoListenDone = false
+    // Demo edition: the call ear is running, so Kavach hears the caller with no speaker and no tap.
+    @Volatile private var earReady = false
     private var orb: OrbView? = null
     private var listenState: TextView? = null
     private var listenText: TextView? = null
@@ -88,6 +90,7 @@ class CallActivity : Activity(), ListenEngine.Events {
             background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(K.NAVY_2, K.NAVY))
         }
         setContentView(root)
+        checkEar()
         tts = TextToSpeech(this) { }
         handleIntent(intent)
     }
@@ -96,6 +99,11 @@ class CallActivity : Activity(), ListenEngine.Events {
         super.onNewIntent(intent)
         if (intent.getBooleanExtra(EXTRA_DEMO, false)) { demo = true; demoState = Call.STATE_RINGING; alarmShown = false }
         handleIntent(intent)
+    }
+
+    private fun checkEar() {
+        if (demo) return
+        Thread { if (CallEar.ready(applicationContext)) main.post { earReady = true; if (!isFinishing) refresh() } }.start()
     }
 
     private fun handleIntent(i: Intent?) {
@@ -139,7 +147,7 @@ class CallActivity : Activity(), ListenEngine.Events {
         if (s == null || s.state == Call.STATE_DISCONNECTED) { finishCall(); return@safe }
         if (callStart == 0L) callStart = if (demo) System.currentTimeMillis() else CallManager.primary()?.addedAt ?: System.currentTimeMillis()
         if (!demo && !autoListenDone && s.state == Call.STATE_ACTIVE && engine?.running != true
-            && CallManager.route() == CallAudioState.ROUTE_SPEAKER
+            && (CallManager.route() == CallAudioState.ROUTE_SPEAKER || (earReady && s.unknown))
             && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             autoListenDone = true
             toggleListen(); return@safe   // toggleListen refreshes the screen
@@ -418,10 +426,10 @@ class CallActivity : Activity(), ListenEngine.Events {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 5); return
         }
         // Speaker on, so the phone's microphone can hear the caller.
-        if (!demo && CallManager.route() != CallAudioState.ROUTE_SPEAKER) CallManager.setRoute(CallAudioState.ROUTE_SPEAKER)
+        if (!demo && !earReady && CallManager.route() != CallAudioState.ROUTE_SPEAKER) CallManager.setRoute(CallAudioState.ROUTE_SPEAKER)
         blocked = false
         AfterCall.listenedAt = if (demo) 0L else CallManager.primary()?.addedAt ?: 0L
-        engine = ListenEngine(this, this).also { it.start(speechTag()) }
+        engine = ListenEngine(this, this, phoneCall = !demo && earReady).also { it.start(speechTag()) }
         refresh()
     }
 

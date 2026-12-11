@@ -25,7 +25,7 @@ import kotlin.math.sqrt
  * some phones give apps during a call. Older phones use the recogniser's own microphone.
  * Only runs while the elder has it on; nothing is recorded as audio.
  */
-class ListenEngine(private val ctx: Context, private val events: Events) {
+class ListenEngine(private val ctx: Context, private val events: Events, private val phoneCall: Boolean = false) {
 
     private companion object { const val TAG = "KavachListen" }
 
@@ -78,6 +78,9 @@ class ListenEngine(private val ctx: Context, private val events: Events) {
     private fun startCapture() {
         capture = Thread {
             val rate = 16000
+            // Demo edition: the caller's own voice, when the call ear is running on this phone.
+            val ear = if (phoneCall) CallEar.open(ctx) else null
+            if (ear != null) { fromCallEar(ear); return@Thread }
             val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             val rec = try {
                 AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, rate))
@@ -149,6 +152,43 @@ class ListenEngine(private val ctx: Context, private val events: Events) {
                 rec.release()
             }
         }.apply { name = "kavach-listen"; start() }
+    }
+
+    /** Feeds the caller's voice to the recogniser; if the call ear stops, goes back to the microphone. */
+    private fun fromCallEar(ear: java.net.Socket) {
+        Log.i(TAG, "listening to the caller (call ear)")
+        val me = Thread.currentThread()
+        val bytes = ByteArray(3200)
+        val gain = Gain()
+        var logPeak = 0; var logSum = 0.0; var logN = 0
+        ear.use { s ->
+            try {
+                val input = java.io.DataInputStream(s.getInputStream())
+                while (on && !me.isInterrupted) {
+                    input.readFully(bytes)
+                    var peak = 0; var sum = 0.0
+                    val n = bytes.size / 2
+                    for (i in 0 until n) {
+                        val v = (bytes[2 * i].toInt() and 0xff) or (bytes[2 * i + 1].toInt() shl 8)
+                        peak = maxOf(peak, kotlin.math.abs(v)); sum += v.toDouble() * v
+                    }
+                    val g = gain.next(peak)
+                    for (i in 0 until n) {
+                        val v = (((bytes[2 * i].toInt() and 0xff) or (bytes[2 * i + 1].toInt() shl 8)) * g).toInt().coerceIn(-32767, 32767)
+                        bytes[2 * i] = (v and 0xff).toByte(); bytes[2 * i + 1] = (v shr 8 and 0xff).toByte()
+                    }
+                    logPeak = maxOf(logPeak, peak); logSum += sum; logN += n
+                    if (logN >= 32000) {   // every 2 s: sound level only, never the words
+                        Log.i(TAG, "caller level rms=%.1f dBFS peak=%d".format(20 * log10(sqrt(logSum / logN).coerceAtLeast(1.0) / 32768.0), logPeak))
+                        logPeak = 0; logSum = 0.0; logN = 0
+                    }
+                    val level = ((20 * log10(sqrt(sum / n).coerceAtLeast(1.0) / 32768.0) + 60) / 50).toFloat().coerceIn(0f, 1f)
+                    main.post { events.onLevel(level) }
+                    try { pipeOut?.write(bytes) } catch (e: Exception) { }
+                }
+            } catch (e: Exception) { Log.i(TAG, "call ear stopped: $e") }
+        }
+        main.post { if (on && capture === me) switchToOwnMic() }
     }
 
     private inline fun fx(block: () -> String): String = try { block() } catch (e: Exception) { "error" }
