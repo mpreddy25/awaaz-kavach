@@ -47,6 +47,7 @@ class ListenEngine(private val ctx: Context, private val events: Events, private
     private var pipeIn: ParcelFileDescriptor? = null
     private var capture: Thread? = null
     private var sessionErrors = 0
+    private val fxHolders = java.util.ArrayList<android.media.audiofx.AudioEffect>()
     // On the phone: Google's online recogniser returned empty results for call audio on the owner's
     // Redmi while its on-device one (SODA) heard words, and the online answer wins. So ask for
     // on-device first, and go online only if this language has no on-device pack.
@@ -69,6 +70,7 @@ class ListenEngine(private val ctx: Context, private val events: Events, private
         recognizer?.let { r -> CallManager.safe("rec") { r.cancel(); r.destroy() } }
         recognizer = null
         closePipe()
+        fxHolders.forEach { CallManager.safe("fx") { it.release() } }; fxHolders.clear()
         capture?.interrupt(); capture = null
     }
 
@@ -91,7 +93,7 @@ class ListenEngine(private val ctx: Context, private val events: Events, private
             }
             // Experiment (0.4.7): turn off this recording's own echo cancelling, noise suppression and
             // gain control, in case they are what strips the caller's voice from the speakerphone sound.
-            effectsOff(rec.audioSessionId)
+            effectsSetup(rec.audioSessionId)
             rec.startRecording()
             // Debug builds only: when the owner creates files/dump_listen (adb shell run-as), the
             // audio sent to the recogniser is kept in files/listen_dump.pcm (60 s at most) so it
@@ -193,13 +195,30 @@ class ListenEngine(private val ctx: Context, private val events: Events, private
 
     private inline fun fx(block: () -> String): String = try { block() } catch (e: Exception) { "error" }
 
-    private fun effectsOff(session: Int) {
-        val aec = fx { if (android.media.audiofx.AcousticEchoCanceler.isAvailable())
-            android.media.audiofx.AcousticEchoCanceler.create(session)?.let { it.enabled = false; "off" } ?: "none" else "n/a" }
-        val ns = fx { if (android.media.audiofx.NoiseSuppressor.isAvailable())
-            android.media.audiofx.NoiseSuppressor.create(session)?.let { it.enabled = false; "off" } ?: "none" else "n/a" }
-        val agc = fx { if (android.media.audiofx.AutomaticGainControl.isAvailable())
-            android.media.audiofx.AutomaticGainControl.create(session)?.let { it.enabled = false; "off" } ?: "none" else "n/a" }
+    // Input effects for the speakerphone mic path. Default OFF (0.4.7 found the effects can strip the
+    // caller's voice). On a debug build the owner can flip each on by creating files/fx_ns, files/fx_agc
+    // or files/fx_aec (adb run-as) to A/B test without a rebuild. Acoustic echo cancellation must stay
+    // off on speaker, or it cancels the caller (the caller's voice from the loudspeaker IS the "echo").
+    // The created effects are retained in fxHolders and released in stop(); otherwise GC tears them down.
+    private fun effectsSetup(session: Int) {
+        val dbg = ctx.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
+        fun want(name: String) = dbg && java.io.File(ctx.filesDir, "fx_$name").exists()
+        fun flag(on: Boolean) = if (on) "on" else "off"
+        val aec = fx {
+            if (android.media.audiofx.AcousticEchoCanceler.isAvailable())
+                android.media.audiofx.AcousticEchoCanceler.create(session)?.let {
+                    it.enabled = want("aec"); fxHolders.add(it); flag(it.enabled) } ?: "none"
+            else "n/a" }
+        val ns = fx {
+            if (android.media.audiofx.NoiseSuppressor.isAvailable())
+                android.media.audiofx.NoiseSuppressor.create(session)?.let {
+                    it.enabled = want("ns"); fxHolders.add(it); flag(it.enabled) } ?: "none"
+            else "n/a" }
+        val agc = fx {
+            if (android.media.audiofx.AutomaticGainControl.isAvailable())
+                android.media.audiofx.AutomaticGainControl.create(session)?.let {
+                    it.enabled = want("agc"); fxHolders.add(it); flag(it.enabled) } ?: "none"
+            else "n/a" }
         Log.i(TAG, "input effects: echo=$aec noise=$ns gain=$agc")
     }
 
