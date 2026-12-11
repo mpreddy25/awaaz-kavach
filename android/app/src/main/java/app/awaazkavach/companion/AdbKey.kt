@@ -33,7 +33,7 @@ class AdbKey private constructor(private val entry: KeyStore.PrivateKeyEntry) {
 
     companion object {
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"
-        private const val ALIAS = "kavach_adb_key"
+        private const val ALIAS = "kavach_adb_key_v2"
 
         /** Load Kavach's adb key, generating it (RSA-2048, self-signed cert) on first use. */
         fun getOrCreate(@Suppress("UNUSED_PARAMETER") ctx: Context): AdbKey {
@@ -43,8 +43,10 @@ class AdbKey private constructor(private val entry: KeyStore.PrivateKeyEntry) {
                 gen.initialize(
                     KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_SIGN or KeyProperties.PURPOSE_VERIFY)
                         .setKeySize(2048)
-                        .setDigests(KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_SHA1, KeyProperties.DIGEST_NONE)
-                        .setSignaturePaddings(KeyProperties.SIGNATURE_PADDING_RSA_PKCS1)
+                        // TLS 1.3 signs CertificateVerify with RSA-PSS, so the key must allow PSS
+                        // (and the PSS digests), not only PKCS#1, or the handshake fails.
+                        .setDigests(KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_SHA384, KeyProperties.DIGEST_SHA512, KeyProperties.DIGEST_SHA1, KeyProperties.DIGEST_NONE)
+                        .setSignaturePaddings(KeyProperties.SIGNATURE_PADDING_RSA_PSS, KeyProperties.SIGNATURE_PADDING_RSA_PKCS1)
                         .build())
                 gen.generateKeyPair()
             }

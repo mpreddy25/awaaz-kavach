@@ -80,17 +80,24 @@ class SetupActivity : Activity() {
     private fun pair() {
         if (busy) return
         val code = codeField.text.toString().trim()
-        val port = portField.text.toString().trim().toIntOrNull()
-        if (code.length < 6 || port == null || port !in 1..65535) {
-            status.text = Copy.setupFail[lang].format(Copy.setupCodeHint[lang] + " / " + Copy.setupPortHint[lang])
-            return
-        }
+        if (code.length < 6) { status.text = Copy.setupFail[lang].format(Copy.setupCodeHint[lang]); return }
+        val typedPort = portField.text.toString().trim().toIntOrNull()
+        val hostExtra = intent.getStringExtra(EXTRA_HOST)
         busy = true
         status.text = Copy.setupPairing[lang]
         Thread {
             val result = runCatching {
+                // Find the phone's pairing endpoint (adbd advertises it on the Wi-Fi address, not
+                // localhost). A typed port overrides discovery; the host still comes from mDNS.
+                val ep = when {
+                    typedPort != null && hostExtra != null -> NsdDiscovery.Endpoint(hostExtra, typedPort)
+                    typedPort != null -> NsdDiscovery.findPairing(this)?.copy(port = typedPort)
+                        ?: NsdDiscovery.Endpoint("127.0.0.1", typedPort)
+                    else -> NsdDiscovery.findPairing(this)
+                        ?: throw PairingClient.PairingException("could not find the pairing service - is the pairing dialog open?")
+                }
                 val key = AdbKey.getOrCreate(this)
-                PairingClient("127.0.0.1", port, code, key).pair()
+                PairingClient(ep.host, ep.port, code, key).pair()
             }
             handler.post {
                 busy = false
@@ -107,6 +114,7 @@ class SetupActivity : Activity() {
     companion object {
         const val EXTRA_CODE = "code"
         const val EXTRA_PORT = "port"
+        const val EXTRA_HOST = "host"
         const val EXTRA_AUTO = "auto"
         private const val TAG = "KavachPair"
     }
