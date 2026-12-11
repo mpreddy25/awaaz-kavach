@@ -13,8 +13,10 @@ import android.net.Uri
 object Notifier {
     private const val CH_WARNING = "warning"
     private const val CH_AFTER = "after_call"
+    private const val CH_MISSED = "missed"
     const val ID_WARNING = 1
     const val ID_AFTER = 2
+    const val ID_MISSED = 3
     private const val RED = 0xFFB42318.toInt()
     private const val BLUE = 0xFF0B3D91.toInt()
 
@@ -29,6 +31,27 @@ object Notifier {
             })
         nm(ctx).createNotificationChannel(
             NotificationChannel(CH_AFTER, Copy.channelAfter[lang], NotificationManager.IMPORTANCE_HIGH))
+        nm(ctx).createNotificationChannel(
+            NotificationChannel(CH_MISSED, Copy.missedCall[lang], NotificationManager.IMPORTANCE_DEFAULT))
+    }
+
+    /** A plain missed-call notification: the only call notification Kavach leaves in the shade. */
+    fun showMissed(ctx: Context, name: String?, number: String) {
+        if (!nm(ctx).areNotificationsEnabled()) return
+        ensureChannels(ctx)
+        val lang = Prefs.lang(ctx)
+        val who = name ?: prettyNumber(number).ifEmpty { Copy.hidden[lang] }
+        val n = Notification.Builder(ctx, CH_MISSED)
+            .setSmallIcon(R.drawable.ic_notify)
+            .setColor(BLUE)
+            .setContentTitle(Copy.missedCall[lang])
+            .setContentText(who)
+            .setCategory(Notification.CATEGORY_MISSED_CALL)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setContentIntent(openApp(ctx))
+            .setAutoCancel(true)
+            .build()
+        nm(ctx).notify(ID_MISSED, n)
     }
 
     fun showWarning(ctx: Context) {

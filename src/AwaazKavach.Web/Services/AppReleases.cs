@@ -12,6 +12,13 @@ public static class AppReleases
 {
     public static readonly AppRelease[] All =
     [
+        new("0.7.1", "11 Dec 2026",
+            [],
+            ["A caller posing as a government office (MRO, revenue, Aadhaar, municipal) and asking for your OTP is now caught as a scam, in Telugu, Hindi and English.",
+             "The call screen no longer rotates.",
+             "The report screen no longer comes back after a later call from a saved contact.",
+             "Only a missed call leaves a notification now, not every incoming or outgoing call."],
+            "The scam-detection update also reaches the website. Both editions updated. Tested on a Redmi Turbo 5.", Helper: true),
         new("0.7.0", "11 Dec 2026",
             ["Demo edition: Kavach hears the caller's own voice on one phone, without the speaker, and checks it for a scam while they talk. The team starts this from a computer."],
             [], "Tested on real calls in Telugu and English, with and without the speaker, and without internet. Hindi is not tested yet. Nothing changes in the standard edition.", Helper: true),

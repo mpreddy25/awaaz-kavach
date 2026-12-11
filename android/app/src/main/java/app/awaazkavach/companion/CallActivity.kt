@@ -170,7 +170,7 @@ class CallActivity : Activity(), ListenEngine.Events {
             AfterCall.pending = null
             startActivity(Intent(this, AfterCallActivity::class.java).putExtra(AfterCallActivity.EXTRA_DEMO, true)
                 .putExtra(AfterCallActivity.EXTRA_HEARD, heard).putExtra(AfterCallActivity.EXTRA_RULE, alarm?.rule ?: ""))
-        } else if (AfterCall.pending != null) {
+        } else if (AfterCall.pending?.addedAt == callStart) {
             startActivity(Intent(this, AfterCallActivity::class.java).putExtra(AfterCallActivity.EXTRA_HEARD, heard)
                 .putExtra(AfterCallActivity.EXTRA_RULE, alarm?.rule ?: "").putExtra(AfterCallActivity.EXTRA_CALL_START, callStart))
         }

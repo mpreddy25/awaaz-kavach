@@ -643,6 +643,124 @@
       "బ్యాంకు",
       "बैंक"
     ],
+    "GOVT": [
+      "mro office",
+      "mro",
+      "m r o",
+      "revenue office",
+      "revenue department",
+      "revenue inspector",
+      "tahsildar",
+      "tehsildar",
+      "mandal office",
+      "mandal revenue",
+      "collector office",
+      "collectorate",
+      "municipal office",
+      "municipality",
+      "municipal corporation",
+      "corporation office",
+      "panchayat",
+      "gram panchayat",
+      "sachivalayam",
+      "village secretariat",
+      "aadhaar office",
+      "aadhaar centre",
+      "uidai",
+      "ration office",
+      "ration card office",
+      "electricity board",
+      "electricity department",
+      "income tax department",
+      "gst office",
+      "government office",
+      "govt office",
+      "sarkari daftar",
+      "sarkari karyalay",
+      "meeseva",
+      "ఎంఆర్ఓ",
+      "రెవెన్యూ ఆఫీస్",
+      "రెవెన్యూ కార్యాలయం",
+      "తహసీల్దార్",
+      "మండల కార్యాలయం",
+      "కలెక్టర్ ఆఫీస్",
+      "మునిసిపల్",
+      "మునిసిపాలిటీ",
+      "పంచాయతీ",
+      "సచివాలయం",
+      "ఆధార్ కేంద్రం",
+      "ఆధార్ ఆఫీస్",
+      "రేషన్ కార్యాలయం",
+      "ప్రభుత్వ కార్యాలయం",
+      "ప్రభుత్వ ఆఫీస్",
+      "మీసేవ",
+      "విద్యుత్ శాఖ",
+      "एमआरओ",
+      "राजस्व कार्यालय",
+      "राजस्व विभाग",
+      "तहसीलदार",
+      "तहसील",
+      "कलेक्टर कार्यालय",
+      "कलेक्ट्रेट",
+      "नगर निगम",
+      "नगरपालिका",
+      "पंचायत",
+      "सचिवालय",
+      "आधार केंद्र",
+      "आधार कार्यालय",
+      "यूआईडीएआई",
+      "राशन कार्यालय",
+      "बिजली विभाग",
+      "बिजली बोर्ड",
+      "आयकर विभाग",
+      "सरकारी कार्यालय",
+      "सरकारी दफ्तर"
+    ],
+    "VERIFY": [
+      "update",
+      "updation",
+      "verify",
+      "verification",
+      "re verify",
+      "reverify",
+      "re verification",
+      "kyc",
+      "re kyc",
+      "ekyc",
+      "e kyc",
+      "update kyc",
+      "update your details",
+      "update details",
+      "update your address",
+      "address update",
+      "update aadhaar",
+      "link aadhaar",
+      "aadhaar link",
+      "aadhaar seeding",
+      "अपडेट",
+      "अपडेट करें",
+      "अपडेट करना",
+      "वेरिफाई",
+      "सत्यापन",
+      "सत्यापित",
+      "केवाईसी",
+      "फिर से केवाईसी",
+      "पता अपडेट",
+      "जानकारी अपडेट",
+      "आधार लिंक",
+      "आधार अपडेट",
+      "అప్డేట్",
+      "అప్డేట్ చేయండి",
+      "వెరిఫై",
+      "ధృవీకరణ",
+      "ధృవీకరించండి",
+      "కేవైసీ",
+      "కేవైసి",
+      "చిరునామా అప్డేట్",
+      "వివరాలు అప్డేట్",
+      "ఆధార్ లింక్",
+      "ఆధార్ అప్డేట్"
+    ],
     "SAFE": [
       "my son",
       "my daughter",
@@ -704,6 +822,14 @@
       "slots": [
         "CRED",
         "ASK"
+      ]
+    },
+    {
+      "id": "GOVT_CRED",
+      "strength": "hard",
+      "slots": [
+        "GOVT",
+        "CRED"
       ]
     },
     {
@@ -772,6 +898,14 @@
       "strength": "soft",
       "slots": [
         "CRED"
+      ]
+    },
+    {
+      "id": "GOVT_UPDATE",
+      "strength": "soft",
+      "slots": [
+        "GOVT",
+        "VERIFY"
       ]
     },
     {
@@ -905,6 +1039,23 @@
         "te": "రహస్య కోడ్ అడిగారు",
         "hi": "गुप्त कोड माँगा",
         "en": "Asked for a secret code"
+      }
+    },
+    "GOVT_CRED": {
+      "reason": {
+        "te": "రెవెన్యూ, ఎంఆర్ఓ, ఆధార్, మునిసిపల్ లాంటి ప్రభుత్వ కార్యాలయాలు ఫోన్‌లో OTP గానీ PIN గానీ ఎప్పుడూ అడగవు.",
+        "hi": "राजस्व, एमआरओ, आधार या नगरपालिका जैसे सरकारी दफ़्तर फ़ोन पर कभी OTP या PIN नहीं माँगते।",
+        "en": "No government office (revenue, MRO, Aadhaar, municipal) ever asks for your OTP or PIN over the phone."
+      },
+      "action": {
+        "te": "OTP గానీ PIN గానీ ఎవరికీ చెప్పకండి. ఫోన్ పెట్టేయండి.",
+        "hi": "OTP या PIN किसी को न बताएँ। फ़ोन काट दें।",
+        "en": "Do not share your OTP or PIN. Hang up."
+      },
+      "why": {
+        "te": "ప్రభుత్వ ఆఫీస్ పేరుతో OTP",
+        "hi": "सरकारी दफ़्तर के नाम पर OTP",
+        "en": "'Govt office' asking for OTP"
       }
     },
     "REMOTE_APP": {
@@ -1058,6 +1209,23 @@
         "te": "OTP / PIN ప్రస్తావన",
         "hi": "OTP / PIN का ज़िक्र",
         "en": "OTP or PIN mentioned"
+      }
+    },
+    "GOVT_UPDATE": {
+      "reason": {
+        "te": "ప్రభుత్వ కార్యాలయాలు ఫోన్‌లో 'వివరాలు అప్‌డేట్ చేయండి, కేవైసీ చేయండి' అని అడగవు. నేరుగా ఆఫీసుకు వెళ్లి నిర్ధారించుకోండి.",
+        "hi": "सरकारी दफ़्तर फ़ोन पर 'जानकारी अपडेट करो, केवाईसी करो' नहीं कहते। खुद दफ़्तर जाकर पक्का करें।",
+        "en": "Government offices do not call to 'update your details' or 'do KYC'. Check by visiting the office in person."
+      },
+      "action": {
+        "te": "ఫోన్‌లో ఏ వివరాలూ ఇవ్వకండి. అవసరమైతే నేరుగా ఆఫీసుకు వెళ్లండి.",
+        "hi": "फ़ोन पर कोई जानकारी न दें। ज़रूरत हो तो खुद दफ़्तर जाएँ।",
+        "en": "Do not give any details over the phone. Visit the office in person if needed."
+      },
+      "why": {
+        "te": "ప్రభుత్వ ఆఫీస్ పేరుతో 'అప్‌డేట్'",
+        "hi": "सरकारी दफ़्तर के नाम पर 'अपडेट'",
+        "en": "'Govt office' asking to 'update'"
       }
     },
     "QR_SOFT": {

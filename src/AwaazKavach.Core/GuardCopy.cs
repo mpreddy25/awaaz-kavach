@@ -110,7 +110,7 @@ public static class GuardCopy
     public static Tri Warning(string rule)
     {
         var reason = Copy.Reason(rule);
-        bool code = rule is "CRED_REQUEST" or "REMOTE_APP" or "QR_SCAN";
+        bool code = rule is "CRED_REQUEST" or "GOVT_CRED" or "REMOTE_APP" or "QR_SCAN";
         string Line(Lang l) => HangUp[l] + (l == Lang.Hi ? "। " : ". ") + reason[l] + (code ? " " + DoNotTellCode[l] : "");
         return new(Line(Lang.Te), Line(Lang.Hi), Line(Lang.En));
     }

@@ -31,6 +31,7 @@ object CallManager {
         val incoming: Boolean,
         var answeredAt: Long = 0L,
         val addedAt: Long = System.currentTimeMillis(),
+        var userDeclined: Boolean = false,  // the elder pressed Decline/End: not a missed call
     )
 
     @Volatile var service: InCallService? = null
@@ -93,9 +94,9 @@ object CallManager {
         // Answering a second call puts the first on hold (Android does this for call waiting).
         i.call.answer(VideoProfile.STATE_AUDIO_ONLY)
     }
-    fun decline(i: Info) = safe("decline") { i.call.reject(false, null) }
+    fun decline(i: Info) = safe("decline") { i.userDeclined = true; i.call.reject(false, null) }
     fun end(i: Info) = safe("end") {
-        if (i.call.st == Call.STATE_RINGING) i.call.reject(false, null) else i.call.disconnect()
+        if (i.call.st == Call.STATE_RINGING) { i.userDeclined = true; i.call.reject(false, null) } else i.call.disconnect()
     }
     fun toggleHold(i: Info) = safe("hold") {
         if (i.call.st == Call.STATE_HOLDING) i.call.unhold() else i.call.hold()

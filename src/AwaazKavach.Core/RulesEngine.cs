@@ -44,6 +44,7 @@ public sealed class RulesEngine
         new("ARREST_THREAT", RuleStrength.Hard, "ARREST"),
         new("POLICE_VIDEO", RuleStrength.Hard, "POLICE", "VIDEO"),
         new("CRED_REQUEST", RuleStrength.Hard, "CRED", "ASK"),
+        new("GOVT_CRED", RuleStrength.Hard, "GOVT", "CRED"),
         new("REMOTE_APP", RuleStrength.Hard, "APP"),
         new("PARCEL_FEE", RuleStrength.Hard, "PARCEL", "FEE_HELD"),
         new("PRIZE", RuleStrength.Hard, "PRIZE"),
@@ -54,6 +55,7 @@ public sealed class RulesEngine
         new("EASY_MONEY", RuleStrength.Hard, "INVEST"),
 
         new("CRED_MENTION", RuleStrength.Soft, "CRED"),
+        new("GOVT_UPDATE", RuleStrength.Soft, "GOVT", "VERIFY"),
         new("QR_SOFT", RuleStrength.Soft, "QR"),
         new("CHALLAN_SOFT", RuleStrength.Soft, "CHALLAN"),        new("POLICE_SOFT", RuleStrength.Soft, "POLICE"),
         new("BLOCK_SOFT", RuleStrength.Soft, "BLOCK"),

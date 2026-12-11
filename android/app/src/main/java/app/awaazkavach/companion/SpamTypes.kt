@@ -27,7 +27,7 @@ object SpamTypes {
 
     /** Maps a rules-engine rule id to a report category. */
     fun categoryForRule(rule: String): String = when {
-        rule.contains("otp") || rule.contains("pin") || rule.contains("kyc") || rule.contains("bank") || rule.contains("upi") || rule.contains("qr") -> "otp_bank"
+        rule.contains("GOVT") || rule.contains("otp") || rule.contains("pin") || rule.contains("kyc") || rule.contains("bank") || rule.contains("upi") || rule.contains("qr") -> "otp_bank"
         rule.contains("arrest") || rule.contains("police") || rule.contains("threat") -> "digital_arrest"
         rule.contains("parcel") || rule.contains("courier") -> "parcel"
         rule.contains("prize") || rule.contains("lottery") -> "prize"

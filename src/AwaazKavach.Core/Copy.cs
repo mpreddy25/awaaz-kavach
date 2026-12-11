@@ -32,6 +32,14 @@ public static class Copy
             "బ్యాంకు వాళ్ళు గానీ, అధికారులు గానీ OTP లేదా PIN ఎప్పుడూ అడగరు.",
             "कोई भी बैंक या सरकारी अधिकारी कभी आपका OTP या PIN नहीं माँगता।",
             "No real bank or officer ever asks for your OTP or PIN."),
+        "GOVT_CRED" => new(
+            "రెవెన్యూ, ఎంఆర్ఓ, ఆధార్, మునిసిపల్ లాంటి ప్రభుత్వ కార్యాలయాలు ఫోన్‌లో OTP గానీ PIN గానీ ఎప్పుడూ అడగవు.",
+            "राजस्व, एमआरओ, आधार या नगरपालिका जैसे सरकारी दफ़्तर फ़ोन पर कभी OTP या PIN नहीं माँगते।",
+            "No government office (revenue, MRO, Aadhaar, municipal) ever asks for your OTP or PIN over the phone."),
+        "GOVT_UPDATE" => new(
+            "ప్రభుత్వ కార్యాలయాలు ఫోన్‌లో 'వివరాలు అప్‌డేట్ చేయండి, కేవైసీ చేయండి' అని అడగవు. నేరుగా ఆఫీసుకు వెళ్లి నిర్ధారించుకోండి.",
+            "सरकारी दफ़्तर फ़ोन पर 'जानकारी अपडेट करो, केवाईसी करो' नहीं कहते। खुद दफ़्तर जाकर पक्का करें।",
+            "Government offices do not call to 'update your details' or 'do KYC'. Check by visiting the office in person."),
         "REMOTE_APP" => new(
             "ఇలాంటి యాప్‌లతో అపరిచితులు మీ ఫోన్‌ను నడిపించి, మీ ఖాతా ఖాళీ చేయగలరు.",
             "ऐसे ऐप से अजनबी आपका फ़ोन चलाकर खाता खाली कर सकते हैं।",
@@ -108,6 +116,14 @@ public static class Copy
             "ఎవరికీ చెప్పకండి. ఫోన్ పెట్టేయండి.",
             "किसी को न बताएँ। फ़ोन काट दें।",
             "Do not share it. Hang up."),
+        "GOVT_CRED" => new(
+            "OTP గానీ PIN గానీ ఎవరికీ చెప్పకండి. ఫోన్ పెట్టేయండి.",
+            "OTP या PIN किसी को न बताएँ। फ़ोन काट दें।",
+            "Do not share your OTP or PIN. Hang up."),
+        "GOVT_UPDATE" => new(
+            "ఫోన్‌లో ఏ వివరాలూ ఇవ్వకండి. అవసరమైతే నేరుగా ఆఫీసుకు వెళ్లండి.",
+            "फ़ोन पर कोई जानकारी न दें। ज़रूरत हो तो खुद दफ़्तर जाएँ।",
+            "Do not give any details over the phone. Visit the office in person if needed."),
         "REMOTE_APP" => new(
             "ఏ యాప్ ఇన్‌స్టాల్ చేయకండి. ఫోన్ పెట్టేయండి.",
             "कोई ऐप इंस्टॉल न करें। फ़ोन काट दें।",
@@ -173,6 +189,8 @@ public static class Copy
         "POLICE_VIDEO" => new("వీడియో కాల్‌లో 'పోలీస్'", "वीडियो कॉल पर 'पुलिस'", "'Police' on a video call"),
         "CRED_REQUEST" => new("రహస్య కోడ్ అడిగారు", "गुप्त कोड माँगा", "Asked for a secret code"),
         "REMOTE_APP" => new("యాప్ ఇన్‌స్టాల్ చేయమన్నారు", "ऐप इंस्टॉल करने को कहा", "Asked to install an app"),
+        "GOVT_CRED" => new("ప్రభుత్వ ఆఫీస్ పేరుతో OTP", "सरकारी दफ़्तर के नाम पर OTP", "'Govt office' asking for OTP"),
+        "GOVT_UPDATE" => new("ప్రభుత్వ ఆఫీస్ పేరుతో 'అప్‌డేట్'", "सरकारी दफ़्तर के नाम पर 'अपडेट'", "'Govt office' asking to 'update'"),
         "PARCEL_FEE" => new("పార్సిల్ ఫీజు", "पार्सल फ़ीस", "Parcel fee"),
         "PRIZE" => new("బహుమతి / లాటరీ", "इनाम / लॉटरी", "Prize or lottery"),
         "ACCOUNT_THREAT" => new("బ్లాక్ / కట్ బెదిరింపు", "बंद करने की धमकी", "Threat to block or cut off"),
@@ -199,6 +217,7 @@ public static class Copy
         "ARREST_THREAT" or "POLICE_VIDEO" or "POLICE_SOFT" => "Impersonation of police or officials (\"digital arrest\")",
         "CRED_REQUEST" or "CRED_MENTION" or "BANK_SOFT" => "Online financial fraud: OTP / bank impersonation",
         "REMOTE_APP" => "Online financial fraud: remote-access app",
+        "GOVT_CRED" or "GOVT_UPDATE" => "Impersonation of a government office (revenue / MRO / Aadhaar)",
         "PARCEL_FEE" => "Courier or customs fee fraud",
         "PRIZE" => "Lottery or prize fraud",
         "ACCOUNT_THREAT" or "BLOCK_SOFT" => "KYC, account-block or utility disconnection fraud",

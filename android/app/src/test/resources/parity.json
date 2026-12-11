@@ -93,6 +93,20 @@
       "rule": "SAFE_CONTEXT"
     },
     {
+      "id": "gov-en-1",
+      "text": "This is the MRO office, we need to update your address, please share the OTP you received",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "CRED_REQUEST"
+    },
+    {
+      "id": "gov-en-2",
+      "text": "Someone from the revenue office said I must update my KYC by tomorrow",
+      "expected": "BE_CAREFUL",
+      "verdict": "BE_CAREFUL",
+      "rule": "GOVT_UPDATE"
+    },
+    {
       "id": "en-14",
       "text": "The doctor's clinic sent a reminder for my appointment tomorrow",
       "expected": "LIKELY_SAFE",
@@ -165,6 +179,13 @@
     {
       "id": "te-10",
       "text": "ఏటీఎం పిన్ చెప్పండి అని ఒకతను ఫోన్ చేశాడు",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "CRED_REQUEST"
+    },
+    {
+      "id": "gov-te-1",
+      "text": "ఎంఆర్ఓ ఆఫీస్ నుండి మాట్లాడుతున్నాం, మీ చిరునామా అప్‌డేట్ చేయాలి, మీకు వచ్చిన OTP చెప్పండి",
       "expected": "SCAM",
       "verdict": "SCAM",
       "rule": "CRED_REQUEST"
@@ -270,6 +291,13 @@
     {
       "id": "hi-10",
       "text": "एक आदमी ने एटीएम का पिन पूछा",
+      "expected": "SCAM",
+      "verdict": "SCAM",
+      "rule": "CRED_REQUEST"
+    },
+    {
+      "id": "gov-hi-1",
+      "text": "एमआरओ कार्यालय से बोल रहे हैं, आपका पता अपडेट करना है, आपको आया OTP बता दीजिए",
       "expected": "SCAM",
       "verdict": "SCAM",
       "rule": "CRED_REQUEST"

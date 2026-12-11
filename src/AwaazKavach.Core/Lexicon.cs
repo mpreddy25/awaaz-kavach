@@ -181,6 +181,35 @@ public static class Lexicon
             "bank", "sbi", "hdfc", "icici", "bank manager", "బ్యాంక్", "బ్యాంకు", "बैंक",
         ],
 
+        // A caller claiming to be a government office (a common cover for OTP and "update KYC" scams)
+        ["GOVT"] =
+        [
+            "mro office", "mro", "m r o", "revenue office", "revenue department", "revenue inspector",
+            "tahsildar", "tehsildar", "mandal office", "mandal revenue", "collector office", "collectorate",
+            "municipal office", "municipality", "municipal corporation", "corporation office", "panchayat",
+            "gram panchayat", "sachivalayam", "village secretariat", "aadhaar office", "aadhaar centre", "uidai",
+            "ration office", "ration card office", "electricity board", "electricity department", "income tax department",
+            "gst office", "government office", "govt office", "sarkari daftar", "sarkari karyalay", "meeseva",
+            "ఎంఆర్ఓ", "రెవెన్యూ ఆఫీస్", "రెవెన్యూ కార్యాలయం", "తహసీల్దార్", "మండల కార్యాలయం", "కలెక్టర్ ఆఫీస్",
+            "మునిసిపల్", "మునిసిపాలిటీ", "పంచాయతీ", "సచివాలయం", "ఆధార్ కేంద్రం", "ఆధార్ ఆఫీస్", "రేషన్ కార్యాలయం",
+            "ప్రభుత్వ కార్యాలయం", "ప్రభుత్వ ఆఫీస్", "మీసేవ", "విద్యుత్ శాఖ",
+            "एमआरओ", "राजस्व कार्यालय", "राजस्व विभाग", "तहसीलदार", "तहसील", "कलेक्टर कार्यालय", "कलेक्ट्रेट",
+            "नगर निगम", "नगरपालिका", "पंचायत", "सचिवालय", "आधार केंद्र", "आधार कार्यालय", "यूआईडीएआई",
+            "राशन कार्यालय", "बिजली विभाग", "बिजली बोर्ड", "आयकर विभाग", "सरकारी कार्यालय", "सरकारी दफ्तर", "सरकारी दफ़्तर",
+        ],
+
+        // "Update / verify your details, KYC, Aadhaar" over a call: how an office-impersonation scam opens
+        ["VERIFY"] =
+        [
+            "update", "updation", "verify", "verification", "re verify", "re-verify", "reverify", "re verification",
+            "kyc", "re kyc", "re-kyc", "ekyc", "e kyc", "update kyc", "update your details", "update details",
+            "update your address", "address update", "update aadhaar", "link aadhaar", "aadhaar link", "aadhaar seeding",
+            "अपडेट", "अपडेट करें", "अपडेट करना", "वेरिफाई", "सत्यापन", "सत्यापित", "केवाईसी", "फिर से केवाईसी",
+            "पता अपडेट", "जानकारी अपडेट", "आधार लिंक", "आधार अपडेट",
+            "అప్‌డేట్", "అప్డేట్", "అప్‌డేట్ చేయండి", "వెరిఫై", "ధృవీకరణ", "ధృవీకరించండి", "కేవైసీ", "కేవైసి",
+            "చిరునామా అప్‌డేట్", "వివరాలు అప్‌డేట్", "ఆధార్ లింక్", "ఆధార్ అప్‌డేట్",
+        ],
+
         // Context that points to an ordinary, expected situation
         ["SAFE"] =
         [

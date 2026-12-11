@@ -124,12 +124,14 @@
             android:excludeFromRecents="true"
             android:taskAffinity="app.awaazkavach.call"
             android:showWhenLocked="true"
-            android:turnScreenOn="true" />
+            android:turnScreenOn="true"
+            android:screenOrientation="nosensor" />
 
         <!-- The report after a call: its own task and one at a time, so a new call's screen always
              comes on top of it and one Back closes it. -->
         <activity android:name=".AfterCallActivity" android:exported="false" android:launchMode="singleTask"
-            android:taskAffinity="app.awaazkavach.report" android:excludeFromRecents="true" />
+            android:taskAffinity="app.awaazkavach.report" android:excludeFromRecents="true"
+            android:screenOrientation="nosensor" />
         <activity android:name=".ListenActivity" android:exported="false" android:theme="@style/KavachFloat"
             android:launchMode="singleInstance" android:taskAffinity="app.awaazkavach.listen" android:excludeFromRecents="true" />
         <activity android:name=".SettingsActivity" android:exported="false" />

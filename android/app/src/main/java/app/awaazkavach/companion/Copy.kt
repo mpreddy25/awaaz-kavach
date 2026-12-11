@@ -91,6 +91,7 @@ object Copy {
     val needContacts = Tri("కాంటాక్ట్స్ చూపించడానికి అనుమతి ఇవ్వండి", "संपर्क दिखाने के लिए अनुमति दें", "Allow contacts to see them here")
     val needCallLog = Tri("ఇటీవలి కాల్స్ చూపించడానికి కవచ్‌ను ఫోన్ యాప్‌గా పెట్టండి", "हाल की कॉल दिखाने के लिए कवच को फ़ोन ऐप बनाइए", "Make Kavach your phone app to see recent calls")
     val missed = Tri("మిస్డ్", "मिस्ड", "Missed")
+    val missedCall = Tri("మిస్డ్ కాల్", "मिस्ड कॉल", "Missed call")
     val incomingType = Tri("వచ్చిన కాల్", "आई कॉल", "Incoming")
     val outgoingType = Tri("చేసిన కాల్", "की गई कॉल", "Outgoing")
     val chooseSim = Tri("ఏ SIM తో కాల్ చేయాలి?", "किस SIM से कॉल करें?", "Call with which SIM?")

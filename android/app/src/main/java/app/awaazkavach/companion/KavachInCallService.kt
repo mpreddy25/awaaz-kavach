@@ -19,9 +19,11 @@ import android.telecom.InCallService
 class KavachInCallService : InCallService() {
 
     private val moneyWatch: () -> Unit = { MoneyAppWatch.onCalls(this) }
+    // Once a ringing call is answered (or gone), drop the call notification: Kavach shows its own screen.
+    private val notifSync: () -> Unit = { if (CallManager.calls.none { it.call.st == Call.STATE_RINGING }) cancelCallNotification(this) }
 
-    override fun onCreate() { super.onCreate(); CallManager.service = this; CallManager.addListener(moneyWatch) }
-    override fun onDestroy() { CallManager.removeListener(moneyWatch); MoneyAppWatch.stop(); CallManager.service = null; cancelCallNotification(this); super.onDestroy() }
+    override fun onCreate() { super.onCreate(); CallManager.service = this; CallManager.addListener(moneyWatch); CallManager.addListener(notifSync) }
+    override fun onDestroy() { CallManager.removeListener(moneyWatch); CallManager.removeListener(notifSync); MoneyAppWatch.stop(); CallManager.service = null; cancelCallNotification(this); super.onDestroy() }
 
     override fun onCallAdded(call: Call) {
         CallManager.onAdded(this, call)
@@ -33,7 +35,12 @@ class KavachInCallService : InCallService() {
         val info = CallManager.onRemoved(call)
         if (CallManager.calls.isEmpty()) CaptionSwitch.onAllCallsEnded(this)
         if (CallManager.calls.isEmpty()) cancelCallNotification(this) else showCallScreen(this, ringing = false, bringToFront = false)
-        if (info != null) AfterCall.onCallEnded(this, info)
+        if (info != null) {
+            AfterCall.onCallEnded(this, info)
+            // The only call notification we leave behind: a missed incoming call the elder did not decline.
+            if (info.incoming && info.answeredAt == 0L && !info.userDeclined && !info.emergency && !Shield.isBlocked(this, info.number))
+                Notifier.showMissed(this, info.name, info.number)
+        }
     }
 
     override fun onCallAudioStateChanged(audioState: CallAudioState?) = CallManager.onAudio(audioState)
@@ -73,7 +80,7 @@ class KavachInCallService : InCallService() {
             } else {
                 b.addAction(Notification.Action.Builder(null, Copy.end[lang], action(ctx, CallActionReceiver.END)).build())
             }
-            nm.notify(ID, b.build())
+            if (ringing) nm.notify(ID, b.build()) else nm.cancel(ID)
             if (bringToFront) try {
                 ctx.startActivity(Intent(ctx, CallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
             } catch (e: Exception) { /* background start refused: the full-screen notification does it */ }
