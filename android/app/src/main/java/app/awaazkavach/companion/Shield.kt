@@ -29,7 +29,7 @@ import java.util.concurrent.Executors
 object Shield {
 
     enum class Level { INFO, CAUTION, DANGER }
-    enum class Kind { SERVICE_1600, PROMO_140, BLOCKED, REPORTED_BY_YOU, COMMUNITY, INTERNATIONAL }
+    enum class Kind { SERVICE_1600, PROMO_140, BLOCKED, REPORTED_BY_YOU, COMMUNITY, INTERNATIONAL, REPEAT }
 
     class Signal(val kind: Kind, val level: Level, private val words: (String) -> String) {
         fun text(lang: String) = words(lang)
@@ -115,8 +115,25 @@ object Shield {
         // Live community reports when we have them, else the copy of the spam list kept on the phone.
         val live = cachedCommunity(k) ?: SpamList.find(ctx, raw)?.let { e -> Community(e.reporters, e.reporters, listOf(e.reason to e.reporters), 0L, e.verdict) }
         live?.let { c -> communitySignal(c)?.let { out += it } }
+        repeatCalls(ctx, raw).let { n -> if (n >= REPEAT_MIN) out += Signal(Kind.REPEAT, Level.CAUTION) { Copy.sigRepeat[it].format(n) } }
         if (isInternational(raw)) out += Signal(Kind.INTERNATIONAL, Level.CAUTION) { Copy.sigInternational[it] }
         return out
+    }
+
+    // ---------- the same unsaved number calling again and again ----------
+
+    const val REPEAT_MIN = 3
+    private var repeatCache: Triple<String, Long, Int>? = null
+
+    /** Calls received from an unsaved number in the last 7 days; 0 for saved contacts. From the phone's own call log, offline. */
+    @Synchronized
+    fun repeatCalls(ctx: Context, raw: String): Int {
+        val k = key(raw); val now = System.currentTimeMillis()
+        repeatCache?.let { if (it.first == k && now - it.second < 15_000) return it.third }
+        val n = if (PhoneData.nameFor(ctx, raw) != null) 0
+            else PhoneNumbers.countLastWeek(PhoneData.history(ctx, raw).filter { it.type != android.provider.CallLog.Calls.OUTGOING_TYPE }.map { it.date }, now)
+        repeatCache = Triple(k, now, n)
+        return n
     }
 
     // ---------- community reports (Azure Functions), optional ----------

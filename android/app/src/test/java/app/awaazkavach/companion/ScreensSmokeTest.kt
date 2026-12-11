@@ -67,4 +67,29 @@ class ScreensSmokeTest {
         Prefs.setRoleDenied(app, true)
         open(SettingsActivity::class.java)
     }
+
+    /** The elder must be able to answer, decline or end a call without scrolling. */
+    @Test
+    fun callButtonsAreNeverInsideAScroll() {
+        for (l in listOf("te", "hi", "en")) {
+            Prefs.setLang(app, l)
+            val c = Robolectric.buildActivity(CallActivity::class.java,
+                Intent(app, CallActivity::class.java).putExtra(CallActivity.EXTRA_DEMO, true)).setup()
+            val page = c.get().window.decorView
+            assertFixed(page, Copy.answer[l]); assertFixed(page, Copy.decline[l])
+            CallActivity::class.java.getDeclaredMethod("onAnswer").apply { isAccessible = true }.invoke(c.get())
+            shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(2))
+            assertFixed(page, Copy.end[l]); assertFixed(page, Copy.speaker[l])
+            c.pause().stop().destroy()
+        }
+    }
+
+    private fun assertFixed(page: android.view.View, label: String) {
+        val found = ArrayList<android.view.View>()
+        page.findViewsWithText(found, label, android.view.View.FIND_VIEWS_WITH_TEXT)
+        val v = found.firstOrNull { (it as? android.widget.TextView)?.text.toString() == label }
+            ?: throw AssertionError("not on screen: $label")
+        var p = v.parent
+        while (p != null) { if (p is android.widget.ScrollView) throw AssertionError("inside a scroll: $label"); p = p.parent }
+    }
 }

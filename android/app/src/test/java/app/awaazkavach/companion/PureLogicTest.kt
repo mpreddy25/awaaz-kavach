@@ -82,6 +82,13 @@ class PureLogicTest {
         assertFalse(LiveCaptions.grows(null, "Tell me"))
     }
 
+    @Test fun repeatCallsCountOnlyTheLastSevenDays() {
+        val day = 24 * 60 * 60 * 1000L
+        val now = 100 * day
+        assertEquals(3, PhoneNumbers.countLastWeek(listOf(now, now - day, now - 6 * day, now - 7 * day, now - 30 * day), now))
+        assertEquals(0, PhoneNumbers.countLastWeek(emptyList(), now))
+    }
+
     @Test fun whatsAppCallScreenIsRecognised() {
         assertTrue(WhatsAppCalls.isCallScreen("com.whatsapp.voipcalling.VoipActivityV2"))
         assertTrue(WhatsAppCalls.isCallScreen("com.whatsapp.calling.callscreen.CallScreenActivity"))

@@ -169,15 +169,25 @@ class CallActivity : Activity(), ListenEngine.Events {
     private fun render(s: Shown) {
         root.removeAllViews()
         timerView = null
+        // The buttons sit in a bar fixed to the bottom, so ending a call never needs a scroll.
+        // Only the part above them can scroll, on small screens or with the keypad open.
+        val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val scroll = ScrollView(this).apply { isFillViewport = true }
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(20), dp(28), dp(20), dp(28))
+            setPadding(dp(20), dp(14), dp(20), dp(8))
+        }
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(20), dp(4), dp(20), dp(14))
         }
         scroll.addView(col)
-        scroll.padForBars(top = true, bottom = true)
-        root.addView(scroll)
+        page.addView(scroll, lp(h = 0, weight = 1f))
+        page.addView(bar, lp())
+        page.padForBars(top = true, bottom = true)
+        root.addView(page)
 
         // Brand row
         val brand = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -186,10 +196,12 @@ class CallActivity : Activity(), ListenEngine.Events {
         col.addView(brand)
 
         val ringing = s.state == Call.STATE_RINGING
+        val listening = engine?.running == true
         val who = s.name ?: prettyNumber(s.number).ifEmpty { Copy.hidden[lang] }
 
-        col.addView(avatar(s.name, 104, if (s.unknown) 0x33E5372A else 0x332E6BFF, K.WHITE), lp(dp(104), dp(104), top = dp(26)))
-        col.addView(text(who, 34f, K.WHITE, bold = true, center = true).apply { isAccessibilityHeading = true }, lp(top = dp(14)))
+        // The picture is only for choosing whether to answer; in the call that space goes to Listen.
+        if (ringing) col.addView(avatar(s.name, 104, if (s.unknown) 0x33E5372A else 0x332E6BFF, K.WHITE), lp(dp(104), dp(104), top = dp(16)))
+        col.addView(text(who, if (ringing) 34f else 28f, K.WHITE, bold = true, center = true).apply { isAccessibilityHeading = true }, lp(top = dp(10)))
         if (s.name != null && s.number.isNotBlank()) col.addView(text(prettyNumber(s.number), 20f, 0xFFB9D0FF.toInt(), center = true))
         if (s.unknown) col.addView(text(Copy.unknown[lang], 18f, 0xFFFFB4AB.toInt(), bold = true, center = true))
         // What Kavach knows about this number: blocked, reported, community reports, 1600/140 series.
@@ -202,15 +214,17 @@ class CallActivity : Activity(), ListenEngine.Events {
 
         val status = text(statusText(s), 20f, 0xFFDBE7FF.toInt(), center = true).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
         timerView = status
-        col.addView(status, lp(top = dp(8)))
+        // No running clock while Listen is on: the elder needs only the caller and the result.
+        if (!listening) col.addView(status, lp(top = dp(8)))
 
-        if (s.unknown) col.addView(warningBanner().also { if (ringing && !bannerShown) { bannerShown = true; it.reveal(150) } }, lp(top = dp(18)))
+        // The "never share an OTP" warning helps decide whether to answer; after that it is in the way.
+        if (s.unknown && ringing) col.addView(warningBanner().also { if (ringing && !bannerShown) { bannerShown = true; it.reveal(150) } }, lp(top = dp(18)))
 
         if (ringing && (demo || CallManager.calls.size <= 1)) {
-            renderIncoming(col, s)
+            renderIncoming(bar, s)
         } else {
             CallManager.waiting()?.let { col.addView(waitingCard(it), lp(top = dp(16))) }
-            renderActive(col, s)
+            renderActive(col, bar, s)
         }
         if (alarmShown) root.addView(alarmView().also { it.padForBars(top = true, bottom = true); if (!alarmRevealed) { alarmRevealed = true; it.popIn() } }, FrameLayout.LayoutParams(-1, -1))
     }
@@ -246,8 +260,7 @@ class CallActivity : Activity(), ListenEngine.Events {
         val answer = roundAction(R.drawable.ic_call, Copy.answer[lang], K.GREEN_CALL, size = 88) { onAnswer() }
         answer.getChildAt(0).breathe()
         row.addView(answer, lp(0, -2, weight = 1f))
-        col.addView(View(this), lp(h = 0, weight = 1f))
-        col.addView(row, lp(top = dp(40)))
+        col.addView(row, lp(top = dp(10)))
         // Truecaller-style: decline and block in one tap (never for 1600, 140 or emergency numbers).
         if (s.unknown && (demo || Shield.canBlock(this, s.number).first))
             col.addView(pill("⛔  " + Copy.decline[lang] + " + " + Copy.block[lang], Pill.GHOST_DARK) {
@@ -257,9 +270,9 @@ class CallActivity : Activity(), ListenEngine.Events {
             }, lp(top = dp(18)))
     }
 
-    private fun renderActive(col: LinearLayout, s: Shown) {
+    private fun renderActive(col: LinearLayout, bar: LinearLayout, s: Shown) {
         // Listen panel
-        col.addView(listenPanel(), lp(top = dp(18)))
+        col.addView(listenPanel(), lp(top = dp(12)))
 
         if (keypadOpen) {
             col.addView(text(dtmfShown, 30f, K.WHITE, bold = true, center = true), lp(top = dp(10)))
@@ -270,7 +283,7 @@ class CallActivity : Activity(), ListenEngine.Events {
         val muted = if (demo) demoMuted else CallManager.muted()
         val speakerOn = if (demo) demoSpeaker else CallManager.route() == CallAudioState.ROUTE_SPEAKER
         fun cell(v: View) = grid.addView(v, GridLayout.LayoutParams().apply {
-            width = 0; columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f); setMargins(0, dp(10), 0, dp(10))
+            width = 0; columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f); setMargins(0, dp(5), 0, dp(5))
         })
         cell(roundAction(R.drawable.ic_mic_off, Copy.mute[lang], if (muted) K.WHITE else 0x33FFFFFF, fg = if (muted) K.NAVY else K.WHITE) {
             if (demo) demoMuted = !demoMuted else CallManager.setMuted(!muted); refreshSoon()
@@ -290,10 +303,8 @@ class CallActivity : Activity(), ListenEngine.Events {
             cell(roundAction(R.drawable.ic_speaker, routeLabel(), 0x33FFFFFF) { chooseRoute() })
         cell(roundAction(R.drawable.ic_mic, if (engine?.running == true) Copy.listenStop[lang] else Copy.listen[lang],
             if (engine?.running == true) K.AMBER_MARK else K.BLUE, fg = if (engine?.running == true) K.NAVY else K.WHITE) { toggleListen() })
-        col.addView(grid, lp(top = dp(18)))
-
-        col.addView(View(this), lp(h = 0, weight = 1f))
-        col.addView(roundAction(R.drawable.ic_call_end, Copy.end[lang], K.RED_BRIGHT, size = 84) { onEnd() }, lp(w = -2, top = dp(18)))
+        bar.addView(grid, lp())
+        bar.addView(roundAction(R.drawable.ic_call_end, Copy.end[lang], K.RED_BRIGHT, size = 84) { onEnd() }, lp(w = -2, top = dp(6)))
         if (held && !two) col.addView(text(Copy.onHold[lang], 16f, 0xFFB9D0FF.toInt(), center = true))
     }
 
@@ -356,7 +367,7 @@ class CallActivity : Activity(), ListenEngine.Events {
         val o = orb ?: OrbView(this).also { orb = it }
         (o.parent as? ViewGroup)?.removeView(o)
         o.mood = moodNow()
-        panel.addView(o, lp(dp(170), dp(170)))
+        panel.addView(o, lp(dp(130), dp(130)))
         val st = text(stateLine(), 20f, K.WHITE, bold = true, center = true).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE }
         listenState = st
         panel.addView(st, lp(top = dp(6)))

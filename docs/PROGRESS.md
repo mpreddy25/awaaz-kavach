@@ -19,6 +19,7 @@ Updated by Claude at every milestone. The owner reads this to follow along. Newe
 
 ## Log
 
+- 2026-12-11 (0.5.0): Call screen for elders. The call buttons are in a bar fixed to the bottom (no scroll to answer, decline or end); the "never share OTP" warning shows only while ringing; no running clock while Listen is on. New sign "Called you N times this week" for an unsaved number with 3 or more received calls in 7 days, from the phone's own call log (offline). 17/17 tests in each edition, including one that checks the call buttons are not inside a scroll. Not yet seen on the phone (not connected). Gemini (3.8 Flash; 3.1 Pro has no free quota) debated in two rounds, see DECISIONS.
 - 2026-12-10 (10:30 pm to 10:40 pm, Telugu with English Live Caption): The caller said "Mee KYC pending undi, OTP cheppandi" on speaker, with English Live Caption on.
   - Call 1, with Kavach's panel over the caption box: the owner saw only the blue panel, and no caption lines reached Kavach. Live Caption had written only "[no English speech detected]", which Kavach rightly ignores as a status line.
   - Call 2, with the box visible (owner's screenshots): Live Caption wrote "Means. Okayc. Pending on the / Put a picture". "KYC" became "Okayc" and "OTP cheppandi" became "Put a picture".

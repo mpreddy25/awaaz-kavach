@@ -241,6 +241,7 @@ object Copy {
     val sigReported = Tri("మీరు ఈ నంబర్‌ను %s న రిపోర్ట్ చేశారు", "आपने यह नंबर %s को रिपोर्ट किया", "You reported this number on %s")
     val sigInternational = Tri("విదేశీ నంబర్: మోసగాళ్ళు ఇలాంటివి ఎక్కువగా వాడతారు", "विदेशी नंबर: ठग अक्सर ऐसे नंबर इस्तेमाल करते हैं", "International number: scammers often use these")
     val sigCommunity = Tri("%d మంది రిపోర్ట్ చేశారు: %s. చివరి రిపోర్ట్ %s.", "%d लोगों ने रिपोर्ट किया: %s। आख़िरी रिपोर्ट %s।", "Reported by %d people: %s. Last report %s.")
+    val sigRepeat = Tri("ఈ వారం %d సార్లు కాల్ చేశారు", "इस हफ़्ते %d बार कॉल किया", "Called you %d times this week")   // REVIEW te, hi
     val sigCommunityOffline = Tri("%d మంది రిపోర్ట్ చేశారు: %s.", "%d लोगों ने रिपोर्ट किया: %s।", "Reported by %d people: %s.")
     val likelySpam = Tri("మోసం అయ్యే అవకాశం ఎక్కువ", "धोखा होने की संभावना ज़्यादा", "Likely spam")
     val catOtp = Tri("OTP/బ్యాంక్", "OTP/बैंक", "OTP/bank")

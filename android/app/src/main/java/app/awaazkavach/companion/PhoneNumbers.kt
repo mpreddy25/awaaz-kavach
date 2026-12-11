@@ -25,4 +25,7 @@ object PhoneNumbers {
         val d = (raw ?: "").filter { it.isDigit() || it == '+' }
         return (d.startsWith("+") && !d.startsWith("+91")) || (d.startsWith("00") && !d.startsWith("0091"))
     }
+
+    /** How many of these call times fall in the last 7 days. */
+    fun countLastWeek(times: List<Long>, now: Long) = times.count { it <= now && now - it < 7 * 24 * 60 * 60 * 1000L }
 }
