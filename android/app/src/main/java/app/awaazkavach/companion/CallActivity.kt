@@ -516,7 +516,12 @@ class CallActivity : Activity(), ListenEngine.Events {
         }
         col.addView(View(this), lp(h = 0, weight = 1f))
         col.addView(roundAction(R.drawable.ic_call_end, Copy.endCallNow[lang], K.WHITE, size = 96, fg = K.RED) { onEnd() }, lp(w = -2, top = dp(18)))
-        col.addView(pill(Copy.keepTalking[lang], Pill.GHOST_DARK) { alarmShown = false; moneyApp = null; MoneyAppWatch.dismiss(); tts?.stop(); refresh() }, lp(top = dp(18)))
+        col.addView(pill(Copy.keepTalking[lang], Pill.GHOST_DARK) {
+            val backToApp = moneyApp != null
+            alarmShown = false; moneyApp = null; MoneyAppWatch.dismiss(); tts?.stop(); refresh()
+            // The bank-app alarm came up over the app being opened: go back to that app, not to the call screen.
+            if (backToApp) moveTaskToBack(true)
+        }, lp(top = dp(18)))
         return col
     }
 
