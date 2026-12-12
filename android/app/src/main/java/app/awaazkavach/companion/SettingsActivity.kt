@@ -66,6 +66,23 @@ class SettingsActivity : KavachActivity() {
         col.addView(section(Copy.textSize[l]))
         col.addView(scaleRow(l))
 
+        // Demo edition: is the call ear running? Checked in the background (a local socket).
+        if (BuildConfig.HELPER) {
+            val title = text(Copy.earChecking[l], 22f, K.INK, bold = true).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
+            val help = text("", 17f, K.INK)
+            val box = card(K.WHITE, K.LINE).apply { addView(title); addView(help, lp(top = dp(6))) }
+            col.addView(box, lp(top = dp(16)))
+            val app = applicationContext
+            Thread {
+                val on = try { CallEar.ready(app) } catch (e: Throwable) { false }
+                handler.post {
+                    title.text = if (on) Copy.earOn[l] else Copy.earOff[l]
+                    title.setTextColor(if (on) K.GREEN else K.RED)
+                    help.text = if (on) Copy.earOnHelp[l] else Copy.earOffHelp[l]
+                }
+            }.start()
+        }
+
         // Phone app
         val dialer = held(RoleManager.ROLE_DIALER)
         col.addView(card(if (dialer) K.GREEN_BG else K.WHITE, if (dialer) 0xFFA7DDB9.toInt() else K.LINE).apply {

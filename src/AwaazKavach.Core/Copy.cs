@@ -24,7 +24,7 @@ public static class Copy
 
     public static Tri Reason(string rule) => rule switch
     {
-        "ARREST_THREAT" or "POLICE_VIDEO" => new(
+        "ARREST_THREAT" or "POLICE_VIDEO" or "PARCEL_POLICE" or "COP_HANDOFF" => new(
             "పోలీసులు ఫోన్ లేదా వీడియో కాల్‌లో ఎవరినీ అరెస్ట్ చేయరు.",
             "पुलिस कभी फ़ोन या वीडियो कॉल पर गिरफ़्तार नहीं करती।",
             "Police never arrest anyone on a phone or video call."),
@@ -72,7 +72,7 @@ public static class Copy
             "చలాన్ నిజమో కాదో అధికారిక వెబ్‌సైట్‌లోనే చూడాలి.",
             "चालान असली है या नहीं, यह सिर्फ़ सरकारी वेबसाइट पर देखें।",
             "Check a challan only on the official government website."),
-        "URGENT_MONEY" => new(
+        "URGENT_MONEY" or "FAMILY_EMERGENCY" => new(
             "ఆలోచించే సమయం ఇవ్వకుండా మోసగాళ్ళు తొందర పెడతారు.",
             "ठग जल्दबाज़ी कराते हैं ताकि आप सोच न सकें।",
             "Scammers rush you so you cannot think."),
@@ -80,15 +80,24 @@ public static class Copy
             "మీ డబ్బు రెట్టింపు చేస్తామని ఎవరూ హామీ ఇవ్వలేరు.",
             "कोई भी आपका पैसा दोगुना करने का वादा नहीं कर सकता।",
             "Nobody can promise to double your money."),
+        // REVIEW (te/hi): added 12 Dec after the off-script test
+        "WRONG_TRANSFER" => new(
+            "పొరపాటున వచ్చిన డబ్బును బ్యాంకే వెనక్కి తీసుకుంటుంది, మీరు తిరిగి పంపాల్సిన అవసరం లేదు.",
+            "गलती से आए पैसे बैंक खुद वापस लेता है, आपको वापस भेजने की ज़रूरत नहीं।",
+            "Money sent by mistake is reversed by the bank, never by you sending it back."),
+        "ADVANCE_FEE" => new(
+            "నిజమైన బోనస్, రీఫండ్, గిఫ్ట్ లేదా ఉద్యోగం కోసం ముందు ఫీజు కట్టమని ఎవరూ అడగరు.",
+            "असली बोनस, रिफंड, गिफ्ट या नौकरी के लिए पहले फ़ीस नहीं माँगी जाती।",
+            "Real bonuses, refunds, gifts and jobs never ask you to pay a fee first."),
         "CRED_MENTION" => new(
             "OTP లేదా PIN మీ కోసం మాత్రమే.",
             "OTP या PIN सिर्फ़ आपके लिए है।",
             "An OTP or PIN is only for you."),
-        "POLICE_SOFT" => new(
+        "POLICE_SOFT" or "COP_MONEY" => new(
             "నిజమైన పోలీసులు రాతపూర్వక నోటీసు పంపుతారు, ఫోన్‌లో డబ్బులు అడగరు.",
             "असली पुलिस लिखित नोटिस भेजती है, फ़ोन पर पैसे नहीं माँगती।",
             "Real police send a written notice, they do not demand money on the phone."),
-        "LINK_SOFT" => new(
+        "LINK_SOFT" or "LINK_DETAILS" => new(
             "మెసేజ్‌లలో వచ్చే లింకులు మీ వివరాలను దొంగిలించవచ్చు.",
             "मैसेज में आए लिंक आपकी जानकारी चुरा सकते हैं।",
             "Links in messages can steal your details."),
@@ -108,7 +117,7 @@ public static class Copy
 
     public static Tri Action(string rule) => rule switch
     {
-        "ARREST_THREAT" or "POLICE_VIDEO" => new(
+        "ARREST_THREAT" or "POLICE_VIDEO" or "PARCEL_POLICE" or "COP_HANDOFF" or "COP_MONEY" => new(
             "వెంటనే ఫోన్ పెట్టేసి 1930కి కాల్ చేయండి.",
             "अभी फ़ोन काटें और 1930 पर कॉल करें।",
             "Hang up now and call 1930."),
@@ -152,14 +161,18 @@ public static class Copy
             "స్కాన్ చేయకండి. ముందు మీ వాళ్ళని అడగండి.",
             "स्कैन न करें। पहले परिवार से पूछें।",
             "Do not scan it. Ask your family first."),
-        "URGENT_MONEY" => new(
+        "URGENT_MONEY" or "FAMILY_EMERGENCY" => new(
             "డబ్బులు పంపకండి. మీ వాళ్ళకి వారి సొంత నంబర్‌కే కాల్ చేయండి.",
             "पैसे न भेजें। अपने परिवार को उनके अपने नंबर पर कॉल करें।",
             "Do not send money. Call your family on their own number."),
-        "EASY_MONEY" => new(
+        "EASY_MONEY" or "ADVANCE_FEE" => new(
             "ఏమీ కట్టకండి, పెట్టుబడి పెట్టకండి.",
             "कुछ भी न भरें, न निवेश करें।",
             "Do not pay or invest anything."),
+        "WRONG_TRANSFER" => new(
+            "ఏమీ పంపకండి. మీ బ్యాంక్‌లో బ్యాలెన్స్ చూసుకోండి.",
+            "कुछ न भेजें। अपने बैंक में बैलेंस देखें।",
+            "Do not send anything. Check your balance with your bank."),
         "CRED_MENTION" => new(
             "ఫోన్‌లో అయినా సరే, ఎవరికీ చెప్పకండి.",
             "फ़ोन पर भी, किसी को न बताएँ।",
@@ -168,7 +181,7 @@ public static class Copy
             "డబ్బులు కట్టకండి. నిర్ధారణ కోసం 1930కి కాల్ చేయండి.",
             "पैसे न दें। जाँच के लिए 1930 पर कॉल करें।",
             "Do not pay. Call 1930 to check."),
-        "LINK_SOFT" => new(
+        "LINK_SOFT" or "LINK_DETAILS" => new(
             "ఆ లింక్ నొక్కకండి. ముందు మీ వాళ్ళని అడగండి.",
             "लिंक न दबाएँ। पहले परिवार से पूछें।",
             "Do not tap it. Ask your family first."),
@@ -199,6 +212,13 @@ public static class Copy
         "CHALLAN_SOFT" => new("చలాన్ / నోటీసు", "चालान / नोटिस", "Challan or notice"),
         "QR_SOFT" => new("QR కోడ్", "QR कोड", "QR code"),
         "URGENT_MONEY" => new("తొందరగా డబ్బులు", "जल्दी पैसे", "Urgent money"),
+        "PARCEL_POLICE" => new("పార్సిల్ + పోలీస్ కథ", "पार्सल + पुलिस की कहानी", "Parcel and police story"),
+        "COP_HANDOFF" => new("'పోలీస్/సీబీఐ'కి కాల్ ట్రాన్స్‌ఫర్", "'पुलिस/सीबीआई' को कॉल ट्रांसफ़र", "Call 'transferred' to police or CBI"),
+        "COP_MONEY" => new("పోలీస్ పేరుతో డబ్బులు", "पुलिस के नाम पर पैसे", "Money in the name of police"),
+        "FAMILY_EMERGENCY" => new("కుటుంబ అత్యవసరం పేరుతో డబ్బులు", "परिवार की इमरजेंसी के नाम पर पैसे", "Family emergency money"),
+        "WRONG_TRANSFER" => new("'పొరపాటున పంపాను'", "'गलती से भेजे'", "'Sent by mistake'"),
+        "ADVANCE_FEE" => new("ముందు ఫీజు కట్టమన్నారు", "पहले फ़ीस माँगी", "Pay first to get money"),
+        "LINK_DETAILS" => new("లింక్‌లో వివరాలు", "लिंक पर जानकारी", "Link asking for details"),
         "EASY_MONEY" => new("సులభంగా డబ్బు ఆశ", "आसान पैसे का लालच", "Easy money promise"),
         "CRED_MENTION" => new("OTP / PIN ప్రస్తావన", "OTP / PIN का ज़िक्र", "OTP or PIN mentioned"),
         "POLICE_SOFT" => new("పోలీస్ / కేసు ప్రస్తావన", "पुलिस / केस का ज़िक्र", "Police or case mentioned"),
@@ -214,7 +234,7 @@ public static class Copy
     /// <summary>Complaint category for the report draft (English, like the official portal).</summary>
     public static string ComplaintCategory(string rule) => rule switch
     {
-        "ARREST_THREAT" or "POLICE_VIDEO" or "POLICE_SOFT" => "Impersonation of police or officials (\"digital arrest\")",
+        "ARREST_THREAT" or "POLICE_VIDEO" or "POLICE_SOFT" or "PARCEL_POLICE" or "COP_HANDOFF" or "COP_MONEY" => "Impersonation of police or officials (\"digital arrest\")",
         "CRED_REQUEST" or "CRED_MENTION" or "BANK_SOFT" => "Online financial fraud: OTP / bank impersonation",
         "REMOTE_APP" => "Online financial fraud: remote-access app",
         "GOVT_CRED" or "GOVT_UPDATE" => "Impersonation of a government office (revenue / MRO / Aadhaar)",
@@ -223,8 +243,9 @@ public static class Copy
         "ACCOUNT_THREAT" or "BLOCK_SOFT" => "KYC, account-block or utility disconnection fraud",
         "QR_SCAN" or "QR_SOFT" => "UPI / QR code fraud",
         "CHALLAN_LINK" or "CHALLAN_SOFT" => "Fake e-challan or legal notice",
-        "URGENT_MONEY" or "MONEY_SOFT" => "Impersonation: urgent money request",
-        "EASY_MONEY" => "Investment or job fraud",
+        "LINK_DETAILS" => "Phishing link",
+        "URGENT_MONEY" or "MONEY_SOFT" or "FAMILY_EMERGENCY" or "WRONG_TRANSFER" => "Impersonation: urgent money request",
+        "EASY_MONEY" or "ADVANCE_FEE" => "Investment, job or advance-fee fraud",
         _ => "Suspicious call or message",
     };
 

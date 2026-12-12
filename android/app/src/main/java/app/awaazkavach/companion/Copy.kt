@@ -103,6 +103,19 @@ object Copy {
     val chooseSim = Tri("ఏ SIM తో కాల్ చేయాలి?", "किस SIM से कॉल करें?", "Call with which SIM?")
     val emergencyNote = Tri("అత్యవసర నంబర్: మామూలుగా కాల్ చేస్తుంది", "आपातकालीन नंबर: सामान्य रूप से कॉल होगी", "Emergency number: placed as normal")
 
+    // ---------- Call ear status (demo edition) ----------
+    val earOn = Tri("● కాలర్ మాట వినగలదు: ఆన్", "● कॉलर की आवाज़ सुन सकता है: चालू", "● Hearing the caller: ON")
+    val earOff = Tri("○ కాలర్ మాట వినడం: ఆఫ్", "○ कॉलर की आवाज़ सुनना: बंद", "○ Hearing the caller: OFF")
+    val earChecking = Tri("కాలర్ మాట వినడం: చూస్తున్నాం…", "कॉलर की आवाज़: जाँच रहे हैं…", "Hearing the caller: checking…")
+    val earOffHelp = Tri(
+        "ఫోన్‌ను USB తో కంప్యూటర్‌కి కలిపి start-call-ear స్క్రిప్ట్ మళ్ళీ నడపండి. ఫోన్ రీస్టార్ట్ లేదా కవచ్ అప్‌డేట్ తర్వాత ఇది ఆగిపోతుంది.",
+        "फ़ोन को USB से कंप्यूटर से जोड़कर start-call-ear स्क्रिप्ट फिर से चलाएँ। फ़ोन रीस्टार्ट या कवच अपडेट के बाद यह बंद हो जाता है।",
+        "Connect the phone to the computer by USB and run start-call-ear again. It stops after a phone restart or a Kavach update.")
+    val earOnHelp = Tri(
+        "తెలియని నంబర్ నుండి కాల్ ఎత్తగానే, స్పీకర్ లేకుండానే కాలర్ మాటలను కవచ్ వింటుంది.",
+        "अनजान नंबर की कॉल उठाते ही, स्पीकर के बिना भी कवच कॉलर की बात सुनता है।",
+        "When you answer an unsaved number, Kavach hears the caller's words, even without the speaker.")
+
     // ---------- Default phone app ----------
     val phoneAppOn = Tri("✓ కవచ్ మీ ఫోన్ యాప్", "✓ कवच आपका फ़ोन ऐप है", "✓ Kavach is your phone app")
     val phoneAppOff = Tri("కవచ్ ఇంకా ఫోన్ యాప్ కాదు", "कवच अभी फ़ोन ऐप नहीं है", "Kavach is not your phone app yet")

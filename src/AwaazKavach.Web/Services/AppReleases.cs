@@ -12,6 +12,16 @@ public static class AppReleases
 {
     public static readonly AppRelease[] All =
     [
+        new("0.7.2", "12 Dec 2026",
+            ["Choose Telugu, Hindi or English the first time Kavach opens, and change the text size (Small, Normal, Large) in Settings.",
+             "Repeat calls from the same number are grouped in one row in Recent.",
+             "Demo edition: the top bar and Settings show whether Kavach can hear the caller (ON or OFF), and how to turn it back on."],
+            ["Catches many more scam phrasings in Telugu, Hindi and English: SIM or KYC block, fake courier with police, a family member \"in an accident\", money \"sent by mistake\", bonus or job fees, share-market groups, and callers who ask for \"the code you got\" or the number on the back of your card. 199 test sentences, 0 scams called safe.",
+             "A call about a hospital bill no longer raises a false alarm.",
+             "Every screen stays upright, and Recent opens faster.",
+             "Calls from saved contacts no longer start listening by themselves.",
+             "New Kavach Phone icon."],
+            "Both editions updated. The website download cannot hear the caller; that needs the demo edition, set up once over USB.", Helper: true),
         new("0.7.1", "11 Dec 2026",
             [],
             ["A caller posing as a government office (MRO, revenue, Aadhaar, municipal) and asking for your OTP is now caught as a scam, in Telugu, Hindi and English.",

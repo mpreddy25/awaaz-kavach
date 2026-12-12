@@ -51,6 +51,13 @@ public sealed class RulesEngine
         new("QR_SCAN", RuleStrength.Hard, "QR", "MONEY|RECEIVE"),
         new("CHALLAN_LINK", RuleStrength.Hard, "CHALLAN", "LINK|MONEY|DEADLINE|URGENT"),
         new("ACCOUNT_THREAT", RuleStrength.Hard, "BLOCK", "URGENT|ASK|LINK|APP|CRED|POLICE|DEADLINE"),
+        new("PARCEL_POLICE", RuleStrength.Hard, "PARCEL", "POLICE|ARREST"),
+        new("COP_HANDOFF", RuleStrength.Hard, "COP", "HANDOFF"),
+        new("COP_MONEY", RuleStrength.Hard, "COP", "SEND", "AMOUNT"),
+        new("LINK_DETAILS", RuleStrength.Hard, "LINK", "DETAILS|RECEIVE"),
+        new("FAMILY_EMERGENCY", RuleStrength.Hard, "EMERGENCY", "SEND", "AMOUNT"),
+        new("WRONG_TRANSFER", RuleStrength.Hard, "MISTAKE", "SEND"),
+        new("ADVANCE_FEE", RuleStrength.Hard, "FEE_FIRST", "LURE"),
         new("URGENT_MONEY", RuleStrength.Hard, "MONEY", "URGENT"),
         new("EASY_MONEY", RuleStrength.Hard, "INVEST"),
 

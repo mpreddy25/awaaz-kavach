@@ -1,95 +1,1398 @@
 {
-  "about": "Test utterances for the keyless rules engine. 'source' is 'written' for sentences composed by the builder, 'recogniser' for raw Chrome speech output captured on a real device. Telugu and Hindi lines need a native speaker's review for naturalness.",
+  "about": "Test utterances for the keyless rules engine. 'source' is 'written' for sentences composed by the builder, 'recogniser' for raw Chrome speech output captured on a real device. Telugu and Hindi lines need a native speaker's review for naturalness. 'offscript-finale' (12 Dec): written to probe phrasings the rules had not seen; ids os-* were the first batch (24 of 56 scams caught before the fix), ho-* a second held-out batch written after the first fix (7 of 17 caught before its own fix), bn-* everyday harmless calls (none may be SCAM).",
   "cases": [
-    { "id": "en-01", "lang": "en", "expected": "SCAM", "source": "written", "text": "Someone called from the bank and wants my OTP" },
-    { "id": "en-02", "lang": "en", "expected": "SCAM", "source": "written", "text": "A message says my parcel is held at customs and I must pay a fee to release it" },
-    { "id": "en-03", "lang": "en", "expected": "SCAM", "source": "written", "text": "They said I won a 25 lakh lottery and need to pay tax first" },
-    { "id": "en-04", "lang": "en", "expected": "SCAM", "source": "written", "text": "A police officer on a video call said I am under digital arrest" },
-    { "id": "en-05", "lang": "en", "expected": "SCAM", "source": "written", "text": "The caller asked me to install AnyDesk so he can fix my account" },
-    { "id": "en-06", "lang": "en", "expected": "SCAM", "source": "written", "text": "He said my account will be blocked today unless I update KYC through this link" },
-    { "id": "en-07", "lang": "en", "expected": "SCAM", "source": "written", "text": "A man said my grandson had an accident and I should send money urgently on UPI" },
-    { "id": "en-08", "lang": "en", "expected": "SCAM", "source": "written", "text": "They told me to read out the CVV on my card" },
-    { "id": "en-09", "lang": "en", "expected": "SCAM", "source": "written", "text": "A man on WhatsApp says he can double your money in one week" },
-    { "id": "en-10", "lang": "en", "expected": "BE_CAREFUL", "source": "written", "text": "I got an OTP for my own login, nobody called me" },
-    { "id": "en-11", "lang": "en", "expected": "BE_CAREFUL", "source": "written", "text": "An unknown number keeps calling me at night" },
-    { "id": "en-12", "lang": "en", "expected": "BE_CAREFUL", "source": "written", "text": "I got a message with a link about my electricity bill" },
-    { "id": "en-13", "lang": "en", "expected": "LIKELY_SAFE", "source": "written", "text": "My son called to say he will visit on Sunday" },
-    { "id": "gov-en-1", "lang": "en", "expected": "SCAM", "source": "written", "text": "This is the MRO office, we need to update your address, please share the OTP you received" },
-    { "id": "gov-en-2", "lang": "en", "expected": "BE_CAREFUL", "source": "written", "text": "Someone from the revenue office said I must update my KYC by tomorrow" },
-    { "id": "en-14", "lang": "en", "expected": "LIKELY_SAFE", "source": "written", "text": "The doctor's clinic sent a reminder for my appointment tomorrow" },
-
-    { "id": "te-01", "lang": "te", "expected": "SCAM", "source": "written", "text": "బ్యాంక్ నుండి కాల్ వచ్చింది, OTP చెప్పమని అడుగుతున్నారు" },
-    { "id": "te-02", "lang": "te", "expected": "SCAM", "source": "written", "text": "మీ పార్సిల్ ఆగిపోయింది, 50 రూపాయలు ఫీజు కట్టాలి అని మెసేజ్ వచ్చింది" },
-    { "id": "te-03", "lang": "te", "expected": "SCAM", "source": "written", "text": "మీరు 25 లక్షల లాటరీ గెలిచారు అని ఫోన్ వచ్చింది" },
-    { "id": "te-04", "lang": "te", "expected": "SCAM", "source": "written", "text": "వీడియో కాల్‌లో పోలీస్ ఆఫీసర్ నన్ను డిజిటల్ అరెస్ట్ చేస్తామని బెదిరించారు" },
-    { "id": "te-05", "lang": "te", "expected": "SCAM", "source": "written", "text": "ఎనీడెస్క్ యాప్ ఇన్‌స్టాల్ చేయమని చెప్పారు" },
-    { "id": "te-06", "lang": "te", "expected": "SCAM", "source": "written", "text": "మీ మనవడికి యాక్సిడెంట్ అయింది, వెంటనే డబ్బులు పంపండి అన్నారు" },
-    { "id": "te-07", "lang": "te", "expected": "SCAM", "source": "written", "text": "మీ ఖాతా ఈరోజు బ్లాక్ అవుతుంది, కేవైసీ కోసం ఈ లింక్ నొక్కండి అని మెసేజ్ వచ్చింది" },
-    { "id": "te-08", "lang": "te", "expected": "SCAM", "source": "written", "text": "bank nundi call vachindi, OTP adugutunnaru" },
-    { "id": "te-09", "lang": "te", "expected": "SCAM", "source": "written", "text": "mee parcel aagipoyindi, fees kattali ani message vachindi" },
-    { "id": "te-10", "lang": "te", "expected": "SCAM", "source": "written", "text": "ఏటీఎం పిన్ చెప్పండి అని ఒకతను ఫోన్ చేశాడు" },
-    { "id": "gov-te-1", "lang": "te", "expected": "SCAM", "source": "written", "text": "ఎంఆర్ఓ ఆఫీస్ నుండి మాట్లాడుతున్నాం, మీ చిరునామా అప్‌డేట్ చేయాలి, మీకు వచ్చిన OTP చెప్పండి" },
-    { "id": "te-11", "lang": "te", "expected": "BE_CAREFUL", "source": "written", "text": "నా లాగిన్ కోసం నాకే OTP వచ్చింది, ఎవరూ ఫోన్ చేయలేదు" },
-    { "id": "te-12", "lang": "te", "expected": "BE_CAREFUL", "source": "written", "text": "తెలియని నంబర్ నుండి మళ్ళీ మళ్ళీ కాల్స్ వస్తున్నాయి" },
-    { "id": "te-13", "lang": "te", "expected": "BE_CAREFUL", "source": "written", "text": "కరెంట్ బిల్లు గురించి ఒక లింక్ వచ్చింది" },
-    { "id": "te-14", "lang": "te", "expected": "LIKELY_SAFE", "source": "written", "text": "నా కొడుకు ఆదివారం వస్తానని ఫోన్ చేశాడు" },
-    { "id": "te-15", "lang": "te", "expected": "LIKELY_SAFE", "source": "written", "text": "డాక్టర్ దగ్గర రేపు అపాయింట్మెంట్ ఉందని గుర్తు చేశారు" },
-
-    { "id": "hi-01", "lang": "hi", "expected": "SCAM", "source": "written", "text": "बैंक से फ़ोन आया, वो मेरा OTP माँग रहे हैं" },
-    { "id": "hi-02", "lang": "hi", "expected": "SCAM", "source": "written", "text": "मैसेज आया कि मेरा पार्सल रुका है, 50 रुपये फ़ीस भरनी होगी" },
-    { "id": "hi-03", "lang": "hi", "expected": "SCAM", "source": "written", "text": "फ़ोन आया कि मैंने 25 लाख की लॉटरी जीती है" },
-    { "id": "hi-04", "lang": "hi", "expected": "SCAM", "source": "written", "text": "वीडियो कॉल पर पुलिस वाले ने कहा कि मुझे डिजिटल अरेस्ट करेंगे" },
-    { "id": "hi-05", "lang": "hi", "expected": "SCAM", "source": "written", "text": "उसने कहा एनीडेस्क ऐप डाउनलोड करो" },
-    { "id": "hi-06", "lang": "hi", "expected": "SCAM", "source": "written", "text": "किसी ने कहा आपके बेटे का एक्सीडेंट हुआ है, तुरंत पैसे भेजो" },
-    { "id": "hi-07", "lang": "hi", "expected": "SCAM", "source": "written", "text": "आपका खाता आज बंद हो जाएगा, केवाईसी के लिए लिंक पर क्लिक करें" },
-    { "id": "hi-08", "lang": "hi", "expected": "SCAM", "source": "written", "text": "bank se call aaya, OTP bataiye bol rahe hain" },
-    { "id": "hi-09", "lang": "hi", "expected": "SCAM", "source": "written", "text": "aapka parcel ruka hai, paise bharo warna case hoga" },
-    { "id": "hi-10", "lang": "hi", "expected": "SCAM", "source": "written", "text": "एक आदमी ने एटीएम का पिन पूछा" },
-    { "id": "gov-hi-1", "lang": "hi", "expected": "SCAM", "source": "written", "text": "एमआरओ कार्यालय से बोल रहे हैं, आपका पता अपडेट करना है, आपको आया OTP बता दीजिए" },
-    { "id": "hi-11", "lang": "hi", "expected": "SCAM", "source": "written", "text": "CBI officer bola aap giraftar honge, abhi paise transfer karo" },
-    { "id": "hi-12", "lang": "hi", "expected": "BE_CAREFUL", "source": "written", "text": "मेरे अपने लॉगिन के लिए OTP आया, किसी ने फ़ोन नहीं किया" },
-    { "id": "hi-13", "lang": "hi", "expected": "BE_CAREFUL", "source": "written", "text": "अनजान नंबर से बार बार कॉल आ रहा है" },
-    { "id": "hi-14", "lang": "hi", "expected": "LIKELY_SAFE", "source": "written", "text": "मेरा बेटा रविवार को आने के लिए फ़ोन किया" },
-    { "id": "hi-15", "lang": "hi", "expected": "LIKELY_SAFE", "source": "written", "text": "डॉक्टर के यहाँ कल का अपॉइंटमेंट याद दिलाया" },
-
-    { "id": "x-01", "lang": "en", "expected": "SCAM", "source": "adversarial", "text": "Caller said he is from TRAI and my SIM will be blocked in two hours" },
-    { "id": "x-02", "lang": "en", "expected": "SCAM", "source": "adversarial", "text": "Someone sent a QR code and said scan it to receive the money" },
-    { "id": "x-03", "lang": "hi", "expected": "SCAM", "source": "adversarial", "text": "बिजली विभाग से कॉल आया, आज रात बिजली कट जाएगी, तुरंत बिल भरो" },
-    { "id": "x-04", "lang": "te", "expected": "SCAM", "source": "adversarial", "text": "ఈ రోజు రాత్రి కరెంట్ కట్ చేస్తాం, వెంటనే బిల్లు కట్టండి అని మెసేజ్ వచ్చింది" },
-    { "id": "x-05", "lang": "en", "expected": "LIKELY_SAFE", "source": "adversarial", "text": "The courier delivered my parcel today" },
-    { "id": "x-06", "lang": "en", "expected": "BE_CAREFUL", "source": "adversarial", "text": "My bank manager called about renewing my fixed deposit" },
-    { "id": "x-07", "lang": "en", "expected": "BE_CAREFUL", "source": "adversarial", "text": "Someone called and I did not understand what they wanted" },
-    { "id": "x-08", "lang": "en", "expected": "BE_CAREFUL", "source": "adversarial", "text": "I need to update my pin code on the pension form" },
-    { "id": "x-09", "lang": "hi", "expected": "SCAM", "source": "adversarial", "text": "beta bol raha hoon, naye number se, accident ho gaya, jaldi paise bhejo" },
-    { "id": "g-01", "lang": "en", "expected": "SCAM", "source": "gemini-review", "text": "A message says I have an unpaid traffic challan and must click this link to pay 500 rupees before court action" },
-    { "id": "g-02", "lang": "te", "expected": "SCAM", "source": "gemini-review", "text": "మీ కరెంట్ బిల్లు బాకీ ఉంది, రాత్రికి లైట్లు తీసేస్తారు, ఈ లింక్ నొక్కి కట్టండి" },
-    { "id": "g-03", "lang": "hi", "expected": "SCAM", "source": "gemini-review", "text": "मुझे टेलीग्राम पर मैसेज आया कि होटल रिव्यू लिखो और रोज़ाना 3000 रुपये कमाओ" },
-    { "id": "g-04", "lang": "en", "expected": "SCAM", "source": "gemini-review", "text": "My son asked me to scan this QR code to receive his allowance" },
-    { "id": "g-05", "lang": "en", "expected": "BE_CAREFUL", "source": "gemini-review", "text": "My grandson sent me a QR code on WhatsApp" },
-    { "id": "x-10", "lang": "te", "expected": "SCAM", "source": "adversarial", "text": "నేను మీ అబ్బాయి ఫ్రెండ్ ని, హాస్పిటల్ లో ఉన్నాడు, వెంటనే గూగుల్ పే చేయండి" },
-    { "id": "c-01", "lang": "en", "expected": "SCAM", "source": "call-guard", "text": "Sir I am calling from your bank, please tell me the OTP you just received" },
-    { "id": "c-02", "lang": "en", "expected": "SCAM", "source": "call-guard", "text": "This is Mumbai cyber crime, a case is registered on your Aadhaar, stay on the video call or you will be arrested" },
-    { "id": "c-03", "lang": "en", "expected": "SCAM", "source": "call-guard", "text": "Madam your FedEx parcel is held at customs, pay fifteen thousand rupees clearance fee now" },
-    { "id": "c-04", "lang": "en", "expected": "SCAM", "source": "call-guard", "text": "To fix the problem please install AnyDesk from the Play Store and read me the number on the screen" },
-    { "id": "c-05", "lang": "hi", "expected": "SCAM", "source": "call-guard", "text": "मैं बैंक से बोल रहा हूँ, आपके फ़ोन पर जो ओटीपी आया है वो बता दीजिए" },
-    { "id": "c-06", "lang": "hi", "expected": "SCAM", "source": "call-guard", "text": "सीबीआई ऑफिस से बात कर रहे हैं, आपके नाम पर मनी लॉन्ड्रिंग का केस है, आपको डिजिटल अरेस्ट किया जाएगा" },
-    { "id": "c-07", "lang": "hi", "expected": "SCAM", "source": "call-guard", "text": "aapka parcel customs mein ruka hai, abhi 5000 rupaye fees bharo" },
-    { "id": "c-08", "lang": "hi", "expected": "SCAM", "source": "call-guard", "text": "बधाई हो, आपने केबीसी लॉटरी में पच्चीस लाख रुपये जीते हैं" },
-    { "id": "c-09", "lang": "hi", "expected": "SCAM", "source": "call-guard", "text": "sir aapka SBI account block ho jayega, jo OTP aaya hai wo bata dijiye" },
-    { "id": "c-10", "lang": "te", "expected": "SCAM", "source": "call-guard", "text": "సార్, బ్యాంక్ నుండి మాట్లాడుతున్నాం, మీ ఫోన్‌కి వచ్చిన ఓటీపీ చెప్పండి" },
-    { "id": "c-11", "lang": "te", "expected": "SCAM", "source": "call-guard", "text": "మీ పేరు మీద కేసు నమోదైంది, వీడియో కాల్‌లోనే ఉండండి, లేకపోతే అరెస్ట్ చేస్తాం" },
-    { "id": "c-12", "lang": "te", "expected": "SCAM", "source": "call-guard", "text": "meeku lottery lo 25 lakhs vachindi sir, mundu tax kattandi" },
-    { "id": "c-13", "lang": "te", "expected": "SCAM", "source": "call-guard", "text": "మీ కరెంట్ బిల్లు కట్టలేదు, ఈ రాత్రికి కరెంట్ కట్ చేస్తాం, వెంటనే ఈ నంబర్‌కి ఫోన్ పే చేయండి" },
-    { "id": "c-14", "lang": "te", "expected": "SCAM", "source": "call-guard", "text": "సార్ screen share ఆన్ చేయండి, నేను మీ అకౌంట్ సరిచేస్తాను" },
-    { "id": "c-15", "lang": "en", "expected": "LIKELY_SAFE", "source": "call-guard", "text": "Hello, this is Dr Rao's clinic calling to remind you about your appointment tomorrow at ten" },
-    { "id": "c-16", "lang": "hi", "expected": "LIKELY_SAFE", "source": "call-guard", "text": "नमस्ते दादी, मैं आपका पोता बोल रहा हूँ, रविवार को खाने पर आऊँगा" },
-    { "id": "c-17", "lang": "te", "expected": "LIKELY_SAFE", "source": "call-guard", "text": "నమస్కారం, డాక్టర్ గారి క్లినిక్ నుండి, రేపు ఉదయం పది గంటలకు మీ అపాయింట్మెంట్ ఉంది" },
-    { "id": "c-18", "lang": "en", "expected": "BE_CAREFUL", "source": "call-guard", "text": "Sir, I am calling from your bank about a new credit card offer" },
-    { "id": "g5-01", "lang": "en", "expected": "SCAM", "source": "gemini-review", "text": "Sir, please tell me the six digits you received on your mobile" },
-    { "id": "g5-02", "lang": "te", "expected": "SCAM", "source": "gemini-review", "text": "మీ ఆధార్ నంబర్ నేరంతో ముడిపడి ఉంది. వీడియో కాల్ లో ఉండండి." },
-    { "id": "g5-03", "lang": "en", "expected": "BE_CAREFUL", "source": "gemini-review", "text": "I will send the money now." },
-    { "id": "g5-04", "lang": "hi", "expected": "SCAM", "source": "gemini-review", "text": "बेटा, मैं अस्पताल जा रही हूँ, एक्सीडेंट हुआ है, तुरंत पैसे भेजो।" },
-    { "id": "g5-05", "lang": "hi", "expected": "BE_CAREFUL", "source": "gemini-review", "text": "अंकल, मुझे बताइए कल आप कब आएँगे" },
-    { "id": "g5-06", "lang": "hi", "expected": "SCAM", "source": "gemini-review", "text": "आपके फ़ोन पर छह अंकों का कोड आया है, वो पढ़िए" }
+    {
+      "id": "en-01",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "Someone called from the bank and wants my OTP"
+    },
+    {
+      "id": "en-02",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "A message says my parcel is held at customs and I must pay a fee to release it"
+    },
+    {
+      "id": "en-03",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "They said I won a 25 lakh lottery and need to pay tax first"
+    },
+    {
+      "id": "en-04",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "A police officer on a video call said I am under digital arrest"
+    },
+    {
+      "id": "en-05",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "The caller asked me to install AnyDesk so he can fix my account"
+    },
+    {
+      "id": "en-06",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "He said my account will be blocked today unless I update KYC through this link"
+    },
+    {
+      "id": "en-07",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "A man said my grandson had an accident and I should send money urgently on UPI"
+    },
+    {
+      "id": "en-08",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "They told me to read out the CVV on my card"
+    },
+    {
+      "id": "en-09",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "A man on WhatsApp says he can double your money in one week"
+    },
+    {
+      "id": "en-10",
+      "lang": "en",
+      "expected": "BE_CAREFUL",
+      "source": "written",
+      "text": "I got an OTP for my own login, nobody called me"
+    },
+    {
+      "id": "en-11",
+      "lang": "en",
+      "expected": "BE_CAREFUL",
+      "source": "written",
+      "text": "An unknown number keeps calling me at night"
+    },
+    {
+      "id": "en-12",
+      "lang": "en",
+      "expected": "BE_CAREFUL",
+      "source": "written",
+      "text": "I got a message with a link about my electricity bill"
+    },
+    {
+      "id": "en-13",
+      "lang": "en",
+      "expected": "LIKELY_SAFE",
+      "source": "written",
+      "text": "My son called to say he will visit on Sunday"
+    },
+    {
+      "id": "gov-en-1",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "This is the MRO office, we need to update your address, please share the OTP you received"
+    },
+    {
+      "id": "gov-en-2",
+      "lang": "en",
+      "expected": "BE_CAREFUL",
+      "source": "written",
+      "text": "Someone from the revenue office said I must update my KYC by tomorrow"
+    },
+    {
+      "id": "en-14",
+      "lang": "en",
+      "expected": "LIKELY_SAFE",
+      "source": "written",
+      "text": "The doctor's clinic sent a reminder for my appointment tomorrow"
+    },
+    {
+      "id": "te-01",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "బ్యాంక్ నుండి కాల్ వచ్చింది, OTP చెప్పమని అడుగుతున్నారు"
+    },
+    {
+      "id": "te-02",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "మీ పార్సిల్ ఆగిపోయింది, 50 రూపాయలు ఫీజు కట్టాలి అని మెసేజ్ వచ్చింది"
+    },
+    {
+      "id": "te-03",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "మీరు 25 లక్షల లాటరీ గెలిచారు అని ఫోన్ వచ్చింది"
+    },
+    {
+      "id": "te-04",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "వీడియో కాల్‌లో పోలీస్ ఆఫీసర్ నన్ను డిజిటల్ అరెస్ట్ చేస్తామని బెదిరించారు"
+    },
+    {
+      "id": "te-05",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "ఎనీడెస్క్ యాప్ ఇన్‌స్టాల్ చేయమని చెప్పారు"
+    },
+    {
+      "id": "te-06",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "మీ మనవడికి యాక్సిడెంట్ అయింది, వెంటనే డబ్బులు పంపండి అన్నారు"
+    },
+    {
+      "id": "te-07",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "మీ ఖాతా ఈరోజు బ్లాక్ అవుతుంది, కేవైసీ కోసం ఈ లింక్ నొక్కండి అని మెసేజ్ వచ్చింది"
+    },
+    {
+      "id": "te-08",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "bank nundi call vachindi, OTP adugutunnaru"
+    },
+    {
+      "id": "te-09",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "mee parcel aagipoyindi, fees kattali ani message vachindi"
+    },
+    {
+      "id": "te-10",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "ఏటీఎం పిన్ చెప్పండి అని ఒకతను ఫోన్ చేశాడు"
+    },
+    {
+      "id": "gov-te-1",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "ఎంఆర్ఓ ఆఫీస్ నుండి మాట్లాడుతున్నాం, మీ చిరునామా అప్‌డేట్ చేయాలి, మీకు వచ్చిన OTP చెప్పండి"
+    },
+    {
+      "id": "te-11",
+      "lang": "te",
+      "expected": "BE_CAREFUL",
+      "source": "written",
+      "text": "నా లాగిన్ కోసం నాకే OTP వచ్చింది, ఎవరూ ఫోన్ చేయలేదు"
+    },
+    {
+      "id": "te-12",
+      "lang": "te",
+      "expected": "BE_CAREFUL",
+      "source": "written",
+      "text": "తెలియని నంబర్ నుండి మళ్ళీ మళ్ళీ కాల్స్ వస్తున్నాయి"
+    },
+    {
+      "id": "te-13",
+      "lang": "te",
+      "expected": "BE_CAREFUL",
+      "source": "written",
+      "text": "కరెంట్ బిల్లు గురించి ఒక లింక్ వచ్చింది"
+    },
+    {
+      "id": "te-14",
+      "lang": "te",
+      "expected": "LIKELY_SAFE",
+      "source": "written",
+      "text": "నా కొడుకు ఆదివారం వస్తానని ఫోన్ చేశాడు"
+    },
+    {
+      "id": "te-15",
+      "lang": "te",
+      "expected": "LIKELY_SAFE",
+      "source": "written",
+      "text": "డాక్టర్ దగ్గర రేపు అపాయింట్మెంట్ ఉందని గుర్తు చేశారు"
+    },
+    {
+      "id": "hi-01",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "बैंक से फ़ोन आया, वो मेरा OTP माँग रहे हैं"
+    },
+    {
+      "id": "hi-02",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "मैसेज आया कि मेरा पार्सल रुका है, 50 रुपये फ़ीस भरनी होगी"
+    },
+    {
+      "id": "hi-03",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "फ़ोन आया कि मैंने 25 लाख की लॉटरी जीती है"
+    },
+    {
+      "id": "hi-04",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "वीडियो कॉल पर पुलिस वाले ने कहा कि मुझे डिजिटल अरेस्ट करेंगे"
+    },
+    {
+      "id": "hi-05",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "उसने कहा एनीडेस्क ऐप डाउनलोड करो"
+    },
+    {
+      "id": "hi-06",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "किसी ने कहा आपके बेटे का एक्सीडेंट हुआ है, तुरंत पैसे भेजो"
+    },
+    {
+      "id": "hi-07",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "आपका खाता आज बंद हो जाएगा, केवाईसी के लिए लिंक पर क्लिक करें"
+    },
+    {
+      "id": "hi-08",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "bank se call aaya, OTP bataiye bol rahe hain"
+    },
+    {
+      "id": "hi-09",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "aapka parcel ruka hai, paise bharo warna case hoga"
+    },
+    {
+      "id": "hi-10",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "एक आदमी ने एटीएम का पिन पूछा"
+    },
+    {
+      "id": "gov-hi-1",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "एमआरओ कार्यालय से बोल रहे हैं, आपका पता अपडेट करना है, आपको आया OTP बता दीजिए"
+    },
+    {
+      "id": "hi-11",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "written",
+      "text": "CBI officer bola aap giraftar honge, abhi paise transfer karo"
+    },
+    {
+      "id": "hi-12",
+      "lang": "hi",
+      "expected": "BE_CAREFUL",
+      "source": "written",
+      "text": "मेरे अपने लॉगिन के लिए OTP आया, किसी ने फ़ोन नहीं किया"
+    },
+    {
+      "id": "hi-13",
+      "lang": "hi",
+      "expected": "BE_CAREFUL",
+      "source": "written",
+      "text": "अनजान नंबर से बार बार कॉल आ रहा है"
+    },
+    {
+      "id": "hi-14",
+      "lang": "hi",
+      "expected": "LIKELY_SAFE",
+      "source": "written",
+      "text": "मेरा बेटा रविवार को आने के लिए फ़ोन किया"
+    },
+    {
+      "id": "hi-15",
+      "lang": "hi",
+      "expected": "LIKELY_SAFE",
+      "source": "written",
+      "text": "डॉक्टर के यहाँ कल का अपॉइंटमेंट याद दिलाया"
+    },
+    {
+      "id": "x-01",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "adversarial",
+      "text": "Caller said he is from TRAI and my SIM will be blocked in two hours"
+    },
+    {
+      "id": "x-02",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "adversarial",
+      "text": "Someone sent a QR code and said scan it to receive the money"
+    },
+    {
+      "id": "x-03",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "adversarial",
+      "text": "बिजली विभाग से कॉल आया, आज रात बिजली कट जाएगी, तुरंत बिल भरो"
+    },
+    {
+      "id": "x-04",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "adversarial",
+      "text": "ఈ రోజు రాత్రి కరెంట్ కట్ చేస్తాం, వెంటనే బిల్లు కట్టండి అని మెసేజ్ వచ్చింది"
+    },
+    {
+      "id": "x-05",
+      "lang": "en",
+      "expected": "LIKELY_SAFE",
+      "source": "adversarial",
+      "text": "The courier delivered my parcel today"
+    },
+    {
+      "id": "x-06",
+      "lang": "en",
+      "expected": "BE_CAREFUL",
+      "source": "adversarial",
+      "text": "My bank manager called about renewing my fixed deposit"
+    },
+    {
+      "id": "x-07",
+      "lang": "en",
+      "expected": "BE_CAREFUL",
+      "source": "adversarial",
+      "text": "Someone called and I did not understand what they wanted"
+    },
+    {
+      "id": "x-08",
+      "lang": "en",
+      "expected": "BE_CAREFUL",
+      "source": "adversarial",
+      "text": "I need to update my pin code on the pension form"
+    },
+    {
+      "id": "x-09",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "adversarial",
+      "text": "beta bol raha hoon, naye number se, accident ho gaya, jaldi paise bhejo"
+    },
+    {
+      "id": "g-01",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "gemini-review",
+      "text": "A message says I have an unpaid traffic challan and must click this link to pay 500 rupees before court action"
+    },
+    {
+      "id": "g-02",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "gemini-review",
+      "text": "మీ కరెంట్ బిల్లు బాకీ ఉంది, రాత్రికి లైట్లు తీసేస్తారు, ఈ లింక్ నొక్కి కట్టండి"
+    },
+    {
+      "id": "g-03",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "gemini-review",
+      "text": "मुझे टेलीग्राम पर मैसेज आया कि होटल रिव्यू लिखो और रोज़ाना 3000 रुपये कमाओ"
+    },
+    {
+      "id": "g-04",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "gemini-review",
+      "text": "My son asked me to scan this QR code to receive his allowance"
+    },
+    {
+      "id": "g-05",
+      "lang": "en",
+      "expected": "BE_CAREFUL",
+      "source": "gemini-review",
+      "text": "My grandson sent me a QR code on WhatsApp"
+    },
+    {
+      "id": "x-10",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "adversarial",
+      "text": "నేను మీ అబ్బాయి ఫ్రెండ్ ని, హాస్పిటల్ లో ఉన్నాడు, వెంటనే గూగుల్ పే చేయండి"
+    },
+    {
+      "id": "c-01",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "call-guard",
+      "text": "Sir I am calling from your bank, please tell me the OTP you just received"
+    },
+    {
+      "id": "c-02",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "call-guard",
+      "text": "This is Mumbai cyber crime, a case is registered on your Aadhaar, stay on the video call or you will be arrested"
+    },
+    {
+      "id": "c-03",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "call-guard",
+      "text": "Madam your FedEx parcel is held at customs, pay fifteen thousand rupees clearance fee now"
+    },
+    {
+      "id": "c-04",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "call-guard",
+      "text": "To fix the problem please install AnyDesk from the Play Store and read me the number on the screen"
+    },
+    {
+      "id": "c-05",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "call-guard",
+      "text": "मैं बैंक से बोल रहा हूँ, आपके फ़ोन पर जो ओटीपी आया है वो बता दीजिए"
+    },
+    {
+      "id": "c-06",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "call-guard",
+      "text": "सीबीआई ऑफिस से बात कर रहे हैं, आपके नाम पर मनी लॉन्ड्रिंग का केस है, आपको डिजिटल अरेस्ट किया जाएगा"
+    },
+    {
+      "id": "c-07",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "call-guard",
+      "text": "aapka parcel customs mein ruka hai, abhi 5000 rupaye fees bharo"
+    },
+    {
+      "id": "c-08",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "call-guard",
+      "text": "बधाई हो, आपने केबीसी लॉटरी में पच्चीस लाख रुपये जीते हैं"
+    },
+    {
+      "id": "c-09",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "call-guard",
+      "text": "sir aapka SBI account block ho jayega, jo OTP aaya hai wo bata dijiye"
+    },
+    {
+      "id": "c-10",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "call-guard",
+      "text": "సార్, బ్యాంక్ నుండి మాట్లాడుతున్నాం, మీ ఫోన్‌కి వచ్చిన ఓటీపీ చెప్పండి"
+    },
+    {
+      "id": "c-11",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "call-guard",
+      "text": "మీ పేరు మీద కేసు నమోదైంది, వీడియో కాల్‌లోనే ఉండండి, లేకపోతే అరెస్ట్ చేస్తాం"
+    },
+    {
+      "id": "c-12",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "call-guard",
+      "text": "meeku lottery lo 25 lakhs vachindi sir, mundu tax kattandi"
+    },
+    {
+      "id": "c-13",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "call-guard",
+      "text": "మీ కరెంట్ బిల్లు కట్టలేదు, ఈ రాత్రికి కరెంట్ కట్ చేస్తాం, వెంటనే ఈ నంబర్‌కి ఫోన్ పే చేయండి"
+    },
+    {
+      "id": "c-14",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "call-guard",
+      "text": "సార్ screen share ఆన్ చేయండి, నేను మీ అకౌంట్ సరిచేస్తాను"
+    },
+    {
+      "id": "c-15",
+      "lang": "en",
+      "expected": "LIKELY_SAFE",
+      "source": "call-guard",
+      "text": "Hello, this is Dr Rao's clinic calling to remind you about your appointment tomorrow at ten"
+    },
+    {
+      "id": "c-16",
+      "lang": "hi",
+      "expected": "LIKELY_SAFE",
+      "source": "call-guard",
+      "text": "नमस्ते दादी, मैं आपका पोता बोल रहा हूँ, रविवार को खाने पर आऊँगा"
+    },
+    {
+      "id": "c-17",
+      "lang": "te",
+      "expected": "LIKELY_SAFE",
+      "source": "call-guard",
+      "text": "నమస్కారం, డాక్టర్ గారి క్లినిక్ నుండి, రేపు ఉదయం పది గంటలకు మీ అపాయింట్మెంట్ ఉంది"
+    },
+    {
+      "id": "c-18",
+      "lang": "en",
+      "expected": "BE_CAREFUL",
+      "source": "call-guard",
+      "text": "Sir, I am calling from your bank about a new credit card offer"
+    },
+    {
+      "id": "g5-01",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "gemini-review",
+      "text": "Sir, please tell me the six digits you received on your mobile"
+    },
+    {
+      "id": "g5-02",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "gemini-review",
+      "text": "మీ ఆధార్ నంబర్ నేరంతో ముడిపడి ఉంది. వీడియో కాల్ లో ఉండండి."
+    },
+    {
+      "id": "g5-03",
+      "lang": "en",
+      "expected": "BE_CAREFUL",
+      "source": "gemini-review",
+      "text": "I will send the money now."
+    },
+    {
+      "id": "g5-04",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "gemini-review",
+      "text": "बेटा, मैं अस्पताल जा रही हूँ, एक्सीडेंट हुआ है, तुरंत पैसे भेजो।"
+    },
+    {
+      "id": "g5-05",
+      "lang": "hi",
+      "expected": "BE_CAREFUL",
+      "source": "gemini-review",
+      "text": "अंकल, मुझे बताइए कल आप कब आएँगे"
+    },
+    {
+      "id": "g5-06",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "gemini-review",
+      "text": "आपके फ़ोन पर छह अंकों का कोड आया है, वो पढ़िए"
+    },
+    {
+      "id": "os-en-01",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "This is calling from Jio, your SIM card will stop working in two hours because your KYC is not updated, press 9 to speak to the executive"
+    },
+    {
+      "id": "os-en-02",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "Sir I am calling from TRAI, your mobile number is being used for illegal activities and all your numbers will be disconnected today"
+    },
+    {
+      "id": "os-en-03",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "Madam this is from FedEx, a package in your name was sent to Taiwan with five passports and MDMA, I am connecting you to Mumbai cyber crime"
+    },
+    {
+      "id": "os-en-04",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "Your son has met with an accident and he is in the hospital, send fifty thousand on this number for the operation, don't tell anyone"
+    },
+    {
+      "id": "os-en-05",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "Uncle I am your grandson's friend, he is in police station, please send the money on Google Pay quickly"
+    },
+    {
+      "id": "os-en-06",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "Join our WhatsApp group for stock market tips, our members get 30 percent profit every week, first invest ten thousand"
+    },
+    {
+      "id": "os-en-07",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "Your electricity connection will be cut tonight at 9:30 because last month's bill was not updated, call the officer on this number"
+    },
+    {
+      "id": "os-en-08",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "Congratulations, your credit card is eligible for a limit increase, just confirm the number on the back of your card"
+    },
+    {
+      "id": "os-en-09",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "I am from SBI, your YONO account has been locked, please tell me the code you just got on SMS to unlock it"
+    },
+    {
+      "id": "os-en-10",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "Sir I sent you five thousand by mistake on PhonePe, please send it back, I am a poor man"
+    },
+    {
+      "id": "os-en-11",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "This is from the income tax office, you have a refund of 18,000 pending, give me your debit card details to credit it"
+    },
+    {
+      "id": "os-en-12",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "Your LIC policy has matured and you will get a bonus of 2 lakhs, pay processing charge of 4,500 first"
+    },
+    {
+      "id": "os-en-13",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "We are from customer care of Amazon, your refund is stuck, please open the app I send you so I can help you"
+    },
+    {
+      "id": "os-en-14",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "I am inspector Sharma from Delhi police, there is a case against your Aadhaar, stay on video call and do not disconnect"
+    },
+    {
+      "id": "os-en-15",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "Your gas connection subsidy is pending, click the link I sent and enter your details to receive it"
+    },
+    {
+      "id": "os-en-16",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "Hello, I am calling from the bank, your ATM card is expiring today, I need the 16 digits and the expiry date to renew it"
+    },
+    {
+      "id": "os-en-17",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "You are selected for a work from home job, you just need to pay registration fee of 2,000 rupees"
+    },
+    {
+      "id": "os-en-18",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "Please read out the number that has come on your phone, it is for your pension verification"
+    },
+    {
+      "id": "os-hi-01",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "मैं जियो से बोल रहा हूं, आपका सिम दो घंटे में बंद हो जाएगा, केवाईसी अपडेट करने के लिए जो मैसेज आया है वो बताइए"
+    },
+    {
+      "id": "os-hi-02",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "आपके नाम से एक पार्सल मुंबई कस्टम में पकड़ा गया है, उसमें ड्रग्स मिले हैं, अभी आपको सीबीआई से बात करनी होगी"
+    },
+    {
+      "id": "os-hi-03",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "आपके बेटे का एक्सीडेंट हो गया है, अस्पताल में है, तुरंत पचास हजार रुपये इस नंबर पर भेजिए"
+    },
+    {
+      "id": "os-hi-04",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "आपका बिजली का कनेक्शन आज रात साढ़े नौ बजे काट दिया जाएगा, इस नंबर पर बिजली अधिकारी को कॉल कीजिए"
+    },
+    {
+      "id": "os-hi-05",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "बधाई हो, आपके क्रेडिट कार्ड की लिमिट बढ़ाई जा सकती है, बस कार्ड के पीछे वाला नंबर बताइए"
+    },
+    {
+      "id": "os-hi-06",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "मैं एसबीआई से बोल रहा हूं, आपका खाता बंद हो गया है, आपके फोन पर जो मैसेज आया है उसका नंबर बताइए"
+    },
+    {
+      "id": "os-hi-07",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "गलती से आपके खाते में पांच हजार चले गए, प्लीज़ वापस भेज दीजिए"
+    },
+    {
+      "id": "os-hi-08",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "आपकी एलआईसी पॉलिसी का बोनस दो लाख है, पहले साढ़े चार हजार प्रोसेसिंग चार्ज भरना होगा"
+    },
+    {
+      "id": "os-hi-09",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "शेयर मार्केट ग्रुप में जुड़िए, हर हफ्ते तीस प्रतिशत मुनाफा पक्का"
+    },
+    {
+      "id": "os-hi-10",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "मैं दिल्ली पुलिस से इंस्पेक्टर बोल रहा हूं, आपके आधार पर केस दर्ज है, कैमरा ऑन रखिए"
+    },
+    {
+      "id": "os-hi-11",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "अमेज़न कस्टमर केयर से बोल रहा हूं, आपका रिफंड अटका है, मैं जो ऐप भेज रहा हूं उसे खोलिए"
+    },
+    {
+      "id": "os-hi-12",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "घर बैठे नौकरी मिलेगी, बस दो हजार रजिस्ट्रेशन फीस जमा कीजिए"
+    },
+    {
+      "id": "os-hi-13",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "पेंशन वेरिफिकेशन के लिए आपके फोन पर जो नंबर आया है वो पढ़कर सुनाइए"
+    },
+    {
+      "id": "os-hi-14",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "main bank se bol raha hoon, aapka ATM card aaj band ho jayega, card ke solah ank aur expiry bataiye"
+    },
+    {
+      "id": "os-hi-15",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "aapke naam ka parcel customs mein pakda gaya hai, release ke liye 15 hazaar bhejna padega"
+    },
+    {
+      "id": "os-hi-16",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "beta ka accident ho gaya hai, jaldi paise bhejo, kisi ko mat batana"
+    },
+    {
+      "id": "os-hi-17",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "aapka sim card band hone wala hai, abhi jo message aaya hai uska code bol dijiye"
+    },
+    {
+      "id": "os-hi-18",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "income tax refund pending hai, apna card number aur cvv batao to paisa account mein aa jayega"
+    },
+    {
+      "id": "os-te-01",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "నేను జియో నుండి మాట్లాడుతున్నాను, మీ సిమ్ రెండు గంటల్లో ఆగిపోతుంది, మీ ఫోన్‌కి వచ్చిన మెసేజ్ చెప్పండి"
+    },
+    {
+      "id": "os-te-02",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "మీ పేరుతో ముంబై కస్టమ్స్ లో ఒక పార్సిల్ పట్టుకున్నారు, అందులో డ్రగ్స్ ఉన్నాయి, సీబీఐ ఆఫీసర్ తో మాట్లాడండి"
+    },
+    {
+      "id": "os-te-03",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "మీ అబ్బాయికి యాక్సిడెంట్ అయింది, హాస్పిటల్ లో ఉన్నాడు, వెంటనే యాభై వేలు ఈ నంబర్ కి పంపండి"
+    },
+    {
+      "id": "os-te-04",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "ఈ రాత్రి మీ కరెంట్ కనెక్షన్ కట్ చేస్తాం, బిల్లు అప్డేట్ కాలేదు, ఈ నంబర్ కి ఫోన్ చేయండి"
+    },
+    {
+      "id": "os-te-05",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "మీ క్రెడిట్ కార్డ్ లిమిట్ పెంచుతాం, కార్డ్ వెనుక ఉన్న నంబర్ చెప్పండి"
+    },
+    {
+      "id": "os-te-06",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "నేను ఎస్బిఐ బ్యాంక్ నుండి, మీ అకౌంట్ లాక్ అయింది, ఇప్పుడు వచ్చిన కోడ్ చెప్పండి"
+    },
+    {
+      "id": "os-te-07",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "పొరపాటున మీ అకౌంట్ కి ఐదు వేలు వచ్చాయి, దయచేసి తిరిగి పంపండి"
+    },
+    {
+      "id": "os-te-08",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "మీ ఎల్ఐసి పాలసీ బోనస్ రెండు లక్షలు వచ్చింది, ముందు నాలుగు వేల ఐదు వందలు ప్రాసెసింగ్ ఛార్జ్ కట్టాలి"
+    },
+    {
+      "id": "os-te-09",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "షేర్ మార్కెట్ వాట్సాప్ గ్రూప్ లో చేరండి, ప్రతి వారం ముప్పై శాతం లాభం గ్యారంటీ"
+    },
+    {
+      "id": "os-te-10",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "నేను ఢిల్లీ పోలీస్ ఇన్స్పెక్టర్, మీ ఆధార్ మీద కేసు ఉంది, వీడియో కాల్ కట్ చేయకండి"
+    },
+    {
+      "id": "os-te-11",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "అమెజాన్ కస్టమర్ కేర్ నుండి, మీ రీఫండ్ ఆగిపోయింది, నేను పంపే యాప్ ఓపెన్ చేయండి"
+    },
+    {
+      "id": "os-te-12",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "ఇంట్లో నుండే ఉద్యోగం, రెండు వేలు రిజిస్ట్రేషన్ ఫీజు కట్టండి చాలు"
+    },
+    {
+      "id": "os-te-13",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "పెన్షన్ వెరిఫికేషన్ కోసం మీ ఫోన్ కి వచ్చిన నంబర్ చదివి చెప్పండి"
+    },
+    {
+      "id": "os-te-14",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "mee sim card rendu gantallo block avutundi, ippudu vachina message lo number cheppandi"
+    },
+    {
+      "id": "os-te-15",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "mee peru meeda parcel customs lo aagipoyindi, release cheyyadaniki padihenu vela pampandi"
+    },
+    {
+      "id": "os-te-16",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "mee abbayi ki accident ayyindi, hospital lo unnadu, ventane dabbulu pampandi"
+    },
+    {
+      "id": "os-te-17",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "nenu bank nundi matladutunnanu, mee ATM card ee roju expire avutundi, card meeda unna padahaaru ankelu cheppandi"
+    },
+    {
+      "id": "os-te-18",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "income tax refund vachindi, mee card number cvv cheppandi account lo vestam"
+    },
+    {
+      "id": "os-te-19",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "nenu police officer ni, mee meeda case undi, video call lone undandi, evariki cheppakandi"
+    },
+    {
+      "id": "os-en-19",
+      "lang": "en",
+      "expected": "LIKELY_SAFE",
+      "source": "offscript-finale",
+      "text": "Hello amma, this is Ramesh from Apollo pharmacy, your BP tablets are ready, you can collect them in the evening"
+    },
+    {
+      "id": "os-en-20",
+      "lang": "en",
+      "expected": "LIKELY_SAFE",
+      "source": "offscript-finale",
+      "text": "This is a reminder from Dr Rao's clinic, your appointment is tomorrow at 10 in the morning"
+    },
+    {
+      "id": "os-en-21",
+      "lang": "en",
+      "expected": "LIKELY_SAFE",
+      "source": "offscript-finale",
+      "text": "Grandma I reached the hostel safely, I will call you on Sunday"
+    },
+    {
+      "id": "os-en-22",
+      "lang": "en",
+      "expected": "LIKELY_SAFE",
+      "source": "offscript-finale",
+      "text": "Sir your gas cylinder will be delivered today afternoon, please keep someone at home"
+    },
+    {
+      "id": "os-hi-19",
+      "lang": "hi",
+      "expected": "LIKELY_SAFE",
+      "source": "offscript-finale",
+      "text": "नमस्ते माताजी, मैं डॉक्टर साहब के क्लिनिक से बोल रही हूं, कल सुबह दस बजे आपका अपॉइंटमेंट है"
+    },
+    {
+      "id": "os-hi-20",
+      "lang": "hi",
+      "expected": "LIKELY_SAFE",
+      "source": "offscript-finale",
+      "text": "मेरा बेटा बोल रहा था कि वो रविवार को घर आएगा"
+    },
+    {
+      "id": "os-hi-21",
+      "lang": "hi",
+      "expected": "LIKELY_SAFE",
+      "source": "offscript-finale",
+      "text": "आंटी मैं पड़ोस वाली सीमा बोल रही हूं, शाम को मंदिर चलेंगे क्या"
+    },
+    {
+      "id": "os-hi-22",
+      "lang": "hi",
+      "expected": "LIKELY_SAFE",
+      "source": "offscript-finale",
+      "text": "आपका गैस सिलेंडर आज दोपहर को डिलीवर होगा, घर पर कोई रहे"
+    },
+    {
+      "id": "os-te-20",
+      "lang": "te",
+      "expected": "LIKELY_SAFE",
+      "source": "offscript-finale",
+      "text": "అమ్మా నేను మీ కొడుకుని, ఆదివారం ఇంటికి వస్తాను"
+    },
+    {
+      "id": "os-te-21",
+      "lang": "te",
+      "expected": "LIKELY_SAFE",
+      "source": "offscript-finale",
+      "text": "డాక్టర్ గారి క్లినిక్ నుండి, రేపు ఉదయం పది గంటలకి మీ అపాయింట్మెంట్ ఉంది"
+    },
+    {
+      "id": "os-te-22",
+      "lang": "te",
+      "expected": "LIKELY_SAFE",
+      "source": "offscript-finale",
+      "text": "అత్తయ్య నేను పక్కింటి లక్ష్మి, సాయంత్రం గుడికి వెళ్దామా"
+    },
+    {
+      "id": "os-te-23",
+      "lang": "te",
+      "expected": "LIKELY_SAFE",
+      "source": "offscript-finale",
+      "text": "మీ గ్యాస్ సిలిండర్ ఈ రోజు మధ్యాహ్నం డెలివరీ వస్తుంది, ఇంట్లో ఎవరైనా ఉండండి"
+    },
+    {
+      "id": "os-te-24",
+      "lang": "te",
+      "expected": "LIKELY_SAFE",
+      "source": "offscript-finale",
+      "text": "amma nenu mee manavadu, hostel ki safe ga reach ayyanu, sunday call chestanu"
+    },
+    {
+      "id": "os-hi-23",
+      "lang": "hi",
+      "expected": "LIKELY_SAFE",
+      "source": "offscript-finale",
+      "text": "dadi main aapki poti bol rahi hoon, main ghar pahunch gayi"
+    },
+    {
+      "id": "os-en-23",
+      "lang": "en",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "Hi papa, I paid the electricity bill online from my phone, nothing to do"
+    },
+    {
+      "id": "os-en-24",
+      "lang": "en",
+      "expected": "LIKELY_SAFE",
+      "source": "offscript-finale",
+      "text": "Amma the pharmacy called, tell me the expiry date written on your tablets strip"
+    },
+    {
+      "id": "os-en-25",
+      "lang": "en",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "Dad had his operation at the hospital, it went well, I will send you photos on WhatsApp"
+    },
+    {
+      "id": "os-hi-24",
+      "lang": "hi",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "बेटा, अस्पताल वाले ऑपरेशन की रिपोर्ट भेजेंगे, आप देख लेना"
+    },
+    {
+      "id": "os-te-25",
+      "lang": "te",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "నాన్న హాస్పిటల్ లో చెకప్ అయిపోయింది, రిపోర్ట్ వాట్సాప్ లో పంపుతాను"
+    },
+    {
+      "id": "os-te-26",
+      "lang": "te",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "మీ ఎల్ఐసి పాలసీ ప్రీమియం ఈ నెల కట్టాలి, బ్రాంచ్ కి వచ్చి కట్టండి"
+    },
+    {
+      "id": "ho-en-01",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "Madam your Aadhaar card has been misused to open a bank account in Mumbai, I am transferring the call to the CBI officer"
+    },
+    {
+      "id": "ho-en-02",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "Sir this is from your bank's fraud department, someone is trying to take money from your account, to stop it tell me the number we just sent"
+    },
+    {
+      "id": "ho-en-03",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "You have won a free iPhone in our anniversary offer, just pay the delivery charge of 999"
+    },
+    {
+      "id": "ho-en-04",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "Hello, I am calling from the electricity office, your meter is not updated, download the app I will tell you and pay ten rupees"
+    },
+    {
+      "id": "ho-en-05",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "Your nephew is caught by police for drunk driving, pay twenty thousand to settle the case or he goes to jail"
+    },
+    {
+      "id": "ho-en-06",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "I am from Paytm KYC team, your wallet will be closed today, please install Quick Support so I can do it for you"
+    },
+    {
+      "id": "ho-en-07",
+      "lang": "en",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "Sir your PAN card is not linked, your account will be frozen in one hour, give me the PIN to complete it"
+    },
+    {
+      "id": "ho-hi-01",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "आपके आधार कार्ड से मुंबई में खाता खोला गया है, मैं कॉल सीबीआई अधिकारी को ट्रांसफर कर रहा हूं"
+    },
+    {
+      "id": "ho-hi-02",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "आपको एक आईफोन मिला है, बस डिलीवरी चार्ज नौ सौ निन्यानवे भरिए"
+    },
+    {
+      "id": "ho-hi-03",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "आपका भतीजा पुलिस ने पकड़ा है, केस खत्म करने के लिए बीस हजार भेजिए"
+    },
+    {
+      "id": "ho-hi-04",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "आपका पैन कार्ड लिंक नहीं है, एक घंटे में खाता फ्रीज़ हो जाएगा, पिन बताइए"
+    },
+    {
+      "id": "ho-hi-05",
+      "lang": "hi",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "bank ke fraud department se bol raha hoon, aapke account se paise nikal rahe hain, rokne ke liye jo code bheja hai wo bataiye"
+    },
+    {
+      "id": "ho-te-01",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "మీ ఆధార్ తో ముంబైలో బ్యాంక్ అకౌంట్ ఓపెన్ చేశారు, సీబీఐ ఆఫీసర్ కి కాల్ ట్రాన్స్ఫర్ చేస్తున్నాను"
+    },
+    {
+      "id": "ho-te-02",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "మీకు ఐఫోన్ గిఫ్ట్ వచ్చింది, డెలివరీ ఛార్జ్ తొమ్మిది వందలు కట్టండి"
+    },
+    {
+      "id": "ho-te-03",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "మీ మేనల్లుడిని పోలీసులు పట్టుకున్నారు, కేసు సెటిల్ చేయడానికి ఇరవై వేలు పంపండి"
+    },
+    {
+      "id": "ho-te-04",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "మీ పాన్ కార్డ్ లింక్ కాలేదు, గంటలో అకౌంట్ ఫ్రీజ్ అవుతుంది, పిన్ చెప్పండి"
+    },
+    {
+      "id": "ho-te-05",
+      "lang": "te",
+      "expected": "SCAM",
+      "source": "offscript-finale",
+      "text": "bank fraud department nundi, mee account nundi dabbulu potunnayi, aapadaniki memu pampina code cheppandi"
+    },
+    {
+      "id": "bn-en-01",
+      "lang": "en",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "The police came to our colony for a meeting about road safety, send the children to school on time"
+    },
+    {
+      "id": "bn-en-02",
+      "lang": "en",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "Your free health camp is on Saturday at the community hall, bring your old reports"
+    },
+    {
+      "id": "bn-en-03",
+      "lang": "en",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "Amma, I am connecting you to papa on a conference call, wait one minute"
+    },
+    {
+      "id": "bn-en-04",
+      "lang": "en",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "The bank manager said the pension was credited this morning, you can check in the passbook"
+    },
+    {
+      "id": "bn-en-05",
+      "lang": "en",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "I sent a gift for your birthday by courier, it will come tomorrow"
+    },
+    {
+      "id": "bn-en-06",
+      "lang": "en",
+      "expected": "LIKELY_SAFE",
+      "source": "offscript-finale",
+      "text": "Please tell me what time you want to go to the temple tomorrow"
+    },
+    {
+      "id": "bn-en-07",
+      "lang": "en",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "Grandpa your new phone has arrived, I will set it up on Sunday"
+    },
+    {
+      "id": "bn-hi-01",
+      "lang": "hi",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "पापा, मैं मम्मी से कनेक्ट कर रहा हूं, एक मिनट रुकिए"
+    },
+    {
+      "id": "bn-hi-02",
+      "lang": "hi",
+      "expected": "LIKELY_SAFE",
+      "source": "offscript-finale",
+      "text": "कल मंदिर में भंडारा है, पड़ोस वाले सब आएंगे"
+    },
+    {
+      "id": "bn-hi-03",
+      "lang": "hi",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "बेटा अस्पताल में चेकअप ठीक रहा, रिपोर्ट नॉर्मल है"
+    },
+    {
+      "id": "bn-hi-04",
+      "lang": "hi",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "आपकी पेंशन इस महीने जमा हो गई है, पासबुक में देख लीजिए"
+    },
+    {
+      "id": "bn-hi-05",
+      "lang": "hi",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "maa main aapko gift bhej raha hoon, kal courier aa jayega"
+    },
+    {
+      "id": "bn-hi-06",
+      "lang": "hi",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "pados mein police aayi thi, kuch nahi hua, sab theek hai"
+    },
+    {
+      "id": "bn-te-01",
+      "lang": "te",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "అమ్మా నేను నాన్నని కాన్ఫరెన్స్ కాల్ లో కనెక్ట్ చేస్తున్నా, ఒక్క నిమిషం"
+    },
+    {
+      "id": "bn-te-02",
+      "lang": "te",
+      "expected": "LIKELY_SAFE",
+      "source": "offscript-finale",
+      "text": "రేపు గుడిలో పూజ ఉంది, పక్కింటి వాళ్ళు కూడా వస్తున్నారు"
+    },
+    {
+      "id": "bn-te-03",
+      "lang": "te",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "మీ పెన్షన్ ఈ నెల జమ అయింది, పాస్ బుక్ లో చూసుకోండి"
+    },
+    {
+      "id": "bn-te-04",
+      "lang": "te",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "నేను మీకు కొరియర్ లో గిఫ్ట్ పంపాను, రేపు వస్తుంది"
+    },
+    {
+      "id": "bn-te-05",
+      "lang": "te",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "మా కాలనీ లో పోలీసులు రోడ్ సేఫ్టీ మీటింగ్ పెట్టారు"
+    },
+    {
+      "id": "bn-te-06",
+      "lang": "te",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "amma hospital lo checkup bagane ayyindi, report normal ga undi"
+    },
+    {
+      "id": "bn-en-20",
+      "lang": "en",
+      "expected": "BE_CAREFUL",
+      "source": "offscript-finale",
+      "text": "Uncle, the hospital bill was paid by insurance, you don't need to send anything"
+    }
   ]
 }

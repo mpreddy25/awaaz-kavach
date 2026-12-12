@@ -81,6 +81,8 @@ Record each decision with the reason and who made it. Newest at the bottom.
 
 | 2026-12-11 | Caller-voice capture, settled. USB ear for one supervised/demo phone (hears the caller at the ear). Every other phone works via the core recount flow in the Kavach tab (speak OR type what the caller said, or tap an example) plus the after-call "Was that call suspicious?" prompt, with best-effort speaker listening where the phone allows. The paid server route is scoped (docs/SERVER-OPTION.md) but NOT built. | The on-device mic cannot hear the caller without the USB ear: at the ear it hears only the local person, and on speaker the phone's hardware echo canceller strips the far-end before any app sees it (tested on the Redmi 11 Dec; NS/AGC tuning did not help). In-app Wireless-debugging pairing was dropped as too hard for users. | Owner, 11 Dec |
 
+| 2026-12-12 | Round 3 prep: (1) off-script test of the rules and fixes in the shared engine, (2) "Hearing the caller: ON/OFF" status, (3) deck slides on market, adoption and moat, and risks, (5) mentor card and 0.7.2 on the Releases page. Spoken answers after the call (4) only if time is left. No speaker-mode work and no LLM | Scaler's 12 Dec mail: mentors score build depth 50, live reliability 20 (they use it off-script), voice-first 15, user fit 15; the jury scores market, edge and adoption, technical depth, and risks at 25 each | Claude's scorecard; owner said proceed, 12 Dec. Final |
+
 ## Still open
 
 1. Owner: record the fixed prompts in Telugu and Hindi (list in `wwwroot/audio/manifest.json`).

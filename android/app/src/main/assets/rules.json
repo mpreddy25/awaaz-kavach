@@ -47,7 +47,48 @@
       "पिन",
       "पासवर्ड",
       "सीवीवी",
-      "कार्ड नंबर"
+      "कार्ड नंबर",
+      "back of your card",
+      "back of the card",
+      "number on the back",
+      "16 digits",
+      "sixteen digits",
+      "ankelu",
+      "solah ank",
+      "came on your phone",
+      "come on your phone",
+      "got on sms",
+      "code you just got",
+      "message that came",
+      "message aaya",
+      "jo message aaya",
+      "jo number aaya",
+      "uska code",
+      "vachina message",
+      "vachina code",
+      "vachina number",
+      "కార్డ్ వెనుక",
+      "కార్డు వెనుక",
+      "వచ్చిన మెసేజ్",
+      "వచ్చిన కోడ్",
+      "వచ్చిన నంబర్",
+      "ఫోన్కి వచ్చిన",
+      "ఫోన్ కి వచ్చిన",
+      "कार्ड के पीछे",
+      "सोलह अंक",
+      "जो मैसेज आया",
+      "जो नंबर आया",
+      "मैसेज आया है",
+      "फोन पर जो",
+      "number we just sent",
+      "code we sent",
+      "code we just sent",
+      "jo code bheja",
+      "code bheja hai",
+      "pampina code",
+      "పంపిన కోడ్",
+      "भेजा गया कोड",
+      "जो कोड भेजा"
     ],
     "ASK": [
       "ask",
@@ -167,7 +208,13 @@
       "पढिए",
       "पढकर",
       "पढ के",
-      "शेयर कीजिए"
+      "शेयर कीजिए",
+      "need the",
+      "need your",
+      "sunaiye",
+      "sunao",
+      "सुनाइए",
+      "सुनाओ"
     ],
     "PARCEL": [
       "parcel",
@@ -255,7 +302,13 @@
       "अरेस्ट",
       "वारंट",
       "जेल",
-      "मनी लॉन्ड्रिंग"
+      "मनी लॉन्ड्रिंग",
+      "misused",
+      "being misused",
+      "illegal activities",
+      "दुरुपयोग",
+      "गलत इस्तेमाल",
+      "దుర్వినియోగం"
     ],
     "POLICE": [
       "police",
@@ -299,7 +352,12 @@
       "వీడియో కాల్",
       "వీడియో",
       "वीडियो कॉल",
-      "वीडियो"
+      "वीडियो",
+      "camera on",
+      "keep the camera",
+      "कैमरा ऑन",
+      "కెమెరా ఆన్",
+      "కెమెరా ఆన్ చేయండి"
     ],
     "PRIZE": [
       "lottery",
@@ -338,7 +396,11 @@
       "जीती",
       "जीत गए",
       "लकी ड्रॉ",
-      "केबीसी"
+      "केबीसी",
+      "free iphone",
+      "won an iphone",
+      "आईफोन मिला",
+      "ఐఫోన్ గిఫ్ట్"
     ],
     "MONEY": [
       "send money",
@@ -404,24 +466,15 @@
       "ventane",
       "tondaraga",
       "ippude",
-      "accident",
-      "hospital",
       "emergency",
       "వెంటనే",
       "త్వరగా",
       "ఇప్పుడే",
       "తొందరగా",
-      "ప్రమాదం",
-      "ఆసుపత్రి",
-      "హాస్పిటల్",
-      "యాక్సిడెంట్",
       "अर्जेंट",
       "तुरंत",
       "जल्दी",
-      "अभी",
-      "एक्सीडेंट",
-      "अस्पताल",
-      "हॉस्पिटल"
+      "अभी"
     ],
     "BLOCK": [
       "account block",
@@ -467,7 +520,15 @@
       "ब्लॉक",
       "बंद हो जाएगा",
       "बंद हो जायेगा",
-      "केवाईसी"
+      "केवाईसी",
+      "will be cut",
+      "connection will be cut",
+      "cut tonight",
+      "will stop working",
+      "band hone wala",
+      "बंद होने वाला",
+      "काट दिया जाएगा",
+      "काट दी जाएगी"
     ],
     "APP": [
       "anydesk",
@@ -494,7 +555,15 @@
       "ऐप डाउनलोड",
       "इंस्टॉल",
       "इंस्टाल",
-      "स्क्रीन शेयर"
+      "स्क्रीन शेयर",
+      "app i send",
+      "app that i send",
+      "app i am sending",
+      "open the app i",
+      "जो ऐप भेज",
+      "ऐप भेज रहा",
+      "నేను పంపే యాప్",
+      "pampe app"
     ],
     "INVEST": [
       "double your money",
@@ -536,7 +605,20 @@
       "कमाओ",
       "कमाइए",
       "रोज कमा",
-      "रोजाना"
+      "रोजाना",
+      "stock market tips",
+      "share market tips",
+      "trading group",
+      "investment group",
+      "percent profit",
+      "profit every week",
+      "weekly profit",
+      "प्रतिशत मुनाफा",
+      "मुनाफा पक्का",
+      "शेयर मार्केट ग्रुप",
+      "శాతం లాభం",
+      "లాభం గ్యారంటీ",
+      "గ్రూప్ లో చేరండి"
     ],
     "QR": [
       "qr code",
@@ -761,6 +843,192 @@
       "ఆధార్ లింక్",
       "ఆధార్ అప్డేట్"
     ],
+    "EMERGENCY": [
+      "accident",
+      "hospital",
+      "operation",
+      "police station",
+      "thana",
+      "in jail",
+      "ప్రమాదం",
+      "ఆసుపత్రి",
+      "హాస్పిటల్",
+      "యాక్సిడెంట్",
+      "ఆపరేషన్",
+      "పోలీస్ స్టేషన్",
+      "एक्सीडेंट",
+      "अस्पताल",
+      "हॉस्पिटल",
+      "ऑपरेशन",
+      "थाने",
+      "थाना"
+    ],
+    "SEND": [
+      "send",
+      "send it back",
+      "send back",
+      "transfer",
+      "pampandi",
+      "pampu",
+      "bhejo",
+      "bhejiye",
+      "bhej do",
+      "bhej dijiye",
+      "wapas bhej",
+      "vaapas",
+      "పంపండి",
+      "పంపు",
+      "తిరిగి పంపండి",
+      "भेजिए",
+      "भेजो",
+      "भेज दीजिए",
+      "भेज दो",
+      "वापस भेज"
+    ],
+    "AMOUNT": [
+      "thousand",
+      "lakh",
+      "lakhs",
+      "rupees",
+      "money",
+      "hazaar",
+      "hazar",
+      "vela",
+      "velu",
+      "lakshalu",
+      "paise",
+      "dabbulu",
+      "వేలు",
+      "వేల",
+      "లక్ష",
+      "లక్షలు",
+      "రూపాయలు",
+      "డబ్బులు",
+      "हजार",
+      "लाख",
+      "रुपये",
+      "रुपए",
+      "पैसे"
+    ],
+    "MISTAKE": [
+      "by mistake",
+      "wrongly sent",
+      "sent wrongly",
+      "galti se",
+      "galati se",
+      "porapatuna",
+      "పొరపాటున",
+      "गलती से"
+    ],
+    "FEE_FIRST": [
+      "processing charge",
+      "processing fee",
+      "registration fee",
+      "registration charge",
+      "pay first",
+      "first pay",
+      "advance fee",
+      "token amount",
+      "release fee",
+      "प्रोसेसिंग चार्ज",
+      "प्रोसेसिंग फीस",
+      "रजिस्ट्रेशन फीस",
+      "रजिस्ट्रेशन चार्ज",
+      "पहले भरना",
+      "एडवांस",
+      "ప్రాసెసింగ్ ఛార్జ్",
+      "ప్రాసెసింగ్ ఫీజు",
+      "రిజిస్ట్రేషన్ ఫీజు",
+      "రిజిస్ట్రేషన్ ఛార్జ్",
+      "ముందు కట్టాలి",
+      "అడ్వాన్స్",
+      "delivery charge",
+      "डिलीवरी चार्ज",
+      "డెలివరీ ఛార్జ్"
+    ],
+    "LURE": [
+      "bonus",
+      "refund",
+      "job",
+      "naukri",
+      "matured",
+      "maturity",
+      "policy",
+      "subsidy",
+      "loan",
+      "cashback",
+      "work from home",
+      "selected",
+      "బోనస్",
+      "రీఫండ్",
+      "ఉద్యోగం",
+      "జాబ్",
+      "పాలసీ",
+      "సబ్సిడీ",
+      "లోన్",
+      "बोनस",
+      "रिफंड",
+      "नौकरी",
+      "जॉब",
+      "पॉलिसी",
+      "सब्सिडी",
+      "लोन",
+      "gift",
+      "iphone",
+      "free",
+      "गिफ्ट",
+      "आईफोन",
+      "ఐఫోన్",
+      "గిఫ్ట్"
+    ],
+    "DETAILS": [
+      "enter your details",
+      "enter details",
+      "fill your details",
+      "fill the details",
+      "fill the form",
+      "details bhariye",
+      "details bharo",
+      "వివరాలు ఎంటర్",
+      "వివరాలు నింపండి",
+      "డీటెయిల్స్ ఎంటర్",
+      "विवरण भरें",
+      "डिटेल्स भरिए",
+      "डिटेल्स डालिए",
+      "जानकारी भरें"
+    ],
+    "COP": [
+      "police",
+      "cbi",
+      "crime branch",
+      "cyber crime",
+      "cyber cell",
+      "inspector",
+      "narcotics",
+      "customs officer",
+      "enforcement directorate",
+      "పోలీస్",
+      "పోలీసు",
+      "పోలీసులు",
+      "సీబీఐ",
+      "ఇన్స్పెక్టర్",
+      "पुलिस",
+      "सीबीआई",
+      "इंस्पेक्टर",
+      "थाने"
+    ],
+    "HANDOFF": [
+      "transferring the call",
+      "transfer the call",
+      "transferring your call",
+      "connecting you",
+      "connect you to",
+      "call transfer",
+      "ट्रांसफर कर",
+      "कनेक्ट कर",
+      "ట్రాన్స్ఫర్ చేస్తున్నా",
+      "కనెక్ట్ చేస్తున్నా"
+    ],
     "SAFE": [
       "my son",
       "my daughter",
@@ -797,7 +1065,31 @@
       "डॉक्टर",
       "ब्रांच",
       "अपॉइंटमेंट",
-      "डिलीवर हो गया"
+      "डिलीवर हो गया",
+      "pharmacy",
+      "tablets",
+      "medicines",
+      "clinic",
+      "hostel",
+      "reached",
+      "cylinder",
+      "temple",
+      "neighbour",
+      "pahunch gaya",
+      "pahunch gayi",
+      "mandir",
+      "gudi",
+      "క్లినిక్",
+      "సిలిండర్",
+      "గుడికి",
+      "పక్కింటి",
+      "కొడుకుని",
+      "क्लिनिक",
+      "सिलेंडर",
+      "मंदिर",
+      "पडोस",
+      "पहुंच गया",
+      "पहुंच गई"
     ]
   },
   "rules": [
@@ -876,6 +1168,64 @@
       "slots": [
         "BLOCK",
         "URGENT|ASK|LINK|APP|CRED|POLICE|DEADLINE"
+      ]
+    },
+    {
+      "id": "PARCEL_POLICE",
+      "strength": "hard",
+      "slots": [
+        "PARCEL",
+        "POLICE|ARREST"
+      ]
+    },
+    {
+      "id": "COP_HANDOFF",
+      "strength": "hard",
+      "slots": [
+        "COP",
+        "HANDOFF"
+      ]
+    },
+    {
+      "id": "COP_MONEY",
+      "strength": "hard",
+      "slots": [
+        "COP",
+        "SEND",
+        "AMOUNT"
+      ]
+    },
+    {
+      "id": "LINK_DETAILS",
+      "strength": "hard",
+      "slots": [
+        "LINK",
+        "DETAILS|RECEIVE"
+      ]
+    },
+    {
+      "id": "FAMILY_EMERGENCY",
+      "strength": "hard",
+      "slots": [
+        "EMERGENCY",
+        "SEND",
+        "AMOUNT"
+      ]
+    },
+    {
+      "id": "WRONG_TRANSFER",
+      "strength": "hard",
+      "slots": [
+        "MISTAKE",
+        "SEND"
+      ]
+    },
+    {
+      "id": "ADVANCE_FEE",
+      "strength": "hard",
+      "slots": [
+        "FEE_FIRST",
+        "LURE"
       ]
     },
     {
@@ -1158,6 +1508,125 @@
         "te": "బ్లాక్ / కట్ బెదిరింపు",
         "hi": "बंद करने की धमकी",
         "en": "Threat to block or cut off"
+      }
+    },
+    "PARCEL_POLICE": {
+      "reason": {
+        "te": "పోలీసులు ఫోన్ లేదా వీడియో కాల్‌లో ఎవరినీ అరెస్ట్ చేయరు.",
+        "hi": "पुलिस कभी फ़ोन या वीडियो कॉल पर गिरफ़्तार नहीं करती।",
+        "en": "Police never arrest anyone on a phone or video call."
+      },
+      "action": {
+        "te": "వెంటనే ఫోన్ పెట్టేసి 1930కి కాల్ చేయండి.",
+        "hi": "अभी फ़ोन काटें और 1930 पर कॉल करें।",
+        "en": "Hang up now and call 1930."
+      },
+      "why": {
+        "te": "పార్సిల్ + పోలీస్ కథ",
+        "hi": "पार्सल + पुलिस की कहानी",
+        "en": "Parcel and police story"
+      }
+    },
+    "COP_HANDOFF": {
+      "reason": {
+        "te": "పోలీసులు ఫోన్ లేదా వీడియో కాల్‌లో ఎవరినీ అరెస్ట్ చేయరు.",
+        "hi": "पुलिस कभी फ़ोन या वीडियो कॉल पर गिरफ़्तार नहीं करती।",
+        "en": "Police never arrest anyone on a phone or video call."
+      },
+      "action": {
+        "te": "వెంటనే ఫోన్ పెట్టేసి 1930కి కాల్ చేయండి.",
+        "hi": "अभी फ़ोन काटें और 1930 पर कॉल करें।",
+        "en": "Hang up now and call 1930."
+      },
+      "why": {
+        "te": "'పోలీస్/సీబీఐ'కి కాల్ ట్రాన్స్‌ఫర్",
+        "hi": "'पुलिस/सीबीआई' को कॉल ट्रांसफ़र",
+        "en": "Call 'transferred' to police or CBI"
+      }
+    },
+    "COP_MONEY": {
+      "reason": {
+        "te": "నిజమైన పోలీసులు రాతపూర్వక నోటీసు పంపుతారు, ఫోన్‌లో డబ్బులు అడగరు.",
+        "hi": "असली पुलिस लिखित नोटिस भेजती है, फ़ोन पर पैसे नहीं माँगती।",
+        "en": "Real police send a written notice, they do not demand money on the phone."
+      },
+      "action": {
+        "te": "వెంటనే ఫోన్ పెట్టేసి 1930కి కాల్ చేయండి.",
+        "hi": "अभी फ़ोन काटें और 1930 पर कॉल करें।",
+        "en": "Hang up now and call 1930."
+      },
+      "why": {
+        "te": "పోలీస్ పేరుతో డబ్బులు",
+        "hi": "पुलिस के नाम पर पैसे",
+        "en": "Money in the name of police"
+      }
+    },
+    "LINK_DETAILS": {
+      "reason": {
+        "te": "మెసేజ్‌లలో వచ్చే లింకులు మీ వివరాలను దొంగిలించవచ్చు.",
+        "hi": "मैसेज में आए लिंक आपकी जानकारी चुरा सकते हैं।",
+        "en": "Links in messages can steal your details."
+      },
+      "action": {
+        "te": "ఆ లింక్ నొక్కకండి. ముందు మీ వాళ్ళని అడగండి.",
+        "hi": "लिंक न दबाएँ। पहले परिवार से पूछें।",
+        "en": "Do not tap it. Ask your family first."
+      },
+      "why": {
+        "te": "లింక్‌లో వివరాలు",
+        "hi": "लिंक पर जानकारी",
+        "en": "Link asking for details"
+      }
+    },
+    "FAMILY_EMERGENCY": {
+      "reason": {
+        "te": "ఆలోచించే సమయం ఇవ్వకుండా మోసగాళ్ళు తొందర పెడతారు.",
+        "hi": "ठग जल्दबाज़ी कराते हैं ताकि आप सोच न सकें।",
+        "en": "Scammers rush you so you cannot think."
+      },
+      "action": {
+        "te": "డబ్బులు పంపకండి. మీ వాళ్ళకి వారి సొంత నంబర్‌కే కాల్ చేయండి.",
+        "hi": "पैसे न भेजें। अपने परिवार को उनके अपने नंबर पर कॉल करें।",
+        "en": "Do not send money. Call your family on their own number."
+      },
+      "why": {
+        "te": "కుటుంబ అత్యవసరం పేరుతో డబ్బులు",
+        "hi": "परिवार की इमरजेंसी के नाम पर पैसे",
+        "en": "Family emergency money"
+      }
+    },
+    "WRONG_TRANSFER": {
+      "reason": {
+        "te": "పొరపాటున వచ్చిన డబ్బును బ్యాంకే వెనక్కి తీసుకుంటుంది, మీరు తిరిగి పంపాల్సిన అవసరం లేదు.",
+        "hi": "गलती से आए पैसे बैंक खुद वापस लेता है, आपको वापस भेजने की ज़रूरत नहीं।",
+        "en": "Money sent by mistake is reversed by the bank, never by you sending it back."
+      },
+      "action": {
+        "te": "ఏమీ పంపకండి. మీ బ్యాంక్‌లో బ్యాలెన్స్ చూసుకోండి.",
+        "hi": "कुछ न भेजें। अपने बैंक में बैलेंस देखें।",
+        "en": "Do not send anything. Check your balance with your bank."
+      },
+      "why": {
+        "te": "'పొరపాటున పంపాను'",
+        "hi": "'गलती से भेजे'",
+        "en": "'Sent by mistake'"
+      }
+    },
+    "ADVANCE_FEE": {
+      "reason": {
+        "te": "నిజమైన బోనస్, రీఫండ్, గిఫ్ట్ లేదా ఉద్యోగం కోసం ముందు ఫీజు కట్టమని ఎవరూ అడగరు.",
+        "hi": "असली बोनस, रिफंड, गिफ्ट या नौकरी के लिए पहले फ़ीस नहीं माँगी जाती।",
+        "en": "Real bonuses, refunds, gifts and jobs never ask you to pay a fee first."
+      },
+      "action": {
+        "te": "ఏమీ కట్టకండి, పెట్టుబడి పెట్టకండి.",
+        "hi": "कुछ भी न भरें, न निवेश करें।",
+        "en": "Do not pay or invest anything."
+      },
+      "why": {
+        "te": "ముందు ఫీజు కట్టమన్నారు",
+        "hi": "पहले फ़ीस माँगी",
+        "en": "Pay first to get money"
       }
     },
     "URGENT_MONEY": {

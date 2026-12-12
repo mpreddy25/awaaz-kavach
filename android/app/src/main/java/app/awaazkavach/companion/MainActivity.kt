@@ -107,6 +107,7 @@ class MainActivity : KavachActivity() {
             setPadding(dp(10), 0, 0, 0)
             addView(text("Awaaz Kavach", 20f, K.WHITE, bold = true))
             addView(text(if (PhoneData.isDefaultDialer(this@MainActivity)) Copy.phoneAppOn[lang] else Copy.tagline[lang], 13f, 0xFFDBE7FF.toInt()).apply { maxLines = 1 })
+            if (BuildConfig.HELPER) addView(earStatusView())
         }, lp(0, -2, weight = 1f))
         bar.addView(roundIcon(R.drawable.ic_report, Copy.reports[lang]) { startActivity(Intent(this, ReportsActivity::class.java)) })
         bar.addView(roundIcon(R.drawable.ic_settings, Copy.settings[lang]) { startActivity(Intent(this, SettingsActivity::class.java)) })
@@ -131,6 +132,24 @@ class MainActivity : KavachActivity() {
 
         setContentView(root)
         showTab()
+    }
+
+    /** Demo edition: shows whether the call ear (USB-started) is running, so nobody demos with it off. Tap for Settings. */
+    private fun earStatusView(): TextView {
+        val tv = text(Copy.earChecking[lang], 13f, 0xFFDBE7FF.toInt(), bold = true).apply {
+            maxLines = 1
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            setOnClickListener { startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) }
+        }
+        val app = applicationContext
+        Thread {
+            val on = try { CallEar.ready(app) } catch (e: Throwable) { false }
+            tv.post {
+                tv.text = if (on) Copy.earOn[lang] else Copy.earOff[lang]
+                tv.setTextColor(if (on) 0xFF9BF0B8.toInt() else 0xFFFFC2C2.toInt())
+            }
+        }.start()
+        return tv
     }
 
     // First run: language first, then permissions, then the home. After a language is chosen the

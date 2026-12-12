@@ -22,6 +22,13 @@ public static class Lexicon
             "అంకెలు", "కోడ్", "अंकों", "अंक वाला", "कोड", // not bare "अंक": it would match "अंकल" (uncle)
             "ఓటీపీ", "ఓటిపి", "ఓ టి పి", "ఓటీపి", "పిన్", "పాస్వర్డ్", "సీవీవీ", "కార్డు నంబర్", "కార్డ్ నంబర్",
             "ओटीपी", "ओ टी पी", "पिन", "पासवर्ड", "सीवीवी", "कार्ड नंबर",
+            // Off-script finale test (12 Dec): callers name the code by where it came from, or ask for the card's back
+            "back of your card", "back of the card", "number on the back", "16 digits", "sixteen digits", "ankelu", "solah ank",
+            "came on your phone", "come on your phone", "got on sms", "code you just got", "message that came", "message aaya", "jo message aaya", "jo number aaya", "uska code",
+            "vachina message", "vachina code", "vachina number",
+            "కార్డ్ వెనుక", "కార్డు వెనుక", "వచ్చిన మెసేజ్", "వచ్చిన కోడ్", "వచ్చిన నంబర్", "ఫోన్‌కి వచ్చిన", "ఫోన్ కి వచ్చిన",
+            "कार्ड के पीछे", "सोलह अंक", "जो मैसेज आया", "जो नंबर आया", "मैसेज आया है", "फोन पर जो", "फ़ोन पर जो",
+            "number we just sent", "code we sent", "code we just sent", "jo code bheja", "code bheja hai", "pampina code", "పంపిన కోడ్", "भेजा गया कोड", "जो कोड भेजा",
         ],
 
         // Someone asking the elder to hand something over
@@ -42,6 +49,7 @@ public static class Lexicon
             "cheppeyandi", "cheppagalara", "cheppali", "chadavandi", "chaduvandi", "share cheyandi",
             "చెప్పేయండి", "చెప్పగలరా", "చెప్పాలి", "చదవండి", "చదివి", "షేర్ చేయండి",
             "बता दीजिए", "बता दीजिये", "बताएं", "बताएँ", "बोलिए", "बोलिये", "बोल दीजिए", "पढ़िए", "पढ़कर", "पढ़ के", "शेयर कीजिए",
+            "need the", "need your", "sunaiye", "sunao", "सुनाइए", "सुनाओ", "बोल दीजिए",
         ],
 
         ["PARCEL"] =
@@ -64,6 +72,7 @@ public static class Lexicon
             "digital arrest", "arrest", "arrested", "warrant", "jail", "giraftar", "giraftaar", "money laundering", "narcotics",
             "అరెస్ట్", "అరెస్టు", "వారెంట్", "జైలు", "జైల్",
             "गिरफ्तार", "गिरफ्तारी", "अरेस्ट", "वारंट", "जेल", "मनी लॉन्ड्रिंग",
+            "misused", "being misused", "illegal activities", "दुरुपयोग", "गलत इस्तेमाल", "దుర్వినియోగం",
         ],
 
         ["POLICE"] =
@@ -78,6 +87,7 @@ public static class Lexicon
         [
             "video call", "video calling", "skype", "video lo", "video pe",
             "వీడియో కాల్", "వీడియో", "वीडियो कॉल", "वीडियो",
+            "camera on", "keep the camera", "कैमरा ऑन", "కెమెరా ఆన్", "కెమెరా ఆన్ చేయండి",
         ],
 
         ["PRIZE"] =
@@ -86,6 +96,7 @@ public static class Lexicon
             "inaam", "inam", "jeeta", "jeete", "jeet gaye", "bahumati", "gelicharu", "gelchukunnaru", "gelichanu",
             "లాటరీ", "బహుమతి", "ప్రైజ్", "గెలిచారు", "గెలుచుకున్నారు", "గెలిచాను", "లక్కీ డ్రా",
             "लॉटरी", "लाटरी", "इनाम", "ईनाम", "पुरस्कार", "जीता", "जीते", "जीती", "जीत गए", "लकी ड्रॉ", "केबीसी",
+            "free iphone", "won an iphone", "आईफोन मिला", "ఐఫోన్ గిఫ్ట్",
         ],
 
         ["MONEY"] =
@@ -101,9 +112,10 @@ public static class Lexicon
         [
             "urgent", "urgently", "immediately", "right now", "now itself", "within", "minutes", "hurry", "quickly",
             "jaldi", "turant", "abhi", "ventane", "tondaraga", "ippude",
-            "accident", "hospital", "emergency",
-            "వెంటనే", "త్వరగా", "ఇప్పుడే", "తొందరగా", "ప్రమాదం", "ఆసుపత్రి", "హాస్పిటల్", "యాక్సిడెంట్",
-            "अर्जेंट", "तुरंत", "जल्दी", "अभी", "एक्सीडेंट", "अस्पताल", "हॉस्पिटल",
+            // accident / hospital moved to EMERGENCY (12 Dec): "hospital bill" alone was a false alarm
+            "emergency",
+            "వెంటనే", "త్వరగా", "ఇప్పుడే", "తొందరగా",
+            "अर्जेंट", "तुरंत", "जल्दी", "अभी",
         ],
 
         ["BLOCK"] =
@@ -115,6 +127,7 @@ public static class Lexicon
             "తీసేస్తారు", "తీసేస్తాం", "ఆపేస్తారు", "ఆపేస్తాం", "లైట్లు తీస", "कनेक्शन काट", "बिजली काट", "connection cut",
             "బ్లాక్", "కేవైసీ", "కెవైసి", "బంద్",
             "ब्लॉक", "बंद हो जाएगा", "बंद हो जायेगा", "केवाईसी",
+            "will be cut", "connection will be cut", "cut tonight", "will stop working", "band hone wala", "बंद होने वाला", "काट दिया जाएगा", "काट दी जाएगी",
         ],
 
         ["APP"] =
@@ -123,6 +136,7 @@ public static class Lexicon
             "screen sharing", "apk", "install", "download the app", "download app", "app download", "download this app",
             "ఎనీడెస్క్", "ఎనీ డెస్క్", "యాప్ డౌన్లోడ్", "ఇన్స్టాల్", "ఏపీకే",
             "एनीडेस्क", "ऐप डाउनलोड", "इंस्टॉल", "इंस्टाल", "स्क्रीन शेयर",
+            "app i send", "app that i send", "app i am sending", "open the app i", "जो ऐप भेज", "ऐप भेज रहा", "నేను పంపే యాప్", "pampe app",
         ],
 
         ["INVEST"] =
@@ -135,6 +149,8 @@ public static class Lexicon
             "telegram", "hotel review", "write reviews", "rate hotels", "daily earning", "earn daily", "earn from home", "prepaid task",
             "రివ్యూ", "టెలిగ్రామ్", "టాస్క్", "రోజూ సంపాదించ", "ఇంట్లో నుండి సంపాదించ",
             "टेलीग्राम", "रिव्यू", "टास्क", "कमाओ", "कमाइए", "रोज़ कमा", "रोज कमा", "रोजाना",
+            "stock market tips", "share market tips", "trading group", "investment group", "percent profit", "profit every week", "weekly profit",
+            "प्रतिशत मुनाफा", "मुनाफा पक्का", "मुनाफ़ा पक्का", "शेयर मार्केट ग्रुप", "శాతం లాభం", "లాభం గ్యారంటీ", "గ్రూప్ లో చేరండి",
         ],
 
         ["QR"] =
@@ -210,6 +226,70 @@ public static class Lexicon
             "చిరునామా అప్‌డేట్", "వివరాలు అప్‌డేట్", "ఆధార్ లింక్", "ఆధార్ అప్‌డేట్",
         ],
 
+        // Off-script finale test (12 Dec): a family emergency used to pull money
+        ["EMERGENCY"] =
+        [
+            "accident", "hospital", "operation", "police station", "thana", "in jail", "ప్రమాదం", "ఆసుపత్రి", "హాస్పిటల్", "యాక్సిడెంట్", "ఆపరేషన్", "పోలీస్ స్టేషన్",
+            "एक्सीडेंट", "अस्पताल", "हॉस्पिटल", "ऑपरेशन", "थाने", "थाना",
+        ],
+
+        ["SEND"] =
+        [
+            "send", "send it back", "send back", "transfer", "pampandi", "pampu", "bhejo", "bhejiye", "bhej do", "bhej dijiye", "wapas bhej", "vaapas",
+            "పంపండి", "పంపు", "తిరిగి పంపండి", "भेजिए", "भेजो", "भेज दीजिए", "भेज दो", "वापस भेज",
+        ],
+
+        // Amounts named in speech ("fifty thousand", "rendu lakshalu", "पचास हजार")
+        ["AMOUNT"] =
+        [
+            "thousand", "lakh", "lakhs", "rupees", "money", "hazaar", "hazar", "vela", "velu", "lakshalu", "paise", "dabbulu",
+            "వేలు", "వేల", "లక్ష", "లక్షలు", "రూపాయలు", "డబ్బులు", "हजार", "हज़ार", "लाख", "रुपये", "रुपए", "पैसे",
+        ],
+
+        // "Sent to you by mistake, please send it back"
+        ["MISTAKE"] =
+        [
+            "by mistake", "wrongly sent", "sent wrongly", "galti se", "galati se", "porapatuna", "పొరపాటున", "गलती से", "ग़लती से",
+        ],
+
+        // Pay first to receive: bonus, refund or job "fees"
+        ["FEE_FIRST"] =
+        [
+            "processing charge", "processing fee", "registration fee", "registration charge", "pay first", "first pay", "advance fee", "token amount", "release fee",
+            "प्रोसेसिंग चार्ज", "प्रोसेसिंग फीस", "रजिस्ट्रेशन फीस", "रजिस्ट्रेशन चार्ज", "पहले भरना", "एडवांस",
+            "ప్రాసెసింగ్ ఛార్జ్", "ప్రాసెసింగ్ ఫీజు", "రిజిస్ట్రేషన్ ఫీజు", "రిజిస్ట్రేషన్ ఛార్జ్", "ముందు కట్టాలి", "అడ్వాన్స్",
+            "delivery charge", "डिलीवरी चार्ज", "డెలివరీ ఛార్జ్",
+        ],
+
+        ["LURE"] =
+        [
+            "bonus", "refund", "job", "naukri", "matured", "maturity", "policy", "subsidy", "loan", "cashback", "work from home", "selected",
+            "బోనస్", "రీఫండ్", "ఉద్యోగం", "జాబ్", "పాలసీ", "సబ్సిడీ", "లోన్",
+            "बोनस", "रिफंड", "नौकरी", "जॉब", "पॉलिसी", "सब्सिडी", "लोन",
+            "gift", "iphone", "free", "गिफ्ट", "आईफोन", "ఐఫోన్", "గిఫ్ట్",
+        ],
+
+        // "Click the link and enter your details"
+        ["DETAILS"] =
+        [
+            "enter your details", "enter details", "fill your details", "fill the details", "fill the form", "details bhariye", "details bharo",
+            "వివరాలు ఎంటర్", "వివరాలు నింపండి", "డీటెయిల్స్ ఎంటర్", "विवरण भरें", "डिटेल्स भरिए", "डिटेल्स डालिए", "जानकारी भरें",
+        ],
+
+        // Police, CBI or customs named by the caller (narrower than POLICE, which also has "case" and "officer")
+        ["COP"] =
+        [
+            "police", "cbi", "crime branch", "cyber crime", "cyber cell", "inspector", "narcotics", "customs officer", "enforcement directorate",
+            "పోలీస్", "పోలీసు", "పోలీసులు", "సీబీఐ", "ఇన్స్పెక్టర్", "पुलिस", "सीबीआई", "इंस्पेक्टर", "थाने",
+        ],
+
+        // "I am transferring your call to the CBI officer"
+        ["HANDOFF"] =
+        [
+            "transferring the call", "transfer the call", "transferring your call", "connecting you", "connect you to", "call transfer",
+            "ट्रांसफर कर", "कनेक्ट कर", "ట్రాన్స్ఫర్ చేస్తున్నా", "కనెక్ట్ చేస్తున్నా",
+        ],
+
         // Context that points to an ordinary, expected situation
         ["SAFE"] =
         [
@@ -218,6 +298,9 @@ public static class Lexicon
             "beta", "beti", "pota", "koduku", "kuthuru", "manavadu", "ammayi",
             "నా కొడుకు", "నా కూతురు", "మనవడు", "మనవరాలు", "డాక్టర్", "బ్రాంచ్", "అపాయింట్మెంట్", "డెలివరీ అయింది",
             "मेरा बेटा", "मेरी बेटी", "पोता", "पोती", "डॉक्टर", "ब्रांच", "अपॉइंटमेंट", "डिलीवर हो गया",
+            "pharmacy", "tablets", "medicines", "clinic", "hostel", "reached", "cylinder", "temple", "neighbour",
+            "pahunch gaya", "pahunch gayi", "mandir", "gudi", "క్లినిక్", "సిలిండర్", "గుడికి", "పక్కింటి", "కొడుకుని",
+            "क्लिनिक", "सिलेंडर", "मंदिर", "पड़ोस", "पहुंच गया", "पहुंच गई", "पहुँच गया", "पहुँच गई",
         ],
     };
 }
