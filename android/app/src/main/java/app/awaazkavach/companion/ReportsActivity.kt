@@ -9,7 +9,7 @@ import java.text.DateFormat
 import java.util.Date
 
 /** The reports saved on this phone: each with what was heard, share, the 1930 steps, and delete. */
-class ReportsActivity : Activity() {
+class ReportsActivity : KavachActivity() {
     private val lang get() = Prefs.lang(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {

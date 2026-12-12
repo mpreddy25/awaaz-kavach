@@ -23,6 +23,12 @@ object Copy {
     val language = Tri("భాష", "भाषा", "Language")
     val selected = Tri("ఎంచుకున్నారు", "चुनी गई", "selected")
 
+    // Text size control in Settings. REVIEW te/hi for naturalness.
+    val textSize = Tri("అక్షర పరిమాణం", "अक्षर का आकार", "Text size")
+    val textSmall = Tri("చిన్నది", "छोटा", "Small")
+    val textNormal = Tri("మధ్యస్థం", "सामान्य", "Normal")
+    val textLarge = Tri("పెద్దది", "बड़ा", "Large")
+
     val statusOn = Tri("✓ రక్షణ ఆన్‌లో ఉంది", "✓ सुरक्षा चालू है", "✓ Protection is on")
     val statusOff = Tri("రక్షణ ఆఫ్‌లో ఉంది", "सुरक्षा बंद है", "Protection is off")
     val turnOn = Tri("రక్షణ ఆన్ చేయండి", "सुरक्षा चालू करें", "Turn on protection")

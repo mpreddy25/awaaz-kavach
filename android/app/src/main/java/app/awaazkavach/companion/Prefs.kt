@@ -12,6 +12,14 @@ object Prefs {
     fun lang(ctx: Context): String = p(ctx).getString("lang", "te") ?: "te"
     fun setLang(ctx: Context, lang: String) = p(ctx).edit().putString("lang", lang).apply()
 
+    /** First run shows the language picker before anything else; set once a language is chosen. */
+    fun langChosen(ctx: Context): Boolean = p(ctx).getBoolean("langChosen", false)
+    fun setLangChosen(ctx: Context) = p(ctx).edit().putBoolean("langChosen", true).apply()
+
+    /** Text size the elder chose in Settings: a multiplier on the system font scale. 1.0 = default. */
+    fun textScale(ctx: Context): Float = p(ctx).getFloat("textScale", 1f)
+    fun setTextScale(ctx: Context, v: Float) = p(ctx).edit().putFloat("textScale", v).apply()
+
     /** The language callers usually speak, for Listen. Defaults to the elder's own language. */
     fun callerLang(ctx: Context): String = p(ctx).getString("callerLang", null) ?: lang(ctx)
     fun setCallerLang(ctx: Context, lang: String) = p(ctx).edit().putString("callerLang", lang).apply()

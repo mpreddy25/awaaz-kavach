@@ -21,7 +21,7 @@ import java.util.Locale
  * turns red, says "Hang up now" and vibrates. Taps outside the card go to WhatsApp as usual.
  * (Kavach's own phone calls have Listen built into the call screen instead.)
  */
-class ListenActivity : Activity(), ListenEngine.Events {
+class ListenActivity : KavachActivity(), ListenEngine.Events {
     private val lang get() = Prefs.lang(this)
     private var engine: ListenEngine? = null
     private var tts: TextToSpeech? = null

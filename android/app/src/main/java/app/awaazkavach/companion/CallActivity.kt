@@ -32,7 +32,7 @@ import java.util.Locale
  * full-screen alarm when Listen hears a scam. "Demo" mode plays an unknown caller with no real call.
  * Every button only passes the elder's tap to Android; Kavach never ends or answers a call itself.
  */
-class CallActivity : Activity(), ListenEngine.Events {
+class CallActivity : KavachActivity(), ListenEngine.Events {
 
     // What is on screen: a real call from CallManager, or the demo caller.
     private data class Shown(val number: String, val name: String?, val unknown: Boolean, val state: Int, val incoming: Boolean, val since: Long)

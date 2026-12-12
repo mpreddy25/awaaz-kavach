@@ -53,7 +53,7 @@ class KavachWeb(private val act: Activity) {
             javaScriptEnabled = true
             domStorageEnabled = true
             mediaPlaybackRequiresUserGesture = false
-            textZoom = 100
+            textZoom = (100 * Prefs.textScale(act)).toInt()
         }
         view.addJavascriptInterface(Bridge(), "KavachNative")
         view.webChromeClient = object : WebChromeClient() {

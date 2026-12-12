@@ -135,10 +135,7 @@
             android:screenOrientation="nosensor" />
         <activity android:name=".ListenActivity" android:exported="false" android:theme="@style/KavachFloat"
             android:launchMode="singleInstance" android:taskAffinity="app.awaazkavach.listen" android:excludeFromRecents="true" android:screenOrientation="nosensor" />
-        <receiver android:name=".PairReceiver" android:exported="true">
-            <intent-filter><action android:name="app.awaazkavach.companion.PAIR" /></intent-filter>
-        </receiver>
-        <activity android:name=".SetupActivity" android:exported="true" android:label="@string/app_name" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".SetupActivity" android:exported="false" android:label="@string/app_name" android:configChanges="orientation|screenSize|keyboardHidden" />
         <activity android:name=".SettingsActivity" android:exported="false" android:screenOrientation="nosensor" />
         <activity android:name=".ReportsActivity" android:exported="false" android:screenOrientation="nosensor" />
         <activity android:name=".NumberActivity" android:exported="false" android:screenOrientation="nosensor" />

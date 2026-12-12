@@ -18,7 +18,7 @@ import android.widget.ScrollView
  * dialer), the unknown-call warning, each permission with its reason, the caller's language for
  * Listen, a demo of an unknown call, and what Kavach keeps on the phone.
  */
-class SettingsActivity : Activity() {
+class SettingsActivity : KavachActivity() {
     private val lang get() = Prefs.lang(this)
     private val handler = Handler(Looper.getMainLooper())
 
@@ -61,6 +61,10 @@ class SettingsActivity : Activity() {
         // Language
         col.addView(section(Copy.language[l]))
         col.addView(langRow(l) { code -> Prefs.setLang(this, code); Notifier.ensureChannels(this); render() })
+
+        // Text size
+        col.addView(section(Copy.textSize[l]))
+        col.addView(scaleRow(l))
 
         // Phone app
         val dialer = held(RoleManager.ROLE_DIALER)
@@ -199,6 +203,15 @@ class SettingsActivity : Activity() {
         addView(pill(Copy.retry[l]) { Prefs.setRoleDenied(this@SettingsActivity, false); requestRole(RoleManager.ROLE_DIALER) }, lp(top = dp(8)))
         addView(text(Copy.roleNoDots[l], 15f, K.INK_2), lp(top = dp(10)))
         addView(pill(Copy.openDefaultApps[l]) { openDefaultApps() }, lp(top = dp(6)))
+    }
+
+    private fun scaleRow(l: String) = LinearLayout(this).apply {
+        val cur = Prefs.textScale(this@SettingsActivity)
+        for ((v, name) in listOf(0.85f to Copy.textSmall[l], 1.0f to Copy.textNormal[l], 1.15f to Copy.textLarge[l])) {
+            val on = kotlin.math.abs(cur - v) < 0.01f
+            addView(pill(name, if (on) Pill.PRIMARY else Pill.SECONDARY) { Prefs.setTextScale(this@SettingsActivity, v); recreate() }
+                .apply { contentDescription = if (on) "$name, ${Copy.selected[lang]}" else name }, lp(0, -2, weight = 1f).apply { marginEnd = dp(6) })
+        }
     }
 
     private fun section(s: String) = heading(s, 22f).apply { setPadding(0, dp(26), 0, dp(6)) }

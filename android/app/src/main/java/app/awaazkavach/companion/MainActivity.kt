@@ -29,7 +29,7 @@ import android.widget.TextView
  * apps (needed to be the default phone app). If Kavach is not yet the phone app, a card on top
  * says so and offers it.
  */
-class MainActivity : Activity() {
+class MainActivity : KavachActivity() {
     private val lang get() = Prefs.lang(this)
     private var tab = TAB_RECENT          // opens on Recent, like a phone app
     private var dialOpen = false          // the dial pad, opened from the round button at the bottom right
@@ -48,18 +48,18 @@ class MainActivity : Activity() {
         Shield.syncList(this)
         Store.purgeOld(this)
         readIntent(intent)
-        build()
+        showScreen()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         readIntent(intent)
-        build()
+        showScreen()
     }
 
     override fun onResume() {
         super.onResume()
-        if (tab != TAB_KAVACH) build()
+        if (tab != TAB_KAVACH) showScreen()
     }
 
     override fun onDestroy() { web?.destroy(); super.onDestroy() }
@@ -131,6 +131,33 @@ class MainActivity : Activity() {
 
         setContentView(root)
         showTab()
+    }
+
+    // First run: language first, then permissions, then the home. After a language is chosen the
+    // normal home is built (which still offers the "make me the phone app" step if needed).
+    private val onboardPerms = arrayOf(
+        Manifest.permission.READ_CALL_LOG, Manifest.permission.READ_CONTACTS,
+        Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE,
+        Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS)
+
+    private fun showScreen() { if (!Prefs.langChosen(this)) buildOnboarding() else build() }
+
+    private fun buildOnboarding() {
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+            setBackgroundColor(K.BG); setPadding(dp(28), dp(48), dp(28), dp(32))
+        }
+        col.addView(ImageView(this).apply { setImageResource(R.drawable.ic_launcher) }, LinearLayout.LayoutParams(dp(88), dp(88)))
+        col.addView(text("Awaaz Kavach", 26f, K.INK, bold = true, center = true), lp(top = dp(14)))
+        col.addView(text("\u0C2D\u0C3E\u0C37  \u00b7  \u092D\u093E\u0937\u093E  \u00b7  Language", 19f, K.INK_2, center = true), lp(top = dp(8)))
+        for ((code, name) in listOf("te" to "\u0C24\u0C46\u0C32\u0C41\u0C17\u0C41", "hi" to "\u0939\u093F\u0928\u094D\u0926\u0940", "en" to "English"))
+            col.addView(pill(name, Pill.PRIMARY) { Prefs.setLang(this, code); Prefs.setLangChosen(this); askOnboardPerms() }.apply { minimumHeight = dp(66) }, lp(top = dp(16)))
+        setContentView(ScrollView(this).apply { setBackgroundColor(K.BG); addView(col) })
+    }
+
+    private fun askOnboardPerms() {
+        val need = onboardPerms.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        if (need.isEmpty()) build() else requestPermissions(need.toTypedArray(), 7)
     }
 
     private fun roundIcon(res: Int, label: String, onClick: () -> Unit) = FrameLayout(this).apply {

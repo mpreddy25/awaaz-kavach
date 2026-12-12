@@ -18,7 +18,7 @@ import android.widget.Toast
  * cybercrime.gov.in with the complaint details copied, ready to paste. Nothing is filed for the
  * elder and nothing is sent anywhere without their tap.
  */
-class AfterCallActivity : Activity() {
+class AfterCallActivity : KavachActivity() {
     private val lang get() = Prefs.lang(this)
     private var saved: Store.Report? = null
     private var keptHere = false

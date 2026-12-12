@@ -19,7 +19,7 @@ import android.widget.Toast
  * (blocked, reported by you, community reports, 1600/140 series, international), the actions
  * (Call, Message, Add or Edit contact, Block or Unblock, Report, Copy) and the calls with it.
  */
-class NumberActivity : Activity() {
+class NumberActivity : KavachActivity() {
     private val lang get() = Prefs.lang(this)
     private lateinit var number: String
     private var name: String? = null
