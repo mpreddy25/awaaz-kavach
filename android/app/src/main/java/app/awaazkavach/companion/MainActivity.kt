@@ -274,6 +274,7 @@ class MainActivity : Activity() {
 
     // ---------- Recent ----------
 
+    private var recentToken = 0
     private fun recentView(): View {
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(12), dp(12), dp(104)) }
         setupCard()?.let { col.addView(it, lp()) }
@@ -282,21 +283,39 @@ class MainActivity : Activity() {
             col.addView(pill(Copy.allow[lang], Pill.PRIMARY) { requestPermissions(arrayOf(Manifest.permission.READ_CALL_LOG, Manifest.permission.CALL_PHONE), 3) }, lp(top = dp(12)))
             return ScrollView(this).apply { addView(col) }
         }
-        val calls = PhoneData.recents(this)
-        if (calls.isEmpty()) col.addView(text(Copy.noRecent[lang], 20f, K.INK_2, center = true), lp(top = dp(32)))
-        for ((i, c) in calls.withIndex()) {
-            val name = c.name ?: PhoneData.nameFor(this, c.number)
-            val (typeLabel, typeColor) = when (c.type) {
-                CallLog.Calls.MISSED_TYPE, CallLog.Calls.REJECTED_TYPE -> Copy.missed[lang] to K.RED
-                CallLog.Calls.OUTGOING_TYPE -> Copy.outgoingType[lang] to K.INK_2
-                else -> Copy.incomingType[lang] to K.INK_2
+        // Load the call log and resolve contact names off the main thread; a per-row lookup on the
+        // main thread was adding a second or two before Recent appeared. Consecutive calls from the
+        // same number collapse into one row with a count; the full history is on the number screen.
+        val scroll = ScrollView(this).apply { addView(col) }
+        val token = ++recentToken
+        Thread {
+            val calls = PhoneData.recents(this@MainActivity)
+            val groups = ArrayList<Pair<PhoneData.RecentCall, Int>>()
+            for (c in calls) {
+                val last = groups.lastOrNull()
+                if (last != null && c.number.isNotBlank() && last.first.number == c.number)
+                    groups[groups.size - 1] = last.first to (last.second + 1)
+                else groups.add(c to 1)
             }
-            val sub = typeLabel + " · " + DateUtils.getRelativeTimeSpanString(c.date, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
-            col.addView(personRow(name, c.number, sub, typeColor) { openNumber(c.number, name) }.also { it.reveal(minOf(i, 8) * 30L) }, lp(top = dp(8)))
-        }
-        return ScrollView(this).apply { addView(col) }
+            val rows = groups.map { (c, n) -> Triple(c, n, c.name ?: PhoneData.nameFor(this@MainActivity, c.number)) }
+            runOnUiThread {
+                if (token != recentToken || tab != TAB_RECENT) return@runOnUiThread
+                if (rows.isEmpty()) { col.addView(text(Copy.noRecent[lang], 20f, K.INK_2, center = true), lp(top = dp(32))); return@runOnUiThread }
+                for ((i, row) in rows.withIndex()) {
+                    val (c, count, name) = row
+                    val (typeLabel, typeColor) = when (c.type) {
+                        CallLog.Calls.MISSED_TYPE, CallLog.Calls.REJECTED_TYPE -> Copy.missed[lang] to K.RED
+                        CallLog.Calls.OUTGOING_TYPE -> Copy.outgoingType[lang] to K.INK_2
+                        else -> Copy.incomingType[lang] to K.INK_2
+                    }
+                    val whenText = DateUtils.getRelativeTimeSpanString(c.date, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
+                    val sub = typeLabel + (if (count > 1) " (" + count + ")" else "") + " · " + whenText
+                    col.addView(personRow(name, c.number, sub, typeColor) { openNumber(c.number, name) }.also { it.reveal(minOf(i, 8) * 30L) }, lp(top = dp(8)))
+                }
+            }
+        }.start()
+        return scroll
     }
-
     // ---------- Contacts ----------
 
     private fun contactsView(): View {

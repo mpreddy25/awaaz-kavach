@@ -83,7 +83,8 @@
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="adjustResize"
+            android:screenOrientation="nosensor">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -133,14 +134,14 @@
             android:taskAffinity="app.awaazkavach.report" android:excludeFromRecents="true"
             android:screenOrientation="nosensor" />
         <activity android:name=".ListenActivity" android:exported="false" android:theme="@style/KavachFloat"
-            android:launchMode="singleInstance" android:taskAffinity="app.awaazkavach.listen" android:excludeFromRecents="true" />
+            android:launchMode="singleInstance" android:taskAffinity="app.awaazkavach.listen" android:excludeFromRecents="true" android:screenOrientation="nosensor" />
         <receiver android:name=".PairReceiver" android:exported="true">
             <intent-filter><action android:name="app.awaazkavach.companion.PAIR" /></intent-filter>
         </receiver>
         <activity android:name=".SetupActivity" android:exported="true" android:label="@string/app_name" android:configChanges="orientation|screenSize|keyboardHidden" />
-        <activity android:name=".SettingsActivity" android:exported="false" />
-        <activity android:name=".ReportsActivity" android:exported="false" />
-        <activity android:name=".NumberActivity" android:exported="false" />
+        <activity android:name=".SettingsActivity" android:exported="false" android:screenOrientation="nosensor" />
+        <activity android:name=".ReportsActivity" android:exported="false" android:screenOrientation="nosensor" />
+        <activity android:name=".NumberActivity" android:exported="false" android:screenOrientation="nosensor" />
 
         <!-- Kavach's calls, while it is the default phone app. Android keeps ringing the phone. -->
         <service

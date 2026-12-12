@@ -147,7 +147,7 @@ class CallActivity : Activity(), ListenEngine.Events {
         if (s == null || s.state == Call.STATE_DISCONNECTED) { finishCall(); return@safe }
         if (callStart == 0L) callStart = if (demo) System.currentTimeMillis() else CallManager.primary()?.addedAt ?: System.currentTimeMillis()
         if (!demo && !autoListenDone && s.state == Call.STATE_ACTIVE && engine?.running != true
-            && (CallManager.route() == CallAudioState.ROUTE_SPEAKER || (earReady && s.unknown))
+            && s.unknown && (CallManager.route() == CallAudioState.ROUTE_SPEAKER || earReady)
             && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             autoListenDone = true
             toggleListen(); return@safe   // toggleListen refreshes the screen
